@@ -1,0 +1,4 @@
+interface:
+  display_name: "重建 1930 年代高雄街景"
+  short_description: "從鹽埕史料考證、街港建模與人物動畫，到 Metal 渲染及 4K 漫遊影片驗收"
+  default_prompt: "請用 $rebuild-takao-1930s 在獨立目錄重建高雄街景初版，試渲街道和碼頭代表格，檢查步態與抬箱動作。"

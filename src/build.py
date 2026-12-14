@@ -1,0 +1,80 @@
+"""Build the complete animated project without an input Blender file."""
+import argparse, os
+import bpy,sys,math,numpy as np
+from mathutils import Vector
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from common import ROOT
+import blend
+import performers,portraits,facades,freight,streets,finish_quay
+
+def animate(s):
+    s.frame_set(1)
+    assert not any('chin' in o for o in s.objects)
+    performers.apply(s)
+    freight.apply(s)
+    portraits.apply(s)
+    facades.apply(s)
+    streets.apply(s)
+    finish_quay.apply(s)
+    cam=s.camera;data=cam.data
+    bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'
+    rows=np.loadtxt(ROOT/'work/camera.txt')
+    assert rows.shape==(1440,7)
+    starts={1,193,385,553,745,865,985,1129,1273}
+    ends={192,384,552,744,864,984,1128,1272,1440}
+    cam.animation_data_clear();data.animation_data_clear()
+    data.dof.use_dof=True;data.dof.aperture_fstop=7.1;data.dof.aperture_blades=8
+    focus=[95.,9.,4.8,11.,23.,22.,4.6,31.,29.]
+    prev=None;shot=-1
+    for f,row in enumerate(rows,1):
+        p=Vector(row[:3]);q=(Vector(row[3:6])-p).to_track_quat('-Z','Y')
+        if prev and prev.dot(q)<0:q.negate()
+        prev=q
+        cam.location=p;cam.rotation_quaternion=q;data.lens=18/math.tan(math.radians(row[6])*.5)
+        if f in starts:shot+=1
+        # Freeze the shutter overscan interval on both sides of each editorial cut.
+        for frame in ([f-.26,f] if f in starts else [f,f+.26] if f in ends else [f]):
+            cam.keyframe_insert('location',frame=frame)
+            cam.keyframe_insert('rotation_quaternion',frame=frame)
+            data.keyframe_insert('lens',frame=frame)
+            if f in starts or f in ends:
+                data.dof.focus_distance=focus[shot]
+                data.dof.keyframe_insert('focus_distance',frame=frame)
+    for block in (cam,data):
+        an=block.animation_data
+        for fc in an.action.layers[0].strips[0].channelbag(an.action_slot).fcurves:
+            for k in fc.keyframe_points:k.interpolation='LINEAR'
+            fc.update()
+    s.frame_set(1)
+    s.render.filepath='//../frames/####'
+    s['edition']='初版 • 1930 高雄市街與港灣 • Cycles Metal'
+    s['motion']='24 fps, 1440 time samples. No external cache or driver.'
+
+def save(s,out):
+    out=out.resolve()
+    out.parent.mkdir(parents=True,exist_ok=True)
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.file.pack_all()
+    images=[i for i in bpy.data.images if i.source=='FILE' and i.users]
+    assert len(images)==50 and all(i.packed_file for i in images)
+    for im in images:
+        disk=Path(bpy.path.abspath(im.filepath))
+        assert disk.is_file() and im.packed_file.data==disk.read_bytes(),im.name
+        relative='//'+os.path.relpath(disk,out.parent)
+        im.filepath_raw=relative
+        im.packed_files[0].filepath=relative
+    s.render.filepath='//'+os.path.relpath(ROOT/'frames',out.parent)+'/####'
+    print(len(s.objects),'objects',len(images),'packed bitmaps',flush=True)
+    result=bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True,relative_remap=False)
+    assert 'FINISHED' in result
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--out',type=Path,default=ROOT/'outputs/Takao-1930.blend')
+    args=parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+    scene=blend.base_scene()
+    animate(scene)
+    save(scene,args.out)
+
+if __name__=='__main__':main()

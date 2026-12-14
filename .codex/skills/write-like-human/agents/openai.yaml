@@ -1,0 +1,4 @@
+interface:
+  display_name: "Write Like Human"
+  short_description: "Draft and edit prose while preserving facts and voice"
+  default_prompt: "Use $write-like-human to shorten this draft for its intended reader while keeping my voice and factual qualifications."

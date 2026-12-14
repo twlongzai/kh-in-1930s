@@ -1,0 +1,44 @@
+# 本機環境與 Codex 設定，保留專案共用的 Skills
+/.venv/
+/.env
+/.env.*
+!/.env.example
+/.codex/*
+!/.codex/skills/
+
+# 正式影格與續渲紀錄須在本機成套保留
+/frames/
+/logs/
+/previews/
+/checks/
+/tests/cycles.png
+
+# 大型場景與成片另存，保留 README 圖片和製作筆記
+/outputs/*
+!/outputs/九景預覽.jpg
+!/outputs/步行動作.jpg
+!/outputs/搬運動作.jpg
+!/outputs/*.md
+
+# work 內的腳本和 MPFB 素材索引是重建輸入
+/work/**
+!/work/**/
+!/work/**/*.py
+!/work/**/*.sh
+!/work/tree.json
+
+# 素材下載暫存，保留已完成的貼圖、網格和形態檔
+/assets/**/*.part
+/assets/head/tmp*/
+
+# Python、Blender 與 macOS 暫存
+__pycache__/
+*.py[co]
+.pytest_cache/
+.ruff_cache/
+*.blend[0-9]*
+*.blend@
+blendcache_*/
+.DS_Store
+._*
+*~
