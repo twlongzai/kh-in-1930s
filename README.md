@@ -80,6 +80,8 @@ GitHub Actions 會在每次 `push` 時執行 [`tests/doc_links.py`](tests/doc_li
 
 本專案透過工作分支提出 Pull Request（PR），請勿直接推送到 `main`。**合併前必須通過 GitHub Actions 提供的 `doc-links` 檢查**，管理員也適用。`main` 禁止強制推送與刪除。目前沒有強制人工核准，也沒有要求每次合併前都先把分支更新到最新的 `main`。
 
+儲存庫已開啟 **Allow auto-merge**。**每個 PR 都要個別啟用 Auto-merge**，GitHub 才會在所有必要檢查通過後自動合併。若只想提出變更供討論，建立 PR 後保留分支，略過自動合併與清理步驟。
+
 以下以修改首頁為例。請在有 Git 的主專案根目錄操作，依實際工作換用分支名稱、檔案與提交訊息。指令使用已登入 GitHub 的 `gh`。
 
 1. **建立工作分支。** 用 `git status` 確認工作目錄乾淨，再從遠端主版開始。
@@ -98,16 +100,29 @@ GitHub Actions 會在每次 `push` 時執行 [`tests/doc_links.py`](tests/doc_li
    python3 -B tests/doc_links.py
    ```
 
-3. **提交並建立 PR。** 本機檢查通過後，推送工作分支，以 `main` 為合併目標。
+3. **提交並建立 PR。** 本機檢查通過後，推送工作分支，以 `main` 為目標。以下指令在同一個終端機執行，用 `SHA` 記下剛檢查的提交，`PR` 保存 PR 網址。
 
    ```sh
    git commit -m "更新首頁說明"
+   SHA=$(git rev-parse HEAD)
    git push -u origin HEAD
-   gh pr create --base main --fill
-   gh pr checks --required --watch
+   PR=$(gh pr create --base main --fill)
+   echo "$PR"
    ```
 
-4. **確認最新提交通過。** 在 PR 的 `Checks` 查看 `push` 和 `pull_request` 觸發的兩筆 `doc-links`。任一筆仍在執行或失敗時，GitHub 會阻擋合併。若失敗，在同一分支修正、重跑本機檢查、提交並 `git push`，原 PR 會自動更新。等兩筆都通過且 GitHub 顯示可合併，再按 **Merge pull request**。
+4. **啟用自動合併。** 確認變更可交付後，趁檢查仍在執行時，在 PR 頁面選 **Enable auto-merge** 並確認，或執行以下指令。若 PR 已符合所有合併條件，CLI 可能立即合併。
+
+   ```sh
+   gh pr merge "$PR" --auto --merge --match-head-commit "$SHA"
+   gh pr view "$PR" --json headRefOid,autoMergeRequest
+   gh pr checks "$PR" --required --watch
+   gh pr view "$PR" --json state,headRefOid,mergedAt,mergeCommit
+   ```
+
+   等待時可從 `autoMergeRequest.enabledAt` 查看啟用時間。在 PR 的 `Checks` 確認最新提交的 `push` 和 `pull_request` 兩筆 `doc-links` 都通過，並在 PR 時間軸核對自動合併紀錄。等 PR 顯示 `MERGED` 後才繼續。
+
+   若檢查失敗，在原分支修正、重測、提交並推送，再確認新提交的檢查結果與 Auto-merge 狀態。若自動合併已停用，先核對變更並更新 `SHA` 再啟用。
+
 5. **確認 GitHub 已自動刪除來源分支。** 本專案已啟用 **Automatically delete head branches**。PR 顯示 `Merged` 後，GitHub 會自動刪除本儲存庫的遠端來源分支，除非保護規則禁止刪除。只關閉 PR 不會觸發自動刪除。用下列指令查詢遠端，將範例分支換成這次的來源分支。
 
    ```sh
@@ -125,7 +140,7 @@ GitHub Actions 會在每次 `push` 時執行 [`tests/doc_links.py`](tests/doc_li
    git branch -d docs/update-readme
    ```
 
-> 請使用 `$rebuild-takao-1930s`，將這次變更整理到工作分支，執行本機檢查並建立 PR。確認最新提交的所有必要檢查通過後，合併至 `main`，驗證 GitHub 已自動刪除遠端來源分支，再同步本機並清理已合併的本機工作分支。
+> 請使用 `$rebuild-takao-1930s`，在工作分支完成本機檢查並建立 PR，為這個 PR 啟用 Auto-merge。確認最新提交的兩筆 `doc-links` 通過、GitHub 已自動合併至 `main` 並刪除遠端來源分支，再同步本機並清理已合併的本機工作分支。
 
 ### 改善場景時同步更新史實與推論
 
