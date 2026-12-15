@@ -70,6 +70,18 @@
 - 4K 漫遊影片與 Blender 場景檔可從 [GitHub Release v1.0.0](https://github.com/twlongzai/kh-in-1930s/releases/tag/v1.0.0) 下載。
 - `frames/`、`logs/`、`checks/` 及 `previews/` 只保留在本機。文件以程式碼格式標示這些本機路徑。移機時請成套保留，只有 Git 版本時請依[製作說明](src/README.md)建立 `rebuild` 副本。
 
+### 檢查文件連結
+
+GitHub Actions 會在每次 `push` 時執行 [`tests/doc_links.py`](tests/doc_links.py)。Pull Request 建立、重新開啟或有新提交時也會觸發檢查。可到[文件連結檢查紀錄](https://github.com/twlongzai/kh-in-1930s/actions/workflows/doc-links.yml)或 Pull Request 的 `Checks` 分頁查看結果。
+
+程式會檢查 Git 追蹤的 Markdown 和 HTML 文件，確認專案內的連結與圖片路徑指向已納入版本控制的檔案或目錄。若檢查失敗，請依日誌列出的檔名和行號修正路徑，或將漏掉的檔案加入 Git。外部網站、Release 附件與頁內錨點需另行核對。
+
+若要在提交前先檢查，請將新增的文件和圖片加入 Git 暫存區，再從專案根目錄執行以下指令。
+
+```sh
+python3 -B tests/doc_links.py
+```
+
 ### 改善場景時同步更新史實與推論
 
 每次用這份 Skill 改善或重建場景，都會在**同一批次**建立或更新[史實參考文獻](refs/史實參考文獻.md)，不必另外提醒。初次建檔整理九鏡。局部修改逐一更新受影響的鏡頭與共用細節，完整重建則核對全部九鏡。即使沿用原有史料，也會交代這次如何取捨、哪些仍屬推論。
