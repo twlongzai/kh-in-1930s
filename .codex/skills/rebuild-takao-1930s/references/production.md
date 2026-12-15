@@ -11,18 +11,49 @@ takao_scene tests/packed.py 2>&1 | tee logs/reopen.log
 takao_scene tests/edition.py 2>&1 | tee logs/edition.log
 takao_scene tests/packed_people.py 2>&1 | tee logs/packed-people.log
 takao_scene tests/quay_clearance.py 2>&1 | tee logs/quay-clearance.log
+if [[ -f src/quay_v2.py ]]; then
+  takao_scene tests/quay_view.py 2>&1 | tee logs/quay-view.log
+  takao_scene tests/freight_contact.py 2>&1 | tee logs/freight-contact.log
+fi
+if [[ -f src/groom.py ]]; then
+  takao_scene tests/groom.py 2>&1 | tee logs/groom.log
+  takao_scene tests/cloth.py 2>&1 | tee logs/cloth.log
+  takao_scene tests/wrist_motion.py 2>&1 | tee logs/wrist.log
+  takao_scene tests/freight_contact.py -- --subframes 2>&1 | tee logs/exposure.log
+  if [[ -f work/groups.json && -f work/scene.bin ]]; then
+    .venv/bin/python -B tests/roof_blocks.py 2>&1 | tee logs/roof-blocks.log
+  else
+    echo '缺少街廓編譯檔。可試看封裝，幾何檢查請另在完整的 rebuild 副本執行。'
+  fi
+fi
+if [[ -f src/transfer.py ]]; then
+  for check in photo_binding eye_motion carrier_gait; do
+    takao_scene "tests/$check.py" 2>&1 | tee "logs/$check.log"
+  done
+fi
 takao_scene tests/gait.py 2>&1 | tee logs/gait.log
 takao_scene tests/gait_final.py 2>&1 | tee logs/gait-final.log
 ```
 
-- `packed.py` 核對「考證修訂」與「3D 推想復原」標記、787 個物件、50 張內嵌影像與相對來源位元組、53 組臉部綁定、無外部函式庫、1,440 格相機位置與 144 個箱位。機位誤差 < 0.00015 m，切點快門內位移 < 0.005 m，箱位誤差 < 0.00001 m。
+- `packed.py` 核對「考證修訂」與「3D 推想復原」標記、主版 787 個物件（碼頭 v2 為 790 個，人物與街廓 v3 為 843 個、v4 為 867 個）、內嵌影像數（主版至 v3 為 50 張、v4 為 54 張）與相對來源位元組、53 組臉部綁定、無外部函式庫、1,440 格相機位置與 144 個箱位。機位誤差 < 0.00015 m，切點快門內位移 < 0.005 m，箱位誤差 < 0.00001 m。
 - `edition.py` 檢查 11 個岸壁上屋模組、12 艘有動作的小船、`碼頭鐵道・抬運` 集合、湊町市役所的獨立粗面材質及 61 筆招牌資料。右起「金物店」與直書「細工製造」要按方向判讀。另從第 627 格目視招牌、遮擋與自轉車。
 - `packed_people.py` 檢查五名巡查隱藏眼鏡、保留帽簷金屬件，以及西向搬運工的草帽表面與臉部、身體網格。帽子檢查不含上緣束帶。白長褲與深色鞋另由第 804、922 格目視。
-- `quay_clearance.py` 檢查兩位抬工與軌道、枕木及扣件網格是否相交，列出腳部到軌底內緣的最小距離。現行值約 0.2902 m。草帽與軌道測試均只涵蓋第 985–1128 格的 144 個整格。
+- `quay_clearance.py` 檢查兩位抬工與軌道、枕木及扣件網格是否相交，列出腳部到軌底內緣的最小距離。主版約 0.2902 m，碼頭 v2 第五輪約 0.2848 m。草帽與軌道測試均只涵蓋第 985–1128 格的 144 個整格。
 - `gait.py` 查 1–984 格。`gait_final.py` 查 1–1440 整格中 34 名行人與其他人、建物、設施和樹木。平掌滑移 < 0.2 mm／格、支撐高度偏差 < 4 mm、交叉配對為零。排除碎石、落葉與 8 mm 以下的地表細節。步態檢查未涵蓋抬工動作，子幀與手指接觸仍須另查。
 - 記下穿插的格號與物件，在建模副本調整路線、時段、步幅或陳設再重建。若設計刻意改變物件數量，逐項核對變更並同步測試與文件。不要只為了通過而調整斷言。
 
+碼頭 v2 重開後要通過 `quay_view.py` 的視線與墊木檢查，以及 `freight_contact.py` 的挑夫、貨箱與握把檢查。這兩個檢查只採整格及指定表面點，鏡頭遮擋、手指接縫、子幀和負重姿勢仍需看片。
+
+v4 的 `photo_binding.py` 核對內嵌原圖和顏色、法線節點路徑。`eye_motion.py` 在頭部座標抽查眼球與眼瞼的遮蔽。`carrier_gait.py` 查每名搬運工的 144 個整格和 429 個中間時點，含腳踝連續性、支撐、擺腳與指根。另由 `gait_final.py` 驗第四鏡交會。幾何與材質通過後仍需[逐段看成片](animation.md#motion-v4)。
+
+v3 的額外檢查包括 53 組髮束的錨點與粗細、51 人裙面與小腿或上衣與褲管的形態鍵插值、伸手及鬆手時的腕掌投影，以及搬運 143 段各 0.1、0.5、0.9 格的實際接觸。僅涵蓋指定表面與取樣點。`packed` 會在 v3 來源具備兩件街廓編譯檔時一併複製並核對雜湊。
+
+<a name="details"></a>
 ## 2. 依需求選擇試渲
+
+新建的 `packed` 副本有 `logs/packed-source.json`，記錄場景、兩份相機表、鏡頭表、字圖及招牌清單的 SHA-256。查進度與試渲會比對這份清單。若不符，回查來源批次後重新製作副本。尚無 production.json 時，status 仍列印場景雜湊。兩種紀錄的用途不同，勿以試渲來源清單冒充正式影格清單。
+
+試渲成功後讀 `checks/<名稱>/review.json`，比對封裝場景雜湊、Blender 版本、取樣數、尺寸及各原鏡位的焦距、光圈、對焦距離、快門與世界矩陣。舊檔沒有這份紀錄時，回查當時的相機表與日誌。
 
 **本輪改過或重建場景時**，看完試片就依[文獻流程](history.md)更新實際可見的細節與推論，比對當輪快照後才結束局部工作或進下一輪。只交付試渲也要附上文獻，標明尚未核對成片。單純試看既有場景時保留原文獻。
 
@@ -46,7 +77,22 @@ takao_scene "$SKILL/scripts/review.py" -- 01 97 274 435 627 804 922 1052 1205 13
 takao_scene "$SKILL/scripts/review.py" -- dock 1007 1024 1112 --grips 2>&1 | tee -a logs/dock.log
 ```
 
-`--grips` 限第 985–1128 格。特寫用額外的俯視相機，調整近裁切、關閉景深及動態模糊，方便觀察接觸。它不會儲存或改寫原場景。若改過把手位置或造型，先對照 `freight._crate` 調整診斷機位。只要求試拍時，完成本節適用的核對，交付對照圖路徑後就停止。
+`--grips` 限第 985–1128 格。檢查鏡頭關閉景深與動態模糊，1007–1112 格從上方看握把，用近裁切避開帽沿。放手和接近箱子時改為斜視，避免截斷手腕。若改過握把形狀或接觸區間，同步修改診斷機位及時點。以同格原畫面確認遮擋和穿插，檢查相機不會寫回場景。
+
+**人物與街廓 v3、v4**　在含 `src/detail_views.py` 的批次選要看的名稱。下例把原鏡位、左右握把與另設機位分開存。只需要人物就省去 `roofs blocks`，只看街廓就省去四個人物視角。主版或 v2 沒有該檔案，可單用 `review.py`。
+
+```zsh
+takao_scene "$SKILL/scripts/review.py" -- walk 244 274 307 515 627 735 804 922
+takao_scene "$SKILL/scripts/review.py" -- lift 985 1007 1024 1052 1112 1128 --grips
+takao_scene src/detail_views.py -- detail east west carry feet roofs blocks
+.venv/bin/python -B "$SKILL/scripts/check_review.py" walk lift detail
+```
+
+`east west carry feet` 為 1052 格兩位工人的頭部、手臂與腳部。第 97 格的 `roofs` 為斜俯視，`blocks` 為正射。這六種視角關閉景深與動態模糊，輸出 `checks/detail/inspection.json` 及所選 PNG。依[人物近景與退修](animation.md#quay-review)或[屋頂判讀](scene.md#roofs)看原圖。
+
+`scripts/check_review.py` 只讀取本次選用的目錄名稱，不加 `checks/`。它比對場景、清單、相機矩陣格式、取樣數、尺寸、格號與 PNG 完整性，並確認對照表可讀。若人物的腕掌彎折有疑慮，在全握與鬆手之間連續試看，例如用 zsh 執行 `takao_scene "$SKILL/scripts/review.py" -- transition {995..1006} {1113..1124}`。袖口與指根是否自然要從逐格畫面核對。`tests/wrist_motion.py` 重算來源模型的腕掌長度，不能取代封裝內的動作檢查。只查同一封裝的當次試渲。先前輪次會因雜湊不同而被拒絕。此檢查無法驗證畫面美感或證明每個像素的來源。只委託試渲時，交付選定的試片與檢查結果後停止。
+
+**離線比對**　有 v3 的 `src/photo_compare.py` 和相符的五張獨立重繪時，在核對來源後執行 `.venv/bin/python src/photo_compare.py detail lift` 及 `.venv/bin/python tests/gallery.py`。第一個目錄需包含 `east carry feet roofs`，第二個目錄需有 1052 格。沒有重繪圖就省略。九鏡影片對照另用 `src/compare_v3.py` 讀取 v2 原格和 v2 對照頁。兩種頁面各自標明來源。
 
 **連續試片與估速**　區間含首尾，選需要的片段，使用新的試拍目錄。第一行測三段各八格，第二、三行製作檢查細纜閃爍的兩秒短片。用 ffprobe 核對 48 格、24 fps、3840 × 2160。
 
@@ -87,7 +133,7 @@ ffprobe -v error -select_streams v -show_entries stream=width,height,nb_frames,a
 .venv/bin/python -u src/production.py 3 16 2>&1 | tee -a logs/production.log
 ```
 
-- `src/common.py` 使用 Cycles Metal、16 spp、OpenImageDenoise（RGB、反照率、法線）、0.32 格快門、固定種子、關閉自適應取樣、啟用持續資料快取。輸出 RGB 8-bit、sRGB PNG。
+- `src/common.py` 使用 Cycles Metal、16 spp、OpenImageDenoise（RGB、反照率、法線）、主版與 v2 用 0.32 格快門，v3、v4 用 0.20 格。固定種子、關閉自適應取樣、啟用持續資料快取。輸出 RGB 8-bit、sRGB PNG。
 - 第一個參數為程序數，根據吞吐、記憶體、磁碟調整。第二個固定 16。每 48 個待補格輪派一次，最多自動跑兩輪。查看每輪 Processes 返回碼及 cycles 日誌，找出非零原因，核對重試結果。控制程序可能在子程序報錯後仍印 COMPLETE。不要用重跑 production 的方式查進度。
 
 **新片與重編碼**都先跑下列檢查。已經有完整影格時從此處開始。確認 `logs/shots.txt` 是本批次九段鏡頭表，起訖與[鏡頭表](scene.md)相符。請在副本執行，合片與預覽會取代同名檔案。

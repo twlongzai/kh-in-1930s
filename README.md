@@ -2,6 +2,8 @@
 
 **[下載 60 秒 4K 漫遊影片](https://github.com/twlongzai/kh-in-1930s/releases/download/v1.0.0/Takao-1930-4K.mp4)**　 ·　[下載 Blender 場景檔](https://github.com/twlongzai/kh-in-1930s/releases/download/v1.0.0/Takao-1930.blend)　 ·　[閱讀考證筆記](refs/考證筆記.md)
 
+另見[步態與人物材質 v4](#motion-v4)、[人物與街廓 v3](#people-v3) 和[碼頭 v2](#quay-v2) 的獨立重繪與場景重建方式。本頁頂端下載連結仍為考證修訂版。
+
 從高雄港上空進入堀江町與鹽埕町交界，沿亭仔腳看店鋪，再走過山下町與兩座官署。第 41 秒回到岸邊，兩名碼頭工人正要合力抬起木箱。
 
 ![高雄港、堀江町、騎樓、山下町、州廳、市役所、碼頭、榮町工場及泊地，依成片時間排列](outputs/九景預覽.jpg)
@@ -62,7 +64,91 @@
 
 ## 日後使用方式
 
-開啟 `~/projects/confludata/kh-in-1930s`，直接使用 `$rebuild-takao-1930s`。預設來源就是這裡的考證修訂版。若 Codex 沒有列出這份 Skill，請先讀主專案的 `.codex/skills/rebuild-takao-1930s/SKILL.md`。只有要接續其他尚未整合的工作時，才需指定該副本的絕對路徑。
+在本專案根目錄使用 `$rebuild-takao-1930s`。預設讀取主專案的考證修訂版。若 Codex 沒有列出 Skill，請先讀 `.codex/skills/rebuild-takao-1930s/SKILL.md`。需要指定版本時，請寫明來源目錄、要改的鏡頭與交付範圍。
+
+| 目的 | 可直接交給 Codex 的指令 |
+|---|---|
+| 唯讀查詢 | `$rebuild-takao-1930s 查主版缺格與成片雜湊，只回報結果。` |
+| 試看碼頭 | `$rebuild-takao-1930s 用相鄰的 kh-in-1930s-v2 建立 packed 副本，試渲第 97、1052、1377 格，另看 1052 的雙端握把。` |
+| 近景與街廓 | `$rebuild-takao-1930s 從相鄰的 kh-in-1930s-v3 建 packed 副本。檢查髮際、手腳、衣褶、握把、屋脊及街廓。保留原格和特寫，另請獨立代理審圖。只交付試片。` |
+| 古圖重建 | `$rebuild-takao-1930s 從既有 v3 另建 rebuild 副本，先判讀圖資年代及圖種，再改屋頂與街廓。更新逐鏡文獻並複驗屋簷和道路，交付斜俯視、正射及場景。` |
+| 局部修訂 | `$rebuild-takao-1930s 從既有碼頭 v2 另建副本，改第七鏡搬運動作，更新逐鏡文獻，請獨立審圖者看原鏡位及手部特寫，退修後重驗。交付場景與試渲圖。` |
+| 續渲與合片 | `$rebuild-takao-1930s 複製現有 v2 批次，核對影格來源後只補缺格，完成 4K 編碼及九章檢查。` |
+
+<a name="motion-v4"></a>
+### 步態與人物材質 v4
+
+完整批次在主專案旁的 `kh-in-1930s-v4`。用 `outputs/Takao-1930-4K.mp4` 看 00:30 行人交會及 00:43–00:46 抬箱。從 `outputs/Takao-1930.blend` 可查兩人握把、前後腳交接與負重起伏。四張 v3 碼頭重繪已取樣到場景人物的皮膚與衣料上。各戶遮板、上層窗格與倉棚也已調整。放大時仍有可辨識的建模痕跡。
+
+只有 Git 素材時，依 [v4 重建與觀片指南](v4/README.md) 建新副本、套用 v4 差異檔並備齊四張來源圖。保留既有批次時可直接指定它。
+
+> 請使用 `$rebuild-takao-1930s`，從相鄰的 kh-in-1930s-v4 建 packed 副本。核對人物材質與眨眼，檢查 00:30 行人輪廓間隔、00:43–00:46 搬運腳步與放箱。試渲原鏡位及近景，請獨立代理複查。只交付檢查結果和試片。
+
+<a name="people-v3"></a>
+### 人物與街廓 v3
+
+本機完整版本與主專案並排，目錄為 `kh-in-1930s-v3`。開啟 `outputs/Takao-1930-4K.mp4`，片頭看港邊街廓，00:08 起看街上人物，00:41 起看碼頭搬運。場景檔為 `outputs/Takao-1930.blend`。用瀏覽器開啟 `outputs/九鏡修訂對照.html` 可拖曳比較 v2 和 v3。第 97 格改過機位。兩張屋頂檢查圖用另一部相機，五張獨立重繪未放入影片。開啟 `v3/原格與重繪.html`，可依序放大檢視頭巾工、手與袖褶、腳與草履、抬箱過軌和屋瓦街廓。成果索引與圖資見 `v3/README.md`。
+
+只有 Git 原始碼時，在主專案根目錄執行以下 zsh 命令。v3 的差異檔已包含所需的 v2 建模程式。各版本都從全新的主版副本套用一次。已有 v3 時直接以它做來源。
+
+```zsh
+set -eo pipefail
+PROJECT="$(pwd -P)"
+SKILL="$PROJECT/.codex/skills/rebuild-takao-1930s"
+BATCH="$(mktemp -d "$PROJECT/../takao-v3.XXXXXXXX")/scene"
+python3 -B "$SKILL/scripts/stage.py" rebuild "$BATCH" --source "$PROJECT"
+cd "$BATCH"
+git apply --check "$PROJECT/v3/Takao-v3.patch"
+git apply "$PROJECT/v3/Takao-v3.patch"
+python3 -B "$SKILL/scripts/check_history.py"
+```
+
+接著依新副本 `src/README.md` 設定環境、留文獻快照、測試 Metal、重建與驗收。要帶入五張獨立重繪時，從主專案的 `v3/` 複製五張 PNG 與 `獨立重繪.md` 至副本的 `outputs/`。完整 v2 和 v3 批次仍在時，才能用同格原圖重建九鏡對照頁。
+
+已有封裝並只想試看，先依[製作說明](src/README.md)將 `SOURCE` 設為 v3 的絕對路徑，再建 `packed` 副本。以下指令在該副本各執行一次。再試時改用新目錄名。
+
+```zsh
+takao_scene "$SKILL/scripts/review.py" -- street 97 244 274 307 627 735 804 922
+takao_scene "$SKILL/scripts/review.py" -- dock 985 1007 1024 1052 1112 1128 --grips
+takao_scene src/detail_views.py -- detail east west carry feet roofs blocks
+.venv/bin/python -B "$SKILL/scripts/check_review.py" street dock detail
+```
+
+在 `checks/street`、`checks/dock` 看 4K 原格，`checks/dock/details` 看握把，`checks/detail` 看無景深和動態模糊的頭部、手腳與兩種俯視圖。檢查程式核對場景來源和檔案完整性。仍需看原速動作與放大細節，近景尚有可辨識的建模痕跡。詳見[試渲與驗收](.codex/skills/rebuild-takao-1930s/references/production.md#details)。
+
+<a name="quay-v2"></a>
+### 碼頭 v2
+
+從 `v2/README.md` 可檢視四張重繪。用瀏覽器開啟 `v2/原鏡位與重繪.html`，拖曳中線可對照 Blender 第五輪試渲和兩張照片風格重繪。切換「碼頭鐵道」看第 1052 格的腳步與握把，切換「泊地」看第 1377 格的船舷與水線。頁面已內嵌圖檔，可離線閱讀。
+
+| 檔案 | 內容 |
+|---|---|
+| `v2/1052-碼頭抬箱.png`、`v2/1377-商船泊地.png` | 依兩格鏡位重繪。步幅、握把與船上細節可能不同。 |
+| `v2/商船靠岸-v2.png`、`v2/合力搬運-v2.png` | 另外兩個視角的獨立重繪。四張圖的提示詞見 `v2/重繪提示詞.md`。 |
+| `v2/場景試渲.jpg`、`v2/握把特寫.jpg` | Blender 原鏡位與檢查用相機的試渲。手部、衣褶及遠山仍看得出建模痕跡。 |
+
+四張重繪圖均未插入動畫。商船未定名，貨物包裝、船舶配色、工人的動作與穿著屬情境推估。
+
+已完成的本機批次位於主專案同層的 `kh-in-1930s-v2`。開啟該目錄的 `outputs/Takao-1930-4K.mp4`，跳至 00:41 看抬運、00:53 看商船。可編輯場景為 `outputs/Takao-1930.blend`。史料與檢查紀錄見 `refs/史實參考文獻.md` 和 `outputs/v2修訂與驗收.md`。要比對同名場景，請從主專案根目錄設定 `PROJECT="$(pwd -P)"`、`SOURCE="${PROJECT}-v2"`，在該批次執行 Skill 的 `status.py`，比對場景 SHA-256 與試渲目錄裡的 `review.json`。同一格若焦距或鏡位改變，請一併說明。
+
+只有 Git 版素材時，可在主專案根目錄執行下列 zsh 命令，從考證修訂版建立獨立的 v2 原始碼副本。差異檔以 `23cc45b` 的建模程式為基準。請保留主版，已有 v2 的目錄可直接續作。
+
+```zsh
+set -eo pipefail
+PROJECT="$(pwd -P)"
+SKILL="$PROJECT/.codex/skills/rebuild-takao-1930s"
+BATCH="$(mktemp -d "$PROJECT/../takao-v2.XXXXXXXX")/scene"
+python3 -B "$SKILL/scripts/stage.py" rebuild "$BATCH" --source "$PROJECT"
+cd "$BATCH"
+git apply --check "$PROJECT/v2/Takao-v2.patch"
+git apply "$PROJECT/v2/Takao-v2.patch"
+python3 -B "$SKILL/scripts/check_history.py"
+pwd
+```
+
+若要在新副本保留重繪，從主專案的 `v2/` 複製四張 PNG 與 `重繪提示詞.md` 至副本的 `outputs/`。接著依[製作說明](src/README.md)在新副本建虛擬環境、測試 Metal、保存文獻快照、重建並驗收。碼頭 v2 需加跑 `tests/quay_view.py` 與 `tests/freight_contact.py`。若只要試看封裝檔，可直接使用已有場景的副本。正式影格與試渲圖分開保存，交付時標註「約 1930 年高雄街景・3D 推想復原」。
+
+### 選擇工作副本
 
 - `rebuild` 從素材重建，`packed` 使用已封裝場景，兩者都從空的影格目錄開始。副本文件會以文字保留尚未產出的項目，成片後用 Skill 的 `scripts/refresh_links.py` 恢復有對應檔案的連結，並核對圖說。
 - `batch` 複製現有影片、影格、日誌及驗收資料，適合補格與重編碼。重新建模和渲染請在副本進行。詳細指令見[製作與驗證方式](src/README.md)。
@@ -196,6 +282,6 @@ GitHub Actions 會在每次 `push` 時執行 [`tests/doc_links.py`](tests/doc_li
 python3 -B .codex/skills/rebuild-takao-1930s/scripts/check_history.py --final
 ```
 
-在未帶入 Skill 的工作副本根目錄，請改執行 `python3 -B "$HOME/projects/confludata/kh-in-1930s/.codex/skills/rebuild-takao-1930s/scripts/check_history.py" --final`。尚未產生成片時省略 `--final`。檢查不會連網，來源與畫面是否支持文中的說法仍要逐項核對。
+切換目錄前，在主專案根目錄設定 `SKILL="$(pwd -P)/.codex/skills/rebuild-takao-1930s"`，在工作副本根目錄執行 `python3 -B "$SKILL/scripts/check_history.py" --final`。尚未產生成片時省略 `--final`。檢查不會連網，來源與畫面是否支持文中的說法仍要逐項核對。
 
 > 請使用 `$skill-creator` 改善本專案的 `rebuild-takao-1930s`。我希望查進度時能按九個鏡頭分別列出待補格數。請在副本測試單格、跨切點缺格與全部齊全三種情況，確認查詢不會啟動渲染，並更新 README 使用範例。

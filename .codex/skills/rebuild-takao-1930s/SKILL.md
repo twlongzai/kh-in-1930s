@@ -1,6 +1,6 @@
 ---
 name: rebuild-takao-1930s
-description: 在 kh-in-1930s 逐鏡考證約 1930 年的高雄街景與港灣，更新史實參考文獻，重建建築與人物動畫，使用 Blender Cycles + Metal 試渲、製作或驗收 4K 漫遊影片。適用於查進度、補格、重編碼、整合修訂版、追溯原 v1 的 Mac 漫遊流程，以及透過 Pull Request 提交本專案的變更並驗證 doc-links。
+description: 在 kh-in-1930s 逐鏡考證約 1930 年的高雄街景與港灣，更新史實參考文獻，重建建築與人物動畫、修訂碼頭商船、行人交會與搬運步態，把重繪材質套用到動畫人物、依古地圖與鳥瞰圖重繪屋頂及街廓、獨立審查寫實度，使用 Blender Cycles + Metal 試渲、製作或驗收 4K 漫遊影片。適用於查進度、補格、重編碼、整合修訂版、追溯原 v1 的 Mac 漫遊流程，以及透過 Pull Request 提交本專案的變更並驗證 doc-links。
 ---
 
 # 重建 1930 年代高雄街景
@@ -14,8 +14,9 @@ description: 在 kh-in-1930s 逐鏡考證約 1930 年的高雄街景與港灣，
 | 說明沿革、考證或列出原 v1 缺件 | 查[史料與鏡頭表](references/scene.md)或[原 v1 清點表](references/native-metal.md)。只做查考時不建副本、不啟動渲染。 |
 | 單獨建立、補查或修訂史實參考文獻 | 在指定目錄依[文獻流程](references/history.md)整理九鏡或更新指定範圍，核對相關筆記和首頁後停止。不啟動 Blender。 |
 | 只查進度、是否缺格或既有交付 | 在指定批次執行下方唯讀查詢，按需加跑[交付檢查](references/production.md)。不要呼叫 production、finish 或完整 movie 測試。 |
-| 試看現有場景、握把或指定影格 | 用 `packed`，依[試渲流程](references/production.md)產生所需對照圖就停止。 |
+| 試看現有場景、握把、人物特寫、屋頂、街廓或指定影格 | 用 `packed`，依[試渲流程](references/production.md)產生所需對照圖就停止。 |
 | 改場景、人物、鏡頭或從素材重建 | 用 `rebuild`，在副本依[文獻流程](references/history.md)留存修改前的版本，再依[共用建模](references/scene.md) → [動畫與精修](references/animation.md) → [驗收與試渲](references/production.md)。完整重製要留十輪真實修改紀錄。 |
+| 局部改版、重繪商船、人物或街廓 | 分清指定的是獨立靜圖、可編輯場景或成片。查[古圖與屋頂](references/scene.md#roofs)或[近景與退修](references/animation.md#quay-review)，用[試渲流程](references/production.md#details)重開同一批次複驗。修改交會、搬運或把重繪帶入動畫時，查[動作與材質](references/animation.md#motion-v4)。只改局部按實際輪次記錄。 |
 | 從已封裝場景重渲整片 | 用 `packed`，通過場景、Metal 與代表格檢查後，依[正式製作](references/production.md)輸出 1,440 格。 |
 | 中斷續渲、重編碼或完整解碼驗證 | 先確認既有批次。續渲指定工作副本時可原地補格。保留正本、重編碼或執行會寫入紀錄的驗證時，先用 `batch` 複製，再從[既有影格檢查](references/production.md)開始。 |
 | 將完成的修訂版整合為主專案 | 依[整合與回復](references/integration.md)核對來源、備份、成套替換，再從主目錄和獨立副本驗收。 |
@@ -25,11 +26,12 @@ description: 在 kh-in-1930s 逐鏡考證約 1930 年的高雄街景與港灣，
 
 ## 先定位專案與批次
 
-下列指令用 zsh。預設從本機專案開始，若指定其他批次，將 SOURCE 改為該批次的絕對路徑。原始目錄有這份 Skill，工作副本沒有。每次開新 shell 都要重設變數與函式，續做時直接切回已記錄的批次，勿重建空目錄。
+在有 Skill 的主專案根目錄開啟 zsh。要查驗或延續既有版本時，把 SOURCE 改為該批次的絕對路徑，例如 `SOURCE="${PROJECT}-v4"`。原始目錄有這份 Skill，工作副本沒有。每次開新 shell 都要重設變數與函式，續做時直接切回已記錄的批次，勿重建空目錄。
 
 ```zsh
 set -eo pipefail
-PROJECT="$HOME/projects/confludata/kh-in-1930s"
+PROJECT="$(pwd -P)"
+test -f "$PROJECT/.codex/skills/rebuild-takao-1930s/SKILL.md"
 SKILL="$PROJECT/.codex/skills/rebuild-takao-1930s"
 SOURCE="$PROJECT"
 export BLENDER="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
@@ -37,6 +39,7 @@ export PYTHONDONTWRITEBYTECODE=1
 takao_scene() {
   "$BLENDER" -b --factory-startup --disable-autoexec outputs/Takao-1930.blend --python-exit-code 1 -P "$@"
 }
+test -f "$SOURCE/src/production.py"
 cd "$SOURCE"
 ```
 
@@ -61,6 +64,10 @@ uv venv --python 3.13 .venv
 uv pip install --python .venv/bin/python -r src/requirements.txt
 uv pip check --python .venv/bin/python --offline
 ```
+
+沿用指定批次做下一版時，SOURCE 指向該批次，選 `rebuild` 和新目錄。只有 Git 版素材時，按專案首頁的[步態與人物材質 v4](../../../README.md#motion-v4)、[碼頭 v2](../../../README.md#quay-v2)或[人物與街廓 v3](../../../README.md#people-v3)選一個差異檔，套在從主專案新建的 `rebuild` 副本。v4 另依[版本指南](../../../v4/README.md)複製四張來源圖。已有來源副本時跳過套用。勿在 `packed` 副本重建，舊清單會與新封裝不符。
+
+修改主版 README、製作說明、差異檔或建立副本的程式後，在主專案執行 `python3 -B "$SKILL/scripts/check_versions.py"`。這個[驗證程式](scripts/check_versions.py)在獨立副本依序重播三版差異檔，檢查 v4 來源圖及各版文獻，不啟動 Blender。若文件上下文已變，從新主版副本與原先套用成功的目標文件重建相應差異段，重驗三版，保留其餘建模程式。
 
 記下腳本印出的絕對路徑。套件已快取時可在 uv venv 與 uv pip install 加 `--offline`。專案 Python 用 NumPy 與 Pillow，含 `bpy` 的腳本交給 Blender。執行前以 `pwd` 確認所在批次。
 

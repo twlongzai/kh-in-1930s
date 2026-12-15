@@ -1,0 +1,3562 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1,14 +1,25 @@
+-# 高雄街景・一九三〇｜考證修訂版
++# 高雄街景・一九三〇｜v2 商船與碼頭搬運
+
+ > **工作副本**　以下畫面和檢查紀錄描述來源版本。尚未產生的成果暫以文字標示，請以本副本實際產出為準。
+
+ **<!--takao:outputs/Takao-1930-4K.mp4-->下載 60 秒 4K 漫遊影片<!--/takao-->**　 ·　<!--takao:outputs/Takao-1930.blend-->下載 Blender 場景檔<!--/takao-->　 ·　[閱讀考證筆記](refs/考證筆記.md)
+
+-另見[步態與人物材質 v4](#motion-v4)、[人物與街廓 v3](#people-v3) 和[碼頭 v2](#quay-v2) 的獨立重繪與場景重建方式。本頁頂端下載連結仍為考證修訂版。
+-
+ 從高雄港上空進入堀江町與鹽埕町交界，沿亭仔腳看店鋪，再走過山下町與兩座官署。第 41 秒回到岸邊，兩名碼頭工人正要合力抬起木箱。
+
+ <!--takao:!outputs/九景預覽.jpg-->高雄港、堀江町、騎樓、山下町、州廳、市役所、碼頭、榮町工場及泊地，依成片時間排列<!--/takao-->
++
++## 碼頭 v2｜商船與抬工
++
++<!--takao:outputs/碼頭%20v2・原鏡位與重繪.html-->拖曳比較原鏡位與照片風格重繪<!--/takao-->　·　<!--takao:outputs/九鏡修訂對照.html-->主版與 v2 九鏡對照<!--/takao-->　·　<!--takao:outputs/v2修訂與驗收.md-->修訂及檢查紀錄<!--/takao-->
++
++| 畫面 | 依 Blender 構圖重繪 | 另一視角的獨立創作 |
++|---|---|---|
++| 兩名抬工與後方挑夫 | <!--takao:outputs/1052-碼頭抬箱.png-->第 1052 格<!--/takao--> | <!--takao:outputs/合力搬運-v2.png-->合力搬運<!--/takao--> |
++| 蒸汽貨輪、岸吊與上屋 | <!--takao:outputs/1377-商船泊地.png-->第 1377 格<!--/takao--> | <!--takao:outputs/商船靠岸-v2.png-->商船靠岸<!--/takao--> |
++
++四張彩圖都是生成式重繪，未插入影片，也未用作模型貼圖。<!--takao:outputs/重繪提示詞.md-->提示詞<!--/takao-->記錄作法。第 1052 與 1377 格取第五輪原鏡位為構圖參照，步幅、握把與船具形狀有變動。獨立審圖者認為靜圖已達照片級觀感，原始動畫仍能從衣褶、手掌、植被與水線看出建模痕跡。
++
++商船未定名。人物、貨物包裝、木箱內容與搬運路線均屬推想。兩人遠側手部分被箱體遮住，握持動作另以封裝場景驗證。
+
+ ## 九段路線
+
+@@ -37,253 +48,15 @@
+
+ [史實參考文獻與逐鏡推論](refs/史實參考文獻.md)　 ·　[各段考證與館藏圖像](refs/考證筆記.md)　 ·　[街屋與官署](refs/街屋.md)　 ·　[服飾與器具](refs/人物.md)　 ·　[港灣與工業](refs/港灣與工業.md)　 ·　[人物網格、材質與天空來源](refs/材質表.md)
+
+-## 考證修訂版的場景與渲染
++## v2 場景與渲染
+
+ <!--takao:outputs/Takao-1930.blend-->Blender 場景<!--/takao-->以公尺為單位，內含相機、模型、動畫形態鍵及 50 張打包影像。可直接開啟編輯，無須安裝人物外掛。若要重建場景、試渲單格或重新輸出影片，請看[製作與驗證方式](src/README.md)。
+
+ - **影像**　原生 3840 × 2160，每秒 24 格，共 1,440 格。VideoToolbox 編碼為 HEVC（hvc1），採用 Rec.709 原色與矩陣，保留 PNG 的 sRGB 傳遞曲線。
+ - **渲染**　Blender 5.3.1 Cycles 使用 Apple M5 Ultra 的 Metal GPU 逐格渲染，每像素取樣 16 次，以 OpenImageDenoise 降噪。快門開啟時間為一格的 32%，切鏡兩側短暫固定機位，避免轉場拖影。
+
+-### 本次修訂
++## v2 的重建及複核
+
+-<!--takao:outputs/十輪修改紀錄.md-->十輪修改紀錄<!--/takao-->逐輪說明取捨。若要拖曳滑桿比較同一格的修訂前後畫面，請到<!--takao:outputs/九鏡修訂對照.html-->九鏡修訂對照<!--/takao-->的 GitHub 檔案頁，下載原始 HTML 後用瀏覽器開啟。18 張圖片已內嵌，可離線檢視。
++本批次以考證修訂版為底，改動第 01、07、08、09 鏡。進入第 07 鏡後，先看第 1007 格雙手如何握把，再看第 1052 格前進與退步的腳，最後看第 1112 格箱底是否落回墊木。第 09 鏡可看船艏、艙蓋、繫纜與水線。請保留「約 1930 年高雄街景・3D 推想復原」。
+
+-第 627 格的「金物店」只保留業種。原照「日新金物店」及 [1931 年山下町分店記載](https://tm.ncl.edu.tw/TM_DO/007/100675906/000047650/007_001_0000307775_00000157_wm.jpg)見逐鏡文獻。兩棟官署的門窗與樹影、上屋的鋼構與亞鉛板、榮町工場的右側披屋也依照片調整。巡查採 1920 年夏服圖的白長褲與深色鞋，未把 1941 年夫妻合照的配件套用於所有巡查。
+-
+-### 主專案驗收
+-
+-2026 年 12 月 15 日，考證修訂版取代原先的動畫初版。對照頁與十輪紀錄中的「初版」指修訂前的畫面，「修訂版」就是目前的主版。正式場景、成片及 1,440 張 PNG 都沿用同一批次，逐檔 SHA-256 與來源一致。
+-
+-| 檢查項目 | 驗收結果與對應檢查程式 |
+-|---|---|
+-| 場景與動作 | [重開封裝檔](tests/packed.py)後核對[招牌與港灣](tests/edition.py)、[人物步態](tests/gait_final.py)、[帽簷](tests/packed_people.py)和[軌道淨空](tests/quay_clearance.py)，均通過。 |
+-| 成片與影格 | [影格與交付檢查](tests/delivery.py)與[整片解碼](tests/movie.py)通過，九個章名與八個切點均相符。 |
+-| Metal 試渲 | 在主專案重開場景，每鏡試渲一張 4K 代表格，與正式原圖的平均絕對誤差均小於 0.021／255。 |
+-| 獨立重建 | [從素材另建場景](src/README.md)，網格、分組、字圖、招牌和鏡頭資料逐檔一致。另比對第 274、627、1052 格。 |
+-| 工作副本 | 建立副本、檢查第 1052 格握把與[單格續渲](src/production.py)均通過。[重新編碼](src/finish.py)的測試副本與主版 MP4 相差 1 個位元組，全片解碼後的影像雜湊與三張預覽均一致。 |
+-
+-完整製作目錄中的 `logs/integration/` 保存這次驗收紀錄。試渲縮圖與握把特寫在 `checks/integration/`，正式原圖依格號命名，例如 `frames/0097.png`。
+-
+-## 日後使用方式
+-
+-在本專案根目錄使用 `$rebuild-takao-1930s`。預設讀取主專案的考證修訂版。若 Codex 沒有列出 Skill，請先讀 `.codex/skills/rebuild-takao-1930s/SKILL.md`。需要指定版本時，請寫明來源目錄、要改的鏡頭與交付範圍。
+-
+-| 目的 | 可直接交給 Codex 的指令 |
+-|---|---|
+-| 唯讀查詢 | `$rebuild-takao-1930s 查主版缺格與成片雜湊，只回報結果。` |
+-| 試看碼頭 | `$rebuild-takao-1930s 用相鄰的 kh-in-1930s-v2 建立 packed 副本，試渲第 97、1052、1377 格，另看 1052 的雙端握把。` |
+-| 近景與街廓 | `$rebuild-takao-1930s 從相鄰的 kh-in-1930s-v3 建 packed 副本。檢查髮際、手腳、衣褶、握把、屋脊及街廓。保留原格和特寫，另請獨立代理審圖。只交付試片。` |
+-| 古圖重建 | `$rebuild-takao-1930s 從既有 v3 另建 rebuild 副本，先判讀圖資年代及圖種，再改屋頂與街廓。更新逐鏡文獻並複驗屋簷和道路，交付斜俯視、正射及場景。` |
+-| 局部修訂 | `$rebuild-takao-1930s 從既有碼頭 v2 另建副本，改第七鏡搬運動作，更新逐鏡文獻，請獨立審圖者看原鏡位及手部特寫，退修後重驗。交付場景與試渲圖。` |
+-| 續渲與合片 | `$rebuild-takao-1930s 複製現有 v2 批次，核對影格來源後只補缺格，完成 4K 編碼及九章檢查。` |
+-
+-<a name="motion-v4"></a>
+-### 步態與人物材質 v4
+-
+-完整批次在主專案旁的 `kh-in-1930s-v4`。用 `outputs/Takao-1930-4K.mp4` 看 00:30 行人交會及 00:43–00:46 抬箱。從 `outputs/Takao-1930.blend` 可查兩人握把、前後腳交接與負重起伏。四張 v3 碼頭重繪已取樣到場景人物的皮膚與衣料上。各戶遮板、上層窗格與倉棚也已調整。放大時仍有可辨識的建模痕跡。
+-
+-只有 Git 素材時，依 [v4 重建與觀片指南](v4/README.md) 建新副本、套用 v4 差異檔並備齊四張來源圖。保留既有批次時可直接指定它。
+-
+-> 請使用 `$rebuild-takao-1930s`，從相鄰的 kh-in-1930s-v4 建 packed 副本。核對人物材質與眨眼，檢查 00:30 行人輪廓間隔、00:43–00:46 搬運腳步與放箱。試渲原鏡位及近景，請獨立代理複查。只交付檢查結果和試片。
+-
+-<a name="people-v3"></a>
+-### 人物與街廓 v3
+-
+-本機完整版本與主專案並排，目錄為 `kh-in-1930s-v3`。開啟 `outputs/Takao-1930-4K.mp4`，片頭看港邊街廓，00:08 起看街上人物，00:41 起看碼頭搬運。場景檔為 `outputs/Takao-1930.blend`。用瀏覽器開啟 `outputs/九鏡修訂對照.html` 可拖曳比較 v2 和 v3。第 97 格改過機位。兩張屋頂檢查圖用另一部相機，五張獨立重繪未放入影片。開啟 `v3/原格與重繪.html`，可依序放大檢視頭巾工、手與袖褶、腳與草履、抬箱過軌和屋瓦街廓。成果索引與圖資見 `v3/README.md`。
+-
+-只有 Git 原始碼時，在主專案根目錄執行以下 zsh 命令。v3 的差異檔已包含所需的 v2 建模程式。各版本都從全新的主版副本套用一次。已有 v3 時直接以它做來源。
+-
+-```zsh
+-set -eo pipefail
+-PROJECT="$(pwd -P)"
+-SKILL="$PROJECT/.codex/skills/rebuild-takao-1930s"
+-BATCH="$(mktemp -d "$PROJECT/../takao-v3.XXXXXXXX")/scene"
+-python3 -B "$SKILL/scripts/stage.py" rebuild "$BATCH" --source "$PROJECT"
+-cd "$BATCH"
+-git apply --check "$PROJECT/v3/Takao-v3.patch"
+-git apply "$PROJECT/v3/Takao-v3.patch"
+-python3 -B "$SKILL/scripts/check_history.py"
+-```
+-
+-接著依新副本 `src/README.md` 設定環境、留文獻快照、測試 Metal、重建與驗收。要帶入五張獨立重繪時，從主專案的 `v3/` 複製五張 PNG 與 `獨立重繪.md` 至副本的 `outputs/`。完整 v2 和 v3 批次仍在時，才能用同格原圖重建九鏡對照頁。
+-
+-已有封裝並只想試看，先依[製作說明](src/README.md)將 `SOURCE` 設為 v3 的絕對路徑，再建 `packed` 副本。以下指令在該副本各執行一次。再試時改用新目錄名。
+-
+-```zsh
+-takao_scene "$SKILL/scripts/review.py" -- street 97 244 274 307 627 735 804 922
+-takao_scene "$SKILL/scripts/review.py" -- dock 985 1007 1024 1052 1112 1128 --grips
+-takao_scene src/detail_views.py -- detail east west carry feet roofs blocks
+-.venv/bin/python -B "$SKILL/scripts/check_review.py" street dock detail
+-```
+-
+-在 `checks/street`、`checks/dock` 看 4K 原格，`checks/dock/details` 看握把，`checks/detail` 看無景深和動態模糊的頭部、手腳與兩種俯視圖。檢查程式核對場景來源和檔案完整性。仍需看原速動作與放大細節，近景尚有可辨識的建模痕跡。詳見[試渲與驗收](.codex/skills/rebuild-takao-1930s/references/production.md#details)。
+-
+-<a name="quay-v2"></a>
+-### 碼頭 v2
+-
+-從 `v2/README.md` 可檢視四張重繪。用瀏覽器開啟 `v2/原鏡位與重繪.html`，拖曳中線可對照 Blender 第五輪試渲和兩張照片風格重繪。切換「碼頭鐵道」看第 1052 格的腳步與握把，切換「泊地」看第 1377 格的船舷與水線。頁面已內嵌圖檔，可離線閱讀。
+-
+-| 檔案 | 內容 |
+-|---|---|
+-| `v2/1052-碼頭抬箱.png`、`v2/1377-商船泊地.png` | 依兩格鏡位重繪。步幅、握把與船上細節可能不同。 |
+-| `v2/商船靠岸-v2.png`、`v2/合力搬運-v2.png` | 另外兩個視角的獨立重繪。四張圖的提示詞見 `v2/重繪提示詞.md`。 |
+-| `v2/場景試渲.jpg`、`v2/握把特寫.jpg` | Blender 原鏡位與檢查用相機的試渲。手部、衣褶及遠山仍看得出建模痕跡。 |
+-
+-四張重繪圖均未插入動畫。商船未定名，貨物包裝、船舶配色、工人的動作與穿著屬情境推估。
+-
+-已完成的本機批次位於主專案同層的 `kh-in-1930s-v2`。開啟該目錄的 `outputs/Takao-1930-4K.mp4`，跳至 00:41 看抬運、00:53 看商船。可編輯場景為 `outputs/Takao-1930.blend`。史料與檢查紀錄見 `refs/史實參考文獻.md` 和 `outputs/v2修訂與驗收.md`。要比對同名場景，請從主專案根目錄設定 `PROJECT="$(pwd -P)"`、`SOURCE="${PROJECT}-v2"`，在該批次執行 Skill 的 `status.py`，比對場景 SHA-256 與試渲目錄裡的 `review.json`。同一格若焦距或鏡位改變，請一併說明。
+-
+-只有 Git 版素材時，可在主專案根目錄執行下列 zsh 命令，從考證修訂版建立獨立的 v2 原始碼副本。差異檔以 `23cc45b` 的建模程式為基準。請保留主版，已有 v2 的目錄可直接續作。
+-
+-```zsh
+-set -eo pipefail
+-PROJECT="$(pwd -P)"
+-SKILL="$PROJECT/.codex/skills/rebuild-takao-1930s"
+-BATCH="$(mktemp -d "$PROJECT/../takao-v2.XXXXXXXX")/scene"
+-python3 -B "$SKILL/scripts/stage.py" rebuild "$BATCH" --source "$PROJECT"
+-cd "$BATCH"
+-git apply --check "$PROJECT/v2/Takao-v2.patch"
+-git apply "$PROJECT/v2/Takao-v2.patch"
+-python3 -B "$SKILL/scripts/check_history.py"
+-pwd
+-```
+-
+-若要在新副本保留重繪，從主專案的 `v2/` 複製四張 PNG 與 `重繪提示詞.md` 至副本的 `outputs/`。接著依[製作說明](src/README.md)在新副本建虛擬環境、測試 Metal、保存文獻快照、重建並驗收。碼頭 v2 需加跑 `tests/quay_view.py` 與 `tests/freight_contact.py`。若只要試看封裝檔，可直接使用已有場景的副本。正式影格與試渲圖分開保存，交付時標註「約 1930 年高雄街景・3D 推想復原」。
+-
+-### 選擇工作副本
+-
+-- `rebuild` 從素材重建，`packed` 使用已封裝場景，兩者都從空的影格目錄開始。副本文件會以文字保留尚未產出的項目，成片後用 Skill 的 `scripts/refresh_links.py` 恢復有對應檔案的連結，並核對圖說。
+-- `batch` 複製現有影片、影格、日誌及驗收資料，適合補格與重編碼。重新建模和渲染請在副本進行。詳細指令見[製作與驗證方式](src/README.md)。
+-- Git 保留重建程式、素材、專案 Skill、史實文獻、十輪修改紀錄、三張預覽與九鏡離線對照頁。下載專案後，可直接用瀏覽器開啟 `outputs/九鏡修訂對照.html` 查看修訂前後的畫面。
+-- 4K 漫遊影片與 Blender 場景檔可從 [GitHub Release v1.0.0](https://github.com/twlongzai/kh-in-1930s/releases/tag/v1.0.0) 下載。
+-- `frames/`、`logs/`、`checks/` 及 `previews/` 只保留在本機。文件以程式碼格式標示這些本機路徑。移機時請成套保留，只有 Git 版本時請依[製作說明](src/README.md)建立 `rebuild` 副本。
+-
+-### 檢查文件連結
+-
+-GitHub Actions 會在每次 `push` 時執行 [`tests/doc_links.py`](tests/doc_links.py)。Pull Request 建立、重新開啟或有新提交時也會觸發檢查。可到[文件連結檢查紀錄](https://github.com/twlongzai/kh-in-1930s/actions/workflows/doc-links.yml)或 Pull Request 的 `Checks` 分頁查看結果。
+-
+-程式會檢查 Git 追蹤的 Markdown 和 HTML 文件，確認專案內的連結與圖片路徑指向已納入版本控制的檔案或目錄。若檢查失敗，請依日誌列出的檔名和行號修正路徑，或將漏掉的檔案加入 Git。外部網站、Release 附件與頁內錨點需另行核對。
+-
+-### `main` 分支保護與 Pull Request 流程
+-
+-本專案透過工作分支提出 Pull Request（PR），請勿直接推送到 `main`。**合併前必須通過 GitHub Actions 提供的 `doc-links` 檢查**，管理員也適用。`main` 禁止強制推送與刪除。目前沒有強制人工核准，也沒有要求每次合併前都先把分支更新到最新的 `main`。
+-
+-儲存庫已開啟 **Allow auto-merge**。**每個 PR 都要個別啟用 Auto-merge**，GitHub 才會在所有必要檢查通過後自動合併。若只想提出變更供討論，建立 PR 後保留分支，略過自動合併與清理步驟。
+-
+-以下以修改首頁為例。請在有 Git 的主專案根目錄操作，依實際工作換用分支名稱、檔案與提交訊息。指令使用已登入 GitHub 的 `gh`。
+-
+-1. **建立工作分支。** 用 `git status` 確認工作目錄乾淨，再從遠端主版開始。
+-
+-   ```sh
+-   git fetch origin
+-   git switch --no-track -c docs/update-readme origin/main
+-   ```
+-
+-2. **修改並檢查。** 只加入這次要提交的檔案，包含新增的圖片。查看暫存差異，確認沒有帶入本機產物。
+-
+-   ```sh
+-   git add -- README.md
+-   git diff --cached --check
+-   git diff --cached
+-   python3 -B tests/doc_links.py
+-   ```
+-
+-3. **提交並建立 PR。** 本機檢查通過後，推送工作分支，以 `main` 為目標。以下指令在同一個終端機執行，用 `SHA` 記下剛檢查的提交，`PR` 保存 PR 網址。
+-
+-   ```sh
+-   git commit -m "更新首頁說明"
+-   SHA=$(git rev-parse HEAD)
+-   git push -u origin HEAD
+-   PR=$(gh pr create --base main --fill)
+-   echo "$PR"
+-   ```
+-
+-4. **啟用自動合併。** 確認變更可交付後，趁檢查仍在執行時，在 PR 頁面選 **Enable auto-merge** 並確認，或執行以下指令。若 PR 已符合所有合併條件，CLI 可能立即合併。
+-
+-   ```sh
+-   gh pr merge "$PR" --auto --merge --match-head-commit "$SHA"
+-   gh pr view "$PR" --json headRefOid,autoMergeRequest
+-   gh pr checks "$PR" --required --watch
+-   gh pr view "$PR" --json state,headRefOid,mergedAt,mergeCommit
+-   ```
+-
+-   等待時可從 `autoMergeRequest.enabledAt` 查看啟用時間。在 PR 的 `Checks` 確認最新提交的 `push` 和 `pull_request` 兩筆 `doc-links` 都通過，並在 PR 時間軸核對自動合併紀錄。等 PR 顯示 `MERGED` 後才繼續。
+-
+-   若檢查失敗，在原分支修正、重測、提交並推送，再確認新提交的檢查結果與 Auto-merge 狀態。若自動合併已停用，先核對變更並更新 `SHA` 再啟用。
+-
+-5. **確認 GitHub 已自動刪除來源分支。** 本專案已啟用 **Automatically delete head branches**。PR 顯示 `Merged` 後，GitHub 會自動刪除本儲存庫的遠端來源分支，除非保護規則禁止刪除。只關閉 PR 不會觸發自動刪除。用下列指令查詢遠端，將範例分支換成這次的來源分支。
+-
+-   ```sh
+-   git ls-remote --heads origin refs/heads/main refs/heads/docs/update-readme
+-   ```
+-
+-   查詢成功且只列出 `refs/heads/main` 即可確認。若仍看到來源分支，稍候再查。若分支持續存在，請檢查儲存庫設定與分支保護規則，保留分支以便查明原因。
+-
+-6. **同步並清理本機。** GitHub 不會刪除本機分支。`git fetch --prune` 會清除失效的遠端追蹤資料。同步 `main` 後，再用 `-d` 刪除已合併的本機工作分支。
+-
+-   ```sh
+-   git fetch --prune origin
+-   git switch main
+-   git merge --ff-only origin/main
+-   git branch -d docs/update-readme
+-   ```
+-
+-> 請使用 `$rebuild-takao-1930s`，在工作分支完成本機檢查並建立 PR，為這個 PR 啟用 Auto-merge。確認最新提交的兩筆 `doc-links` 通過、GitHub 已自動合併至 `main` 並刪除遠端來源分支，再同步本機並清理已合併的本機工作分支。
+-
+-### 改善場景時同步更新史實與推論
+-
+-每次用這份 Skill 改善或重建場景，都會在**同一批次**建立或更新[史實參考文獻](refs/史實參考文獻.md)，不必另外提醒。初次建檔整理九鏡。局部修改逐一更新受影響的鏡頭與共用細節，完整重建則核對全部九鏡。即使沿用原有史料，也會交代這次如何取捨、哪些仍屬推論。
+-
+-> 請使用 `$rebuild-takao-1930s`，在獨立副本改善第七鏡兩人抬箱的步態。對照 `refs/people_ref_port.jpg`，說清楚哪些細節能從照片辨認、哪些動作是為影片編排的。試渲握穩、抬起與放下三個時點，附上對照圖及更新後的史實參考文獻，不製作整片。
+-
+-也可以只整理文獻。史料可以是本機檔案、網路連結，或兩者並用。若已有文獻，會在原有段落補充來源，保留未解的年代差異與查證限制。
+-
+-> 請使用 `$rebuild-takao-1930s`，為目前專案建立或更新 `refs/史實參考文獻.md`。逐鏡核對畫面、專案存圖與原始館藏，區分直接依據、類比、推論、場景設計和事後補查，檢查相關筆記與首頁連結。只整理文件，不啟動 Blender。
+-
+-> 請使用 `$rebuild-takao-1930s`，依我提供的館藏連結複查第四鏡「金物店」橫牌和明信片「日新金物店」的關係。把可辨的文字、店面方位和無法確認的顏色分開記錄，更新文獻與街屋筆記，列出仍待查證之處。
+-
+-只查進度、試看未修改的封裝場景、原樣重渲、補格、重編碼或驗證時，會保留原文獻。若試渲前已修改場景，會一併交付該批次文獻，並標明哪些畫面還沒用成片核對。
+-
+-### 查進度或驗收既有成果
+-
+-> 請使用 `$rebuild-takao-1930s`，執行 `status.py --movie` 唯讀檢查目前批次，列出所有待補格號與區間，核對場景與影片雜湊。不要啟動 Blender、編碼或改寫檔案。
+-
+-尚未產生成片時，省略 `--movie` 就能查進度。快查會核對清單和影格檔頭。若要確認全部影格都能解碼，可再要求「執行 `status.py --ready`，只驗證，不重編碼」。這項檢查會讀取約 35.9 GB 的影格。
+-
+-### 試渲指定畫面
+-
+-> 請使用 `$rebuild-takao-1930s`，在獨立目錄用已封裝場景試渲第 1007、1024、1112 格。請用 `--grips` 產生原鏡位對照圖與木箱兩端的握把特寫，檢查兩位工人握把、抬箱與放下時的手部位置。交付圖片後停止，保留原有成片。
+-
+-### 補格或重新編碼
+-
+-> 請使用 `$rebuild-takao-1930s`，先複製目前的渲染批次，確認來源一致後只補缺格。若已齊全就略過渲染。驗證 1,440 張 PNG 後，重新編碼影片、產生三張預覽並完成交付檢查，保留原批次。
+-
+-> 請使用 `$rebuild-takao-1930s`，只在 `batch` 副本重編碼。先用 `status.py --ready` 驗證完整性。若缺格就停止並回報，不啟動 Blender。完成後比對新舊影片解碼後的雜湊及三張預覽。
+-
+-### 完整重製
+-
+-> 請使用 `$rebuild-takao-1930s`，重新考證並改善高雄街景的人物、建築與街道，完成十輪修改與複查，再以 Blender Cycles + Metal 渲染 60 秒的 4K 漫遊影片。請在獨立目錄作業，每輪同步更新史實依據與推論，成片後逐鏡核對。附上該批次的 `refs/史實參考文獻.md`、考證筆記、每輪對照圖和驗收結果。
+-
+-### 將後續修訂設為主版
+-
+-> 請使用 `$rebuild-takao-1930s`，將我指定的已驗收副本整合回主專案。先備份主版，保留來源副本，將場景、成片、影格、日誌、程式和史實文獻成套更新，再從主目錄重開場景、試渲並驗收。
+-
+-原 v1 的 Mac 自由漫遊程式及專用原始碼已移除。要追溯這段沿革時，請先清點留存檔案。
+-
+-## 如何改善這份 Skill
+-
+-在主專案的 `.codex/skills/rebuild-takao-1930s/` 修改。工作副本不含這個資料夾。
+-
+-1. **提供可重現的案例。** 附上原指令、批次路徑、影格編號或錯誤訊息，說明預期結果及應該在哪一步停止。
+-2. **找出要改的檔案。** 任務選擇與環境設定在 `SKILL.md`。史料查證、逐鏡撰寫與交付規則在 `references/history.md`，文獻檢查在 `scripts/check_history.py`。考證與十輪複查、人物與建築、製作與驗收、原 v1 清點分別寫在 `references/scene.md`、`animation.md`、`production.md`、`native-metal.md`。建立副本、檢查影格、製作對照圖分別由 `scripts/stage.py`、`status.py`、`review.py` 負責。恢復副本連結用 `scripts/refresh_links.py`，整合與回復流程在 `references/integration.md`。
+-3. **驗證實際行為。** 用 `skill-creator` 的 `quick_validate.py` 檢查格式。場景變更要在副本重做原案例，比較相同格號的結果，也測一次輸入缺漏時能否正確停止。Git 提交與合併流程見 `references/pull-request.md`，在主專案的工作分支驗證。若指令或輸出位置有變，請同步修訂本節範例。
+-
+-若改動文獻流程，請在副本測試首次建檔、局部修改、漏改指定鏡頭與整片重建。以下指令在主專案根目錄執行，唯讀檢查九鏡時間、取樣格、文獻內的本機連結及三張預覽圖連結。
+-
+-```zsh
+-python3 -B .codex/skills/rebuild-takao-1930s/scripts/check_history.py --final
+-```
+-
+-切換目錄前，在主專案根目錄設定 `SKILL="$(pwd -P)/.codex/skills/rebuild-takao-1930s"`，在工作副本根目錄執行 `python3 -B "$SKILL/scripts/check_history.py" --final`。尚未產生成片時省略 `--final`。檢查不會連網，來源與畫面是否支持文中的說法仍要逐項核對。
+-
+-> 請使用 `$skill-creator` 改善本專案的 `rebuild-takao-1930s`。我希望查進度時能按九個鏡頭分別列出待補格數。請在副本測試單格、跨切點缺格與全部齊全三種情況，確認查詢不會啟動渲染，並更新 README 使用範例。
++以主專案的 `$rebuild-takao-1930s` 指定本目錄為來源。查詢或試渲請先核對批次，改場景則建立新的 `rebuild` 副本。[製作與驗證](src/README.md)說明如何重建、驗收動作及核對場景。主版 GitHub Release v1.0.0 沿用舊版。
+diff --git a/refs/人物.md b/refs/人物.md
+--- a/refs/人物.md
++++ b/refs/人物.md
+@@ -20,3 +20,7 @@
+ <!--takao:../outputs/搬運動作.jpg-->碼頭工人<!--/takao-->一前一後抬箱，雙手位置跟隨把手，前臂和肩膀隨之轉動。一人改戴寬簷草帽，另一人包頭巾。移除木箱上無從核定的菱形記號。從屈膝握把、合力搬動到放回墊木的動作為場景設計。照片能支持當地裝卸散雜貨的情境，無從確定某一次搬運的步數、重量或行進方向。
+
+ 未找到同一街口同一時刻的群像。從衣著不能辨別族群、租佃關係或確切職務。挑擔者可能是販商或農戶。鐵路、營造、礦業與製糖勞動者沿用工裝、布帽、包頭巾等共通特徵，未假設高雄市街有礦坑。醫師、教師、律師、文化人與公吏亦共用當時可見的西裝配件。各職種為可供布景選用的角色，並非每一種都一定入鏡。
++
++## v2 碼頭修訂
++
++v2 依[港邊明信片](people_ref_port.jpg)寬簷帽和縮短的褲管設計裝束。帽簷綁線、腳趾與鞋帶、指節出力、鐵把尺寸及雙人步態依模型推演，見[搬運考證](史實參考文獻.md#shot-07)。
+diff --git a/refs/史實參考文獻.md b/refs/史實參考文獻.md
+--- a/refs/史實參考文獻.md
++++ b/refs/史實參考文獻.md
+@@ -1,16 +1,16 @@
+-# 高雄街景・一九三〇｜史實參考文獻與畫面對照
++# 高雄街景・一九三〇 v2｜史實參考文獻與畫面對照
+
+ > **工作副本**　以下畫面和檢查紀錄描述來源版本。尚未產生的成果暫以文字標示，請以本副本實際產出為準。
+
+ 這部 60 秒影片推想的是 **1930 年前後暖季的高雄**。有些背景能按年核對，例如當時州廳仍使用原打狗公館。有些細節只能確定曾經出現，例如「日新金物店」有明信片可證，山下町分店的文字紀錄則指向 1931 年。因此修訂版只在梁下保留業種「金物店」。觀看時請把店名、店址、年代和招牌樣式分開判讀。
+
+-<!--takao:!../outputs/九景預覽.jpg-->考證修訂版九景，按成片時間排列<!--/takao-->
+-
+-**現行主版為考證修訂版。** 九景預覽從<!--takao:../outputs/Takao-1930-4K.mp4-->4K 漫遊影片<!--/takao-->取樣，按時間由左到右、由上而下對應九個鏡頭。各節標題末尾列出取樣格號。每秒 24 格，格號從 1 起算，區間包含首尾。下載<!--takao:../outputs/九鏡修訂對照.html-->九鏡修訂對照<!--/takao-->的原始 HTML，用瀏覽器開啟後拖曳滑桿，比較整合前的初版與現行主版在相同格號的畫面。
++<!--takao:!../outputs/九景預覽.jpg-->碼頭 v2 九景，按成片時間排列<!--/takao-->
++
++**本批次為 v2，原考證修訂版的製作紀錄另行保留。** 九景預覽從<!--takao:../outputs/Takao-1930-4K.mp4-->4K 漫遊影片<!--/takao-->取樣，按時間由左到右、由上而下對應九個鏡頭。各節標題末尾列出取樣格號。每秒 24 格，格號從 1 起算，區間包含首尾。獨立彩色重繪只說明構圖與材質選擇，與九鏡分開驗收。
+
+ - **史料**指照片或圖說可辨的事物，以及文獻記載的年代、地點。館方推定的年代、出版年和拍攝日分開看。
+ - **類比**指借用別處、別年或同類物件的特徵。**推論**指從局部影像估算尺寸、補足遮蔽處，或把不同來源的線索組合起來。
+-- **場景設計**指為構圖、行走與敘事安排的細節。除文獻明載者外，尺寸、步數和人數均描述模型。**本次核對**說明修訂版相對於初版的變化與查驗範圍。<!--takao:../outputs/十輪修改紀錄.md-->十輪修改紀錄<!--/takao-->收錄同格對照。**補查**列出整理文獻時另查的資料及比對結果。若一段同時引用原製作筆記與後來的考證，會分別交代用途。
++- **場景設計**指為構圖、行走與敘事安排的細節。除文獻明載者外，尺寸、步數和人數均描述模型。**本次核對**保留原考證紀錄，另以輪次與 v2 字樣區分這次變動。原考證修訂版的十輪紀錄留在主專案。**補查**列出整理文獻時另查的資料及比對結果。若一段同時引用原製作筆記與後來的考證，會分別交代用途。
+
+ **查核日期為 2026 年 12 月 15 日。** 前次考證逐筆回查當時原稿中的 40 個網路連結，並比對兩張專案存圖、九景預覽、動作對照圖、原格和程式。臺大兩筆僅見館目索引，單件頁在本次連線時拒絕存取。鏡 01 和 07 保留原題名及識別碼，另列可查閱的臺史博寫真帖與國圖明信片。新濱町街屋另核對同編號的文化資產紀錄及清冊，其餘各筆的查閱範圍見下文。書刊頁碼先列印刷頁，PDF 頁次從檔案第一頁算起。館藏編號指物件，P 後的數字指該件內的掃描圖。
+
+@@ -27,6 +27,19 @@
+ - **推論與場景設計**　保留港區與低層市街相接的關係。[相機](../src/camera.py)從港面上空往市街推進，與山上拍攝的方向不同。[街廓程式](../src/takao.py)壓縮距離、重複排列屋舍和貨棧。片中的岸線、屋數、密度與棧號均不能用來定位地號。上屋的考證與取捨見鏡 07。
+ - **本次核對**　第 97 格可辨成排斜頂、採光窗和折板牆。沿岸撤去推定棧號。依鏡 07 的國攝中心照片與港邊存圖，在抬箱區以西補一輛弧頂、側滑門的篷車。車型、數量及停放位置為推估。船體與雙槳小船的依據見鏡 09。
+
++- **類比**　[《南洋航路案內》掃描單頁](https://dcm.s3.hicloud.net.tw/new/collection/2021-02-07/400d0005-eeac-4d7f-ab9b-d125268e809d/1448d2fb-9169-4aca-a1e4-d2c4c991596b.jpg)右欄署大正十五年六月（1926），左上圖說「ばたびや丸」，下方列有高雄。船艏近直、舷弧上揚，深色船殼上有亮色船橋、兩根主桅與一根煙囪。圖版未標拍攝日期、拍攝地，原冊與館藏號待查。只取船型比例關係，片中未重現特定船次。
++- **場景設計**　v2 沿用高雄港與市街的相對位置，在[商船基礎網格](../src/port.py)調整船舷曲線、艙蓋與吊桿，另加[舷側細部](../src/vessel_v2.py)。全景要看輪廓與甲板層次，鉚接和繩結須近看。
++
++- **本次核對**　v2 首輪第 97 格看得到船橋、直立桅桿及艙面。屋舍的規律排列很明顯，水面反光偏長，無法據此判斷潮流。
++
++- **本次核對**　第二輪將第 97 格視角收向甲板與上屋。遠山採更密地形網格，仍以壽山稜線為構圖參考。空拍高度和貨輪配置屬推估。
++
++- **本次核對**　第三輪第 97 格可見艙口帆布、船橋設備與艏艉繫纜。岸壁面以錯縫石材區分潮濕帶，石塊尺寸、接縫和藻痕高度由場景推估。
++
++- **本次核對**　第四輪對照第 97 格與航路案內。索具通往吊艇處，四個艙蓋的比例與甲板磨損沿用推想，並無本船尺度圖。
++
++- **本次核對**　第五輪第 97 格分別鋪設篷布與露出短艙木蓋，岸邊麻袋的形狀依堆疊高度調整。航路案內可供比對船型，無法確認艙蓋材質及開合狀態。
++
+ <a name="shot-02"></a>
+
+ ### 02　堀江町與鹽埕町｜00:08–00:16｜193–384 格｜取樣第 274 格
+@@ -38,6 +51,8 @@
+ - **推論與場景設計**　[街道配置](../src/takao.py)把兩區特徵放在一起，兩排店面的基準線相距 13.8 公尺。書店與果物問屋的位置、電桿間距、路面碎石與車轍均由模型安排。<!--takao:../outputs/步行動作.jpg-->步行六格對照<!--/takao-->顯示第 259–294 格提箱人走過停放的荷車。車具的跨地類比見下表。
+ - **本次核對**　第 193、274、315 格可對照店列。書店只留直牌，其他店鋪亦以業種代替隨機商號。部分木窗加作交疊橫檔。第 274 格以提箱人與荷車為主，無法由遠處行人辨識巡查配件。
+
++- **本次核對**　v2 第 274 格仍見街前行人與兩側店列，未改街名及店列考證，路面色澤和人流疏密沿用情境推估。
++
+ <a name="shot-03"></a>
+
+ ### 03　亭仔腳與店面｜00:16–00:23｜385–552 格｜取樣第 435 格
+@@ -48,6 +63,8 @@
+ - **類比**　國家文化資產網原頁本次只顯示網站框架，另核對國家文化記憶庫的[新濱町一丁目連棟紅磚街屋](https://tcmb.culture.tw/zh-tw/detail?id=20161121000001&indexCode=BOCH_CountryCulture_12)（20161121000001）及[歷史建築清冊](https://data.boch.gov.tw/upload/documents/2022-07-18/cf175aaa-c1da-4212-9dab-403cce7caf71/歷史建築-新濱町一丁目連棟紅磚街屋清冊.pdf#page=7)（PDF 第 1、7 頁）。1933 年建成的街屋提供四柱三開窗、女兒牆幾何飾帶的比較例。[〈堀江町日式街屋〉](https://tcmb.culture.tw/zh-tw/detail?id=20161003000001&indexCode=BOCH_CountryCulture_12)（20161003000001）記錄帖佐直喜於 1933 年開設外科醫院，臨街為西式醫院，內庭及二樓有日式木造住宅。開業年不能代替建造年，兩例均不足以指認 1930 年的店鋪。
+ - **推論與場景設計**　[街屋](../src/shops.py)把店面退至柱列後約 2.5 公尺，以容納通行和陳列。[立面細部](../src/facades.py)補足窗框、簾幕與落水管。地磚色、燈罩、素面遮棚和布捲陳列為設計，室內只做到鏡頭能見的範圍。
+ - **本次核對**　第 419 格左側可見磚牆轉角，第 435–508 格可沿柱間看見通道、布捲與街面。模型補入磚牆回折及上下木窗的交疊橫檔，撤去取自 1933 年比較例的菱形飾帶。二樓窗軌無法從騎樓內看清。貨架往內收、遮棚改為素面都是設計取捨。
++
++- **本次核對**　v2 第 435 格從陰影內向街道望去，近側柱、木格與遮棚仍沿用原設計，光線無從由歷史照片定量。
+
+ <a name="shot-04"></a>
+
+@@ -61,6 +78,8 @@
+ - **推論與場景設計**　店名有出處，1930 年是否已在此掛牌仍待查。修訂版將兩牌分給相鄰兩戶，僅保留各一面。店列在畫面左側，不能據此判定實地方位。其餘店面從[業種清單](../src/shops.py)選取招牌文字。字體、原漆、門牌及同時營業情形無從確定。
+ - **本次核對**　第 585、627 格可見騎樓下的自轉車，第 668 格可看籐籃。撤下重複掛牌，只保留右起「金物店」和直書「細工製造」，省略商號與直牌首尾未能確讀的字。籐製商品依館目補入，不足以確認整塊招牌的原文。
+
++- **本次核對**　v2 第 627 格保留金物店橫牌、柱旁直牌與停車位置。只確認畫面可見業種，不藉此增加商號記載。
++
+ <a name="shot-05"></a>
+
+ ### 05　原打狗公館作高雄州廳｜00:31–00:36｜745–864 格｜取樣第 804 格
+@@ -73,6 +92,8 @@
+ - **推論與場景設計**　原照可見椰葉、闊葉樹與門前石柱，兩翼多受遮擋。成片為讓出正門視線調整樹位，按窗距和人物比例補出兩翼與後牆。[州廳模型](../src/civic.py)主體寬約 24.2 公尺，這是建模尺寸。
+ - **本次核對**　比對原照與第 745、804、864 格，將簷頂密排直條改成矩形飾框，門扇上方留兩行透格，下半改作框板。兩株闊葉樹移至椰樹間，仍看得見淺拱與露臺。第 804 格門前巡查改穿白色長褲，依據見下表。
+
++- **本次核對**　v2 第 804 格仍見露臺、椰子樹和白色長褲，樹影與巡查站位均為設計。
++
+ <a name="shot-06"></a>
+
+ ### 06　湊町第一代高雄市役所｜00:36–00:41｜865–984 格｜取樣第 922 格
+@@ -83,6 +104,8 @@
+ - **史料**　[第二代市役所文化資產紀錄](https://tcmb.culture.tw/zh-tw/detail?id=20201120000004&indexCode=BOCH_CountryCulture_11)（20201120000004）記新廳舍於 1939 年 5 月完工、9 月 16 日進駐。另補查地名辭書[〈高雄市役所（哈瑪星代天宮）〉](https://ws.th.gov.tw/002/th/new_site/upload/download/e00183da81b6b97d110940feb0b6d720.pdf#page=196)（頁 172，PDF 第 196 頁）也記 1939 年遷往榮町。本鏡採第一代廳舍，今高雄市立歷史博物館的建築不入鏡。
+ - **推論與場景設計**　原照左側樹冠遮窗，右側只拍到部分側翼。[市役所模型](../src/civic.py)主體連同兩翼寬約 29.4 公尺，以灰褐色粉刷表現粗面牆。入口兩側的小木牌按圖說所載機關名稱製作，左右配置為推估。告示欄以直線模擬排版，無法據以抄錄當年的公告。
+ - **本次核對**　第 865、922、984 格可比對左側樹冠、三角雨遮下的暗入口、磚牆與告示欄。仿照原照加做木格氣窗與門框，中央牆面單獨設定粗面材質。門內只做暗部。第 922 格可見巡查的淺色長褲與深色鞋，位置和手勢是設計。
++
++- **本次核對**　v2 第 922 格的三角雨遮、牆前告示欄及淺色褲裝可供對照。無新增建築尺度史料。
+
+ <a name="shot-07"></a>
+
+@@ -98,6 +121,19 @@
+ - **場景設計**　[搬運程式](../src/freight.py)從第 985 格起算。第 1007–1024 格抬升，1022–1096 格走六步、移動 2.58 公尺，1094–1112 格下降，起步與收步各和升降略有重疊。第 1052 格可見兩人抬箱行走。<!--takao:../outputs/搬運動作.jpg-->九格動作對照<!--/takao-->只抽取部分時點。兩人分工、步數、把手、墊木與箱板紋理都由製作者安排，不能據此推定商號、內容或重量。
+ - **本次核對**　第 985、1052、1112 格可見一對鋼軌。依國攝中心照片添入枕木及扣件，抬箱區保持平整，只露出枕木兩端。[軌道淨空測試](../tests/quay_clearance.py)涵蓋第 985 至 1128 格，兩人網格和軌件在整格均未相交。取港邊存圖的寬簷帽輪廓，另一人保留頭巾，木箱撤去無從核實的菱形印記。另以兩端特寫核對第 1007、1024、1112 格的握點，特寫可按[試渲說明](../src/README.md)重製。鏡頭朝向船舷，篷車及上屋改由鏡 01 核對。
+
++- **補查**　[高雄港務分公司港史](https://kh.twport.com.tw/zh-TW/port/Articles?a=229)在 1924 年段落記載米、砂糖、香蕉與鳳梨罐頭等輸出品，以及豆餅、麻袋和肥料等輸入品。臺史博[大阪商船會社前埠頭](https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2001.008.0632)可對照大小船、貨堆和工人。[〈包装袋貿易から見た日本植民地期台湾の対アジア関係の変容〉](https://www.jstage.jst.go.jp/article/ajiakeizai/51/9/51_2/_pdf#page=5)談基隆、高雄米穀換袋及糖的包裝。港史的貨單無法辨認一只封箱的內容。
++- **推論與場景設計**　v2 把[港邊照片](people_ref_port.jpg)中的圓餅與寬簷草帽、露小腿的工作裝束帶入前景，另依貨種設計[麻袋、捆繩及箱面](../src/quay_v2.py)。縫袋可代表米或糖，堆數、搬向、箱內物品無同期紀錄。使用者提供的進出口清單跨越不同時期，1937 年後的戰時情境未放進這一幕。兩位[抬工](../src/lifters_v2.py)的汗斑、頭巾結、負重瞇眼和關節、鐵把抓握與鏡頭高度都是動作設計。
++
++- **本次核對**　首輪第 985、1007、1024 格前景箱堆遮住搬運，第 1052 格鞋與墊木不易分辨。新增視線測試在第 985 格證實箱心至鏡頭之間有障礙物。
++
++- **本次核對**　第二輪把貨堆移到鏡位外，1007、1024、1052、1112 格能看清搬運。對兩人腳掌、雙端把手與箱心測得 1,008 個視線樣點，未被指定貨堆或荷車遮擋，且整格與墊木無交集。這些結果只驗證動作設計。
++
++- **本次核對**　第三輪檢視 1007、1024、1052、1112 格的握把及原鏡位。抬工改逐格姿勢，挑夫的位移用線性內插，麻袋下層依受壓程度壓扁。兩人實際握處在模型可查，港邊照沒有箱柄握姿的記錄。
++
++- **本次核對**　第四輪 1052 格以兩組成年面孔區分工人，挑夫肩擔改成左右懸籃。草帽、纏巾及鞋形皆為設計。檢視握把特寫仍見指根接縫，未當作史料。
++
++- **本次核對**　第五輪第 1052 格承重時兩人微向內傾。四指接回掌面，挑夫及袋口可見。模型的握法與受力、包裝顏色及臉孔均屬推估，照片未記錄完整連續動作。
++
+ <a name="shot-08"></a>
+
+ ### 08　榮町肥料工場｜00:47–00:53｜1129–1272 格｜取樣第 1205 格
+@@ -110,6 +146,18 @@
+ - **推論與場景設計**　兩座山牆各寬 10.24 公尺，煙囪高約 24 公尺，均依比例取值。小塔輪廓有圖可查，用途不明。為讓觀眾看清廠房，製作者移開前景船桅和起重機。兩處廠門一處關閉、一處半開，開門程度和門前貨堆由模型安排。明信片不能證實片中廠房緊鄰這段碼頭，也無法確認當天是否開工。
+ - **本次核對**　第 1129、1205、1272 格可辨雙山牆、偏左煙囪與小塔。依國圖 002417468 將右側第三個山牆改為單斜矮披屋，移除左側公司長牌。明信片題名可供辨認工場，無法證明牌匾設於該處。兩側上屋及共用鐵道屬場景安排，未主張工場有專用支線。
+
++- **場景設計**　v2 改變共用水面反光與遠處貨輪。工場仍按 002417468 的前後層次取景，岸邊貨袋不足以判斷工場當天的原料或出貨量。
++
++- **本次核對**　首輪第 1205 格右下露出貨輪艏部，近岸倒影與原版不同。遠景山形和兩座山牆仍可辨。
++
++- **本次核對**　第二輪第 1205 格工場右方的斜吊臂與局部船艏仍可辨，讀不到貨種或商號，保留未掛牌設計。
++
++- **本次核對**　第三輪第 1205 格的工場右前方可見新岸壁石面及貨輪，沒有移動圖版所據的山牆、煙囪和矮披屋。
++
++- **本次核對**　第四輪第 1205 格保留原來的雙山牆。可見岸邊的貨箱與堆貨，無法從工場遠景判斷箱內產品。
++
++- **本次核對**　第五輪第 1205 格仍見雙山牆與煙囪，右側為移位後的岸吊與船艙。依同年代貨種推想堆貨，沒有現場貨單。
++
+ <a name="shot-09"></a>
+
+ ### 09　泊地的小船與蒸汽貨輪｜00:53–01:00｜1273–1440 格｜取樣第 1377 格
+@@ -119,6 +167,19 @@
+ - **史料**　臺史博[〈高雄市山形屋發行高雄港大阪商船會社前碼頭〉](https://openmuseum.tw/muse/digi_object/48200e8daa0ffabd871f2fc7fd645fe8)（2001.008.0632，No.103，推定 1920–1945 年）圖左下有袋貨與工人，右側大小船同框。「漁船」一稱依館方圖說，單憑外形難定用途。國圖[〈高雄港碼頭倉庫〉](https://tm.ncl.edu.tw/article?u=001_004_0000364221)（002417418，約 1920 年代）可對照深色高舷、淺色船橋、煙囪及斜吊桿。
+ - **推論與場景設計**　國圖所稱「三池山丸」指鏡 07 引用的 002417421，不能據此替另兩張明信片或片中貨輪命名。[船體程式](../src/port.py)綜合港景建成長 75、寬 11 公尺的蒸汽船。[泊位配置](../src/takao.py)將水面設在岸面下約 1.65 公尺。[小船起伏與搖擺](../src/finish_quay.py)、鏽痕、船身色帶與倒影均為設計，不對應特定航次或潮汐紀錄。
+ - **本次核對**　第 1273、1377、1440 格可比對深色煙囪、淺色環帶與船後上屋。船橋救生圈取自鏡 07 所引國攝中心照片的形象，四只的數量、位置和顏色是設計。十二艘小船中兩艘取鏡 08 工場照片的敞船與雙槳特徵，船長設定為 8.22 公尺，槳收在船內。不能由外形判定所有小船的用途，章名採「泊地・小船與蒸汽貨輪」。
++
++- **類比**　[日本郵船〈冰川丸的歷史〉](https://hikawamaru.nyk.com/ch/history.html)記載 1930 年 4 月 25 日竣工、投入北美西雅圖航線。[維基百科〈冰川丸〉](https://zh.wikipedia.org/zh-tw/%E5%86%B0%E5%B7%9D%E4%B8%B8)列為柴油客貨船。[《台灣教會公報》參觀記](https://tcnn.org.tw/archives/44566)描寫橫濱保存船的黑色船身、白色上層建築、煙囪帶紋，提及高雄是在戰後復員段落。三者都不能證實 1930 年冰川丸在高雄裝卸。v2 參考明暗分層，保留高雄實景明信片所見的一般商船輪廓和本案蒸汽貨輪設定，未套用日本郵船社紋或船名。
++- **場景設計**　v2 以船底附近的濕漆、溢水鏽痕、編繩碰墊和長短波反射，分出船殼和水面。吃水、浪向、舷窗與吊具配置為推估。
++
++- **本次核對**　首輪第 1377 格的吊桿與岸上吊機重疊，船舷明度過低，下一輪依同一組照片調整。
++
++- **本次核對**　第二輪第 1377 格可見分組舷窗、錯開角度的吊桿與紅褐色水線。反射和舷側明度依畫面調整，並無當日氣象資料。
++
++- **本次核對**　第三輪第 1377 格改從更近水面的視點看船艏，補入按艏板曲線放置的錨孔。這類配件由船型推演，無法據此確定船籍。
++
++- **本次核對**　第四輪第 1377 格按黑舷、淺色上層建築的參照調整舷板鏽痕。桅杆和岸吊在畫面仍重疊，其前後位置屬本片配置。
++
++- **本次核對**　第五輪重新分開第 1377 格的主桅與岸吊，補三股繫索及冠層，岸吊位置因構圖而改，遠山為人工地形。黑舷白樓採類比，未據冰川丸航歷指稱畫面中的船名。
+
+ ## 兩張專案存圖的出處
+
+@@ -149,6 +210,10 @@
+
+ ## 回查製作紀錄
+
++**v2 成片複核**　九章與八個切點均已由第 1 至 1,440 格的解碼結果核對。另看九景、六張街道步態和九張抬運取樣。第 7 鏡的挑夫由左至右，兩位抬工完成起箱、行走、卸下及鬆手。第 9 鏡的岸吊與前桅輪廓已分開。照片風格重繪為獨立作品，沒有插入影片。參見<!--takao:../outputs/v2修訂與驗收.md-->五輪修訂與驗收<!--/takao-->。
++
++以下查閱限制、整合與成片複核是來源版紀錄。v2 另以各鏡的新增紀錄和本批次日誌為準。
++
+ **查閱限制。** 臺大的兩個單件頁本次未能直接開啟。鏡 01 以臺史博同冊掃描確認圖版，鏡 07 以國圖、高史博和國攝中心的港景交叉核對。這些圖像各有出處，兩筆臺大影像都保留「僅見館目索引」的註記。
+
+ **整合後複驗。** 2026 年 12 月 15 日在主目錄以封裝場景試渲各鏡代表格，九格比對涵蓋各節標題所列取樣格。從原始素材[另行重建](../src/README.md)後，再核對第 274、627、1052 格的行人、招牌與抬箱動作。此次整合沿用原有考證範圍與未決事項，重建比對只檢驗同一設計能否重現。
+diff --git a/refs/材質表.md b/refs/材質表.md
+--- a/refs/材質表.md
++++ b/refs/材質表.md
+@@ -26,3 +26,7 @@
+ | 砂地 | [Sandy Gravel](https://polyhaven.com/a/sandy_gravel) | Charlotte Baglioni |
+ | 木條與籐編 | [Weathered Planks](https://polyhaven.com/a/weathered_planks) | Dario Barresi、Dimitrios Savva |
+ | 夯土 | [Brown Mud Dry](https://polyhaven.com/a/brown_mud_dry) | Rob Tuytel |
++
++## v2 碼頭修訂
++
++[岸面與貨物](../src/quay_v2.py)、[船舷](../src/vessel_v2.py)及[工人](../src/lifters_v2.py)沿用原素材，疊加程序紋理。獨立生成的兩張靜態圖沒有用作貼圖、背景或影片素材。
+diff --git a/refs/港灣與工業.md b/refs/港灣與工業.md
+--- a/refs/港灣與工業.md
++++ b/refs/港灣與工業.md
+@@ -23,3 +23,7 @@
+ - <!--takao:../outputs/搬運動作.jpg-->碼頭搬運<!--/takao-->　兩人抬起木箱，沿岸邊軌道之間的空地移動 2.58 公尺，放上另一對墊木。船舷可見舷窗、鉚釘、鋼板接縫和鏽痕，兩股纜繩各自從舷上垂向岸樁。握把位置、步數、繩索紋路、包裝與箱側斜撐均依模型尺度安排。
+ - [榮町工場，第 1205 格](史實參考文獻.md#shot-08)　為了讓雙山牆與小塔在鏡頭兩端都能看見，模型將前方船桅和起重機沿碼頭向東移一個 25 公尺單元。主廠房一處門扇關閉，另一處半開。簷架、貨棧燈具、疊箱層數、桶箍和包裝參照倉庫與貨輪圖像配置。門前貨物及頂部採光窗的分布屬情境設計，未查得相應棧號與原始施工圖。
+ - [泊地，第 1377 格](史實參考文獻.md#shot-09)　小船隨波起伏，船桅、雲層與山壁映在水面。細索和遠景屋瓦在小尺寸預覽中仍可能出現鋸齒。
++
++## v2 碼頭修訂
++
++v2 的商船側影參考 1926 年《南洋航路案內》。冰川丸供比較同時期船殼和船橋的明暗，片中沿用合成蒸汽貨輪。港內油漆、潮痕、風浪及碰墊均為推估。見[船型與航線](史實參考文獻.md#shot-09)。
+diff --git a/refs/考證筆記.md b/refs/考證筆記.md
+--- a/refs/考證筆記.md
++++ b/refs/考證筆記.md
+@@ -37,3 +37,7 @@
+ - [港灣、工業與地形](港灣與工業.md)列出工場、碼頭、船舶、壽山與旗後燈塔的判讀依據。
+
+ 原清單中的國圖搜尋頁改以個別館藏比對。兩筆臺大館藏只讀到索引，另以臺史博寫真帖及其他館藏交叉核對。兩則 Facebook 連結沒有取得足以核定年代及出處的原始圖說，高雄歷史博物館故事頁本次無法穩定讀取，均不作為關鍵斷代依據。涉及戰後記憶的[高雄畫刊](https://takao.kcg.gov.tw/article/764)只用於辨別時期。照片裡不確定的細節保留為推估。
++
++## v2 碼頭修訂
++
++[鏡 01](史實參考文獻.md#shot-01)與[鏡 09](史實參考文獻.md#shot-09)參照南洋航路與高雄本地船影。[鏡 07](史實參考文獻.md#shot-07)將袋裝米糖、豆餅與木箱放在同一岸段，沒有逐件貨單可證。鏡 08 同用改過的水面。
+diff --git a/src/README.md b/src/README.md
+--- a/src/README.md
++++ b/src/README.md
+@@ -1,27 +1,25 @@
+-# 考證修訂版的場景製作與驗證
++# v2 商船與碼頭搬運的場景製作與驗證
+
+ > **工作副本**　以下畫面和檢查紀錄描述來源版本。尚未產生的成果暫以文字標示，請以本副本實際產出為準。
+
+ [返回專案首頁](../README.md)　 ·　<!--takao:../outputs/Takao-1930.blend-->下載 Blender 場景檔<!--/takao-->　 ·　<!--takao:../outputs/Takao-1930-4K.mp4-->下載 4K 漫遊影片<!--/takao-->　 ·　[逐鏡史實與推論](../refs/史實參考文獻.md)
+
+-主專案只有一套正式場景。相機、日光、店面、地面、人物、搬運及小船動畫都在同一個 Blender 檔案中。開啟後可直接拖曳時間軸。第 274 格看行人，第 627 格看右起「金物店」與直書「細工製造」，第 1052 格看兩名搬運工。
++這是獨立的 v2 批次。相機、日光、店面、地面、人物、搬運及小船動畫都在同一個 Blender 檔案中。開啟後可直接拖曳時間軸。第 274 格看行人，第 627 格看右起「金物店」與直書「細工製造」，第 1052 格看兩名搬運工。
+
+ ## 檢查文件連結
+
+ 在 Git 專案根目錄執行 `python3 -B tests/doc_links.py`。[連結檢查程式](../tests/doc_links.py)會按 Git 追蹤的檔名和目錄驗證相對連結及圖片。即使本機有檔案，只要 Git 未追蹤，檢查就會指出問題。新增公開文件或圖片時，先將檔案加入 Git 暫存區再檢查。外站、Release 附件和頁內定位另行核對。
+
+-修改首頁或本製作說明後，在主專案根目錄跑 `python3 -B .codex/skills/rebuild-takao-1930s/scripts/check_versions.py`。這會分別在臨時目錄套用 v2、v3、v4，並驗證 v4 素材及各版文獻，結束後自動清理。這一步不驗證 Blender 動作或成片。
+-
+ ## 從主目錄檢查現有成果
+
+-本機使用 Apple Silicon、Blender 5.3.1、Python 3.13、支援 VideoToolbox 的 FFmpeg 和 ffprobe。重建招牌需要 macOS 的宋體字型。以下各節沿用同一個 zsh 環境。先在有 Skill 的主專案根目錄開啟終端機，依目標版本設定 SOURCE。
++本機使用 Apple Silicon、Blender 5.3.1、Python 3.13、支援 VideoToolbox 的 FFmpeg 和 ffprobe。重建招牌需要 macOS 的宋體字型。以下各節沿用同一個 zsh 環境。請從含 Skill 的主專案根目錄開啟終端機。以下以同層 v2 為例，若副本在其他位置，將 SOURCE 設為該副本的絕對路徑。
+
+ ```zsh
+ set -eo pipefail
+ PROJECT="$(pwd -P)"
+ test -f "$PROJECT/.codex/skills/rebuild-takao-1930s/SKILL.md"
+ SKILL="$PROJECT/.codex/skills/rebuild-takao-1930s"
+-SOURCE="$PROJECT"  # v4 用 "${PROJECT}-v4"，v2、v3 分別改用對應的尾碼
++SOURCE="${PROJECT}-v2"
+ cd "$SOURCE"
+ export BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
+ export PYTHONDONTWRITEBYTECODE=1
+@@ -54,8 +52,6 @@
+ | `rebuild` | 改模型、人物、動作或從素材重建 | 原始碼、素材、測試、製作工具和文獻。需先建立場景。 |
+ | `batch` | 續渲、重新編碼或完整驗收 | 既有場景、成片、影格、渲染清單、日誌、預覽及驗收資料。 |
+
+-`packed` 另有 `logs/packed-source.json` 可供比對。試渲結果的 `review.json` 記錄場景雜湊、取樣設定與各格鏡位。[步態與材質 v4](../README.md#motion-v4)在新副本還要複製四張來源圖。人物與街廓 v3 見[試渲與重建](../README.md#people-v3)。碼頭 v2 的重建步驟見[專案首頁](../README.md#quay-v2)，請另跑 `tests/quay_view.py` 和 `tests/freight_contact.py`。
+-
+ 新副本放在主專案外。依需要改第一行。接續已存在的副本時，直接進入其目錄，不需重做這一步。
+
+ ```zsh
+@@ -86,43 +82,24 @@
+ src/build.sh
+ ```
+
+-[場景生成](takao.py)與[幾何工具](geo.py)建立街廓、港灣、人物和招牌。尺度為公尺，X 正向朝東，Y 正向朝北，Z 軸向上。[相機路線](camera.py)在第七段讀取[搬運動作](freight.py)的跟拍軌跡。第一行在 [work](../work/) 產生網格、分組、字圖和相機資料，並更新 `logs/` 的鏡頭表。現行值為 572 組、3,459,864 個三角形及 61 筆招牌資料。
++[場景生成](takao.py)與[幾何工具](geo.py)建立街廓、港灣、人物和招牌。尺度為公尺，X 正向朝東，Y 正向朝北，Z 軸向上。[相機路線](camera.py)在第七段讀取[搬運動作](freight.py)的跟拍軌跡。第一行在 [work](../work/) 產生網格、分組、字圖和相機資料，並更新 `logs/` 的鏡頭表。現行值為 572 組、6,141,603 個三角形及 61 筆招牌資料。
+
+-第二行從空白場景開始，透過 [blend.py](blend.py) 建立模型與光線，再由 [build.py](build.py) 加入立面、車轍、人物表演和碼頭貨運，主版、v2、v3 封裝 50 張影像，v4 封裝 54 張，寫入 `outputs/Takao-1930.blend`。表面素材在 [assets](../assets/)，臉型與膚色在 [assets/head](../assets/head/)，來源見[材質表](../refs/材質表.md)。只想另存模型可指定 `src/build.sh --out work/rebuilt/Takao-1930.blend`，下節驗收仍以副本的正式場景為準。
++第二行從空白場景開始，透過 [blend.py](blend.py) 建立模型與光線，再由 [build.py](build.py) 加入立面、車轍、人物表演和碼頭貨運，封裝 50 張影像並寫入 `outputs/Takao-1930.blend`。表面素材在 [assets](../assets/)，臉型與膚色在 [assets/head](../assets/head/)，來源見[材質表](../refs/材質表.md)。只想另存模型可指定 `src/build.sh --out work/rebuilt/Takao-1930.blend`，下節驗收仍以副本的正式場景為準。
+
+ ## 重開模型與試渲
+
+-在 `packed` 或已建好的 `rebuild` 副本執行。最後兩行將原生 4K 代表格存入新的 `checks/sample/`。若名稱已使用，請另取名稱。只驗證場景時可省略最後兩行。
++在 `packed` 或已建好的 `rebuild` 副本執行。最後一行將原生 4K 代表格存入新的 `checks/sample/`。若名稱已使用，請另取名稱。只驗證場景時可省略最後一行。
+
+ ```zsh
+ takao_scene tests/packed.py 2>&1 | tee logs/reopen.log
+ takao_scene tests/edition.py 2>&1 | tee logs/edition.log
+ takao_scene tests/packed_people.py 2>&1 | tee logs/packed-people.log
+ takao_scene tests/quay_clearance.py 2>&1 | tee logs/quay-clearance.log
+-if [[ -f src/quay_v2.py ]]; then
+-  takao_scene tests/quay_view.py
+-  takao_scene tests/freight_contact.py
+-fi
+-if [[ -f src/groom.py ]]; then
+-  takao_scene tests/groom.py
+-  takao_scene tests/cloth.py
+-  takao_scene tests/wrist_motion.py
+-  takao_scene tests/freight_contact.py -- --subframes
+-  if [[ -f work/scene.bin && -f work/groups.json ]]; then
+-    .venv/bin/python -B tests/roof_blocks.py
+-  else
+-    echo '缺少編譯檔，另在完整重建副本驗證街廓幾何。'
+-  fi
+-fi
+-if [[ -f src/transfer.py ]]; then
+-  for check in photo_binding eye_motion carrier_gait; do
+-    takao_scene "tests/$check.py" 2>&1 | tee "logs/$check.log"
+-  done
+-fi
++takao_scene tests/quay_view.py 2>&1 | tee logs/quay-view.log
++takao_scene tests/freight_contact.py 2>&1 | tee logs/freight-contact.log
+ takao_scene tests/gait.py 2>&1 | tee logs/gait.log
+ takao_scene tests/gait_final.py 2>&1 | tee logs/gait-final.log
+ takao_scene "$SKILL/scripts/review.py" -- sample 274 627 1052
+-.venv/bin/python -B "$SKILL/scripts/check_review.py" sample
+ ```
+
+ - [封裝檢查](../tests/packed.py)核對貼圖、臉部綁定、相機與貨箱位置。[修訂內容](../tests/edition.py)檢查上屋、小船、招牌、官署材質和碼頭集合。
+@@ -155,8 +132,18 @@
+ .venv/bin/python -B tests/delivery.py
+ ```
+
+-## 版本與查驗紀錄
++## v2 模型
+
+-<!--takao:../outputs/十輪修改紀錄.md-->十輪修改紀錄<!--/takao-->和<!--takao:../outputs/九鏡修訂對照.html-->九鏡修訂對照<!--/takao-->可用來比較整合前後的畫面。下載 HTML 後以瀏覽器開啟。完整製作目錄另有九鏡差異紀錄 `logs/rebuild-check.log`。`checks/history/` 保留當時文獻原稿，快照中的相對連結以 `refs/` 為起點。整合後的九鏡試渲與獨立重建結果分別存於 `logs/integration/pixels.log` 和 `logs/integration/rebuild.log`。
++[商船](vessel_v2.py)、[工人](lifters_v2.py)與[碼頭及貨物](quay_v2.py)在原有六個建置步驟後套用。以空白場景執行 `src/build.sh`，不要重複套用到封裝檔。新添舷側、袋貨和岸壁三個物件，合計 790 個，沿用 50 張內嵌影像。第七鏡以 f/2.8 跟拍，按鏡頭兩端的距離內插對焦，其餘各鏡 f/7.1。
+
+-場景沿用產製時的 `初版考證修訂` 標記。本機渲染清單 `logs/production.json` 中的 `scene` 與 `sha256` 對應這個封裝檔。全部正式 PNG 由它直接渲染，沒有轉封裝用的 `render_source` 欄位。原始 PNG 與製作日誌中的絕對路徑記載當時位置，程式從目前專案讀取檔案。請勿為改名重存已驗收的 Blender 場景，否則會改變雜湊。
++[視線檢查](../tests/quay_view.py)以指定的岸邊貨堆和荷車為障礙物，逐格檢查雙端把手、箱心、四足的取樣點與畫框，另查抬工與墊木。這不涵蓋所有人體或索具的相互遮蔽。[接觸檢查](../tests/freight_contact.py)逐格檢查抬工與箱體、挑夫與貨堆和抬工的網格，並在第 1007–1112 格量握把中央區的手部距離，不推算握力。兩項都只測整格。
++
++### 產生離線對照頁
++
++先在主專案根目錄記下 `PROJECT="$(pwd -P)"`。再切換到 v2，主版需保留 `outputs/九鏡修訂對照.html` 範本。照片對照頁需要本批次的 `checks/overview/1052.png`、`checks/overview/1377.png` 與 outputs 中以格號開頭的兩張重繪。九鏡對照另需兩批次的正式影格。兩頁均可直接開啟，重新製作會取代同名檔案。
++
++```zsh
++.venv/bin/python src/compare_v2.py "$PROJECT" --stills
++.venv/bin/python src/compare_v2.py "$PROJECT"
++tests/viewer.zsh
++```
+diff --git a/src/background.py b/src/background.py
+--- a/src/background.py
++++ b/src/background.py
+@@ -69,14 +69,14 @@
+                 z=(a[2]+b[2]+c[2]+d[2])/4
+                 if z<-2.3 and max(a[2],b[2],c[2],d[2])<-1.9: continue
+                 grade=max(abs(b[2]-a[2])/max(.1,b[0]-a[0]),abs(d[2]-a[2])/(d[1]-a[1]))
+-                tint=11*_n(xx,yy,47)+10*_n(xx,yy,110)+rng.uniform(-3,3)
++                tint=7*_n(xx,yy,47)+8*_n(xx,yy,110)+rng.uniform(-1,1)
+                 if z<.22 and southern:
+                     col=(157+tint,142+tint,110+tint)
+                     mat='sand'
+                 elif grade>.96 or (grade>.57 and _n(xx,yy,46)>.36):
+-                    col=(86+tint,96+tint,71+tint)
++                    col=(74+tint,86+tint,65+tint)
+                     mat='stone'
+-                    if rng.random()<(.19 if southern else .075):
++                    if rng.random()<(.19 if southern else .026):
+                         stone.append((xx,yy,z))
+                 else:
+                     arid=19*_n(xx,yy,100)
+@@ -91,7 +91,7 @@
+                     quad(b,c,d,a,col,mat)
+         prev=row
+     rng.shuffle(foliage)
+-    for x,y,z in foliage[:(580 if southern else 1190)]:
++    for x,y,z in foliage[:(830 if southern else 4700)]:
+         k=rng.uniform(1.32,4.11) if southern else rng.uniform(2.46,7.68)
+         _crown(x,y,z,k,rng)
+         if rng.random()<.63:
+@@ -100,24 +100,34 @@
+             _crown(u,v,fn(u,v)-.32,.61*k,rng)
+     for x,y,z in stone[:140]:
+         k=rng.uniform(1.86,4.23) if southern else rng.uniform(3.41,7.9)
+-        ell((x,y,z-.66),(k*1.66,k,k*.68),rng.choice(['7e735c','8e816e','767166']),
+-            'stone',5,rng.random()*pi)
++        ell((x,y,z-.66),(k*1.20,k,k*.53),rng.choice(['606153','686450','626458']),
++            'stone',11,rng.random()*pi)
+
+ def _crown(x,y,z,k,rng):
+     # Irregular axes and a sloping crown keep scattered coastal scrub from
+     # reading as regularly spaced cones against the open sky.
+     c=rng.choice(['4c5f38','54603c','57663b','425434','6e7745','4a5e33','696f3f'])
+-    base=[]; rim=[]
+     q=rng.uniform(0,2*pi)
+-    for j in range(6):
+-        a=q+j*pi/3
+-        r=rng.uniform(.81,1.19)*k
+-        base.append((x+r*cos(a),y+.91*r*sin(a),z-.58*k))
+-        rim.append((x+.79*r*cos(a+.25),y+.78*r*sin(a+.25),z+rng.uniform(.31,.76)*k))
+-    cap=(x+.23*k*cos(q),y+.23*k*sin(q),z+rng.uniform(.74,1.09)*k)
+-    for j in range(6):
+-        quad(base[j-1],base[j],rim[j],rim[j-1],c,'leaf')
+-        tri(rim[j-1],rim[j],cap,c,'leaf')
++    # Overlap the outer and inner foliage. Uneven shoulders break up the
++    # silhouette of individual crowns in the background of the ship shot.
++    for lobe in range(3):
++        a=q+2.32*lobe
++        radius=k*(1 if not lobe else rng.uniform(.36,.68))
++        X=x+(.58*k*cos(a) if lobe else 0)
++        Y=y+(.62*k*sin(a) if lobe else 0)
++        Z=z+(.32*k if lobe else 0)
++        last=None
++        for h,w in ((-.66,.7),(.23,1),(.68,.78),(.88,.38)):
++            ring=[]
++            for j in range(9):
++                angle=a+2*pi*j/9+.18*h
++                r=radius*w*rng.uniform(.79,1.18)
++                ring.append((X+r*cos(angle),Y+.91*r*sin(angle),Z+radius*(h+rng.uniform(-.12,.1))))
++            if last is not None:
++                for j in range(9):quad(last[j-1],last[j],ring[j],ring[j-1],c,'leaf')
++            last=ring
++        cap=(X,Y,Z+radius)
++        for j in range(9):tri(ring[j-1],ring[j],cap,c,'leaf')
+
+ def _house(x,y,z,rng):
+     w,l,h=rng.uniform(5.1,9.67),rng.uniform(4.4,7.24),rng.uniform(2.84,4.38)
+@@ -176,7 +186,7 @@
+
+ def hills():
+     rng=Random(192905)
+-    _terrain(range(-1544,-288,13),range(-392,2253,16),_shou,rng)
++    _terrain(range(-1544,-288,4),range(-392,2253,5),_shou,rng)
+     _terrain([*range(-728,-198,7),*range(-195,2077,20)],range(-331,26,7),_qihou,rng,True)
+     with at((-492,-620,43.31)):
+         _lighthouse()
+diff --git a/src/build.py b/src/build.py
+--- a/src/build.py
++++ b/src/build.py
+@@ -17,6 +17,10 @@
+     facades.apply(s)
+     streets.apply(s)
+     finish_quay.apply(s)
++    import vessel_v2, lifters_v2, quay_v2
++    vessel_v2.apply(s)
++    lifters_v2.apply(s)
++    quay_v2.apply(s)
+     cam=s.camera;data=cam.data
+     bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'
+     rows=np.loadtxt(ROOT/'work/camera.txt')
+@@ -25,7 +29,7 @@
+     ends={192,384,552,744,864,984,1128,1272,1440}
+     cam.animation_data_clear();data.animation_data_clear()
+     data.dof.use_dof=True;data.dof.aperture_fstop=7.1;data.dof.aperture_blades=8
+-    focus=[95.,9.,4.8,11.,23.,22.,4.6,31.,29.]
++    focus=[95.,9.,4.8,11.,23.,22.,4.43,31.,52.]
+     prev=None;shot=-1
+     for f,row in enumerate(rows,1):
+         p=Vector(row[:3]);q=(Vector(row[3:6])-p).to_track_quat('-Z','Y')
+@@ -39,7 +43,9 @@
+             cam.keyframe_insert('rotation_quaternion',frame=frame)
+             data.keyframe_insert('lens',frame=frame)
+             if f in starts or f in ends:
+-                data.dof.focus_distance=focus[shot]
++                data.dof.aperture_fstop=2.8 if shot==6 else 7.1
++                data.dof.keyframe_insert('aperture_fstop',frame=frame)
++                data.dof.focus_distance=(Vector(row[3:6])-p).length if shot==6 else focus[shot]
+                 data.dof.keyframe_insert('focus_distance',frame=frame)
+     for block in (cam,data):
+         an=block.animation_data
+@@ -48,7 +54,7 @@
+             fc.update()
+     s.frame_set(1)
+     s.render.filepath='//../frames/####'
+-    s['edition']='初版考證修訂 • 約 1930 年高雄街景・3D 推想復原 • Cycles Metal'
++    s['edition']='v2 港灣考證修訂 • 約 1930 年高雄街景・3D 推想復原 • Cycles Metal'
+     s['motion']='24 fps, 1440 time samples. No external cache or driver.'
+
+ def save(s,out):
+diff --git a/src/camera.py b/src/camera.py
+--- a/src/camera.py
++++ b/src/camera.py
+@@ -2,10 +2,20 @@
+ import numpy as np
+ from math import sin,pi
+ from pathlib import Path
+-from freight import camera as quay_camera
++from freight import camera as old_quay_camera, cargo
++
++def quay_camera(t):
++    # Leave room for the background porter, separate the skids from the feet,
++    # and cross the track obliquely. The eye stays on the warehouse side.
++    u=.58*t+.42*t*t*(3-2*t)
++    x=cargo(143*t)[0]
++    target=old_quay_camera(t)
++    return (x-1.68+.93*u,-55.95-.13*u,1.72-.14*u,
++            target[3]-.06,-60.08,.90+.10*sin(pi*t),58.4-1.55*u)
++
+ # seconds, title, positions, look-at endpoints, horizontal angle
+ shots=[
+- (8,'高雄港與市街',(-98,-153,59),(-43,-112,34),(-20,-44,2),(4,-37,3),65),
++ (8,'高雄港與市街',(-86,-148,52),(-42,-118,32),(-8,-61,1),(10,-58,3),56),
+  (8,'堀江町與鹽埕町',(-39,-.4,1.64),(-23.4,.46,1.61),(-22,4.5,2.5),(-9,4.1,2.62),71),
+  (7,'騎樓與商店',(9.45,8.035,1.68),(19.3,8.04,1.72),(15,7.63,1.65),(23.5,6.73,1.74),82),
+  (8,'山下町通',(-65.4,-14.8,1.67),(-66.1,2.6,1.66),(-72,1,2.95),(-72.7,15,2.6),73),
+@@ -13,7 +23,7 @@
+  (5,'湊町市役所',(-156,-19,2.35),(-142,-18,2.4),(-141,8,3.6),(-139,8,3.5),61),
+  (6,'碼頭鐵道・合力搬運',None,None,None,None,None),
+  (6,'榮町工場',(78,-104,13),(103,-98,14),(119,-48,8),(129,-46,9),65),
+- (7,'泊地・小船與蒸汽貨輪',(77,-101,2.32),(44,-119,6.8),(39,-75,3.78),(5,-72,4.55),67)]
++ (7,'泊地・小船與蒸汽貨輪',(87,-94,1.1),(75,-108,2.17),(40,-72,4.5),(19,-72,5.2),54)]
+ def samples():
+     frames=[]
+     for sec,name,a,b,c,d,fov in shots:
+diff --git a/src/compare_v2.py b/src/compare_v2.py
+new file mode 100644
+--- /dev/null
++++ b/src/compare_v2.py
+@@ -0,0 +1,80 @@
++"""Build offline comparisons using the original edition's viewer as a template."""
++import argparse
++import base64
++import json
++from pathlib import Path
++import re
++import subprocess
++
++ROOT = Path(__file__).resolve().parents[1]
++SAMPLES = (97, 274, 435, 627, 804, 922, 1052, 1205, 1377)
++STILLS = {1052: '1052-碼頭抬箱.png', 1377: '1377-商船泊地.png'}
++NOTES = {
++    97: ('上屋旁的貨輪', 'v2 拉近機位。沿甲板看篷布、短艙木板與繫纜，岸邊堆置袋貨和木箱。船型依同年代資料推想。'),
++    274: ('街角商店', '保留主版街廓。可用提箱行人、店牌與車輪的位置核對兩版的拍攝時間。'),
++    435: ('柱廊下的光影', '沿用主版的亭仔腳與遮棚。注意左側陰影下的木格和柱間通道。'),
++    627: ('招牌與自轉車', '未改動金物店橫牌與直書招牌。可在同一格查看騎樓下的自轉車。'),
++    804: ('原打狗公館', '保留前廊和樹列。第 804 格可見路人與門前巡查，衣色和人物站位為推想。'),
++    922: ('市役所前的街道', '保留雨遮、磚牆與告示欄。觀察前景行人，以及牆後的植栽。'),
++    1052: ('兩人合力抬箱', 'v2 調整跟拍機位、握把、承重姿勢及後方挑夫。留意兩端工人的腳步與墊木。影片中仍能辨認部分人物的建模痕跡。'),
++    1205: ('工場與貨堆', '保留山牆、右側披屋與煙囪。v2 改了碼頭堆貨、船艙和岸吊位置，沒有按遠景指定箱內貨種。'),
++    1377: ('從水面看船艏', 'v2 降低機位，調整桅杆與岸吊的相對位置。看繫纜、船殼、錨孔與水線。沒有證據足以認定船名。'),
++}
++CAPTIONS = {
++    1052: ('手上的重量', '左圖是第 1052 格原鏡位，右圖依同一構圖重繪。看工人頸側的汗光、手指與握把、襯衫的皺褶和木箱的磨損。腳步與箱柄形狀略有變動。'),
++    1377: ('商船靠岸', '左圖是第 1377 格原鏡位，右圖為重繪。沿船殼看鉚釘和鏽蝕，再看水面、岸吊和遠山。吊具、繩索與桅杆的細節由畫面推想。'),
++}
++
++
++def preview(path, original=False):
++    if original:
++        data = path.read_bytes()
++        kind = 'png'
++    else:
++        data = subprocess.check_output([
++            'ffmpeg', '-v', 'error', '-nostdin', '-i', str(path), '-frames:v', '1',
++            '-vf', 'scale=1920:1080:flags=lanczos', '-q:v', '2', '-c:v', 'mjpeg',
++            '-f', 'image2pipe', '-'])
++        kind = 'jpeg'
++    return f'data:image/{kind};base64,' + base64.b64encode(data).decode('ascii')
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('base', type=Path, help='original edition with outputs/九鏡修訂對照.html')
++    parser.add_argument('--stills', action='store_true', help='compare render proofs with separate redrawings')
++    args = parser.parse_args()
++    base = args.base.resolve(strict=True)
++    if base == ROOT:
++        parser.error('Choose the separate original project')
++    text = (base / 'outputs/九鏡修訂對照.html').read_text()
++    old = re.search(r'const shots=(.+?),q=s=>', text)
++    items = json.loads(old[1])
++    assert tuple(i['f'] for i in items) == SAMPLES
++    text = text[:old.start(1)] + '__PAIRS__' + text[old.end(1):]
++    if args.stills:
++        label, left, right = '碼頭 v2・原鏡位與重繪', '原鏡位', '重繪圖'
++        items = [i for i in items if i['f'] in STILLS]
++        text = text.replace('同格原圖縮製　24 格／秒　時碼以分、秒、格表示', '右側為生成式重繪，未放入影片。')
++        text = text.replace('</style>', 'nav{grid-template-columns:repeat(2,minmax(0,1fr))}#compare img{height:100%;object-fit:cover}</style>')
++    else:
++        label, left, right = '九鏡修訂對照', '主版', '碼頭 v2'
++        text = text.replace('cut(50);select(0)', 'cut(50);select(6)')
++    for item in items:
++        f = item['f']
++        item['title'], item['summary'] = (CAPTIONS if args.stills else NOTES)[f]
++        if args.stills:
++            item['orig'] = preview(ROOT / 'checks/overview' / f'{f:04}.png')
++            item['revised'] = preview(ROOT / 'outputs' / STILLS[f], True)
++        else:
++            item['orig'] = preview(base / 'frames' / f'{f:04}.png')
++            item['revised'] = preview(ROOT / 'frames' / f'{f:04}.png')
++    text = text.replace('初版', left).replace('修訂版', right).replace('九鏡修訂對照', label)
++    text = text.replace('__PAIRS__', json.dumps(items, ensure_ascii=False, separators=(',', ':')))
++    dest = ROOT / 'outputs' / (label + '.html')
++    dest.write_text(text)
++    print(dest, len(items), 'pairs')
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/src/finish.py b/src/finish.py
+--- a/src/finish.py
++++ b/src/finish.py
+@@ -9,7 +9,7 @@
+ cuts=(root/'logs/shots.txt').read_text().splitlines()
+ assert len(cuts)==len(chapters)==9
+ assert not missing()
+-meta=[';FFMETADATA1','title=高雄・一九三〇 | Takao, circa 1930','comment=約 1930 年高雄街景・3D 推想復原 | Interpretive 3D reconstruction. Blender Cycles on Apple Metal. 3840x2160 / 24p.']
++meta=[';FFMETADATA1','title=高雄・一九三〇 | Takao, circa 1930 | v2','comment=約 1930 年高雄街景・3D 推想復原 | Interpretive 3D reconstruction. Blender Cycles on Apple Metal. 3840x2160 / 24p.']
+ keys=[]
+ for i,(title,line) in enumerate(zip(chapters,cuts),1):
+     begin,end=map(int,line.split()[:2])
+diff --git a/src/finish_quay.py b/src/finish_quay.py
+--- a/src/finish_quay.py
++++ b/src/finish_quay.py
+@@ -34,16 +34,16 @@
+             t+=pi/16
+             g.rod(p,port(.153,.102),.029,'776b58','metal',8)
+         g.rod((x+12.5,-72+y+.105,1.03),(x+12.5,-72+y+.116,1.03),.128,'2c3a39','glass',28)
+-    for x,y in [(-5.02,-62.32),(1.11,-63.33)]:
++    for x,y in [(-5.02,-62.87),(1.46,-63.33)]:
+         last=None
+-        for i in range(238):
++        for i in range(176 if x<0 else 247):
+             t=2*pi*i/36
+-            r=.236+.049*i/36+.007*sin(t*3.7)
+-            p=(x+1.17*r*cos(t),y+.84*r*sin(t),.022+.007*cos(t*3))
++            r=.21+.056*i/36+.026*sin(t*3)+.017*cos(2*t+x)
++            p=(x+(1.26 if x<0 else .88)*r*cos(t),y+.86*r*sin(t),.020+.004*cos(t*3)+.039*max(0,1-i/90))
+             if last:g.rod(last,p,.0235,'887046','straw',7)
+             last=p
+         for j in range(1,16):
+-            p=(last[0]+.077,last[1]+.072*sin(.47*j),.021)
++            p=(last[0]+(.076 if x>0 else -.083),last[1]+.047*sin(.39*j),.02)
+             g.rod(last,p,.0235,'826343','straw',7)
+             last=p
+
+diff --git a/src/freight.py b/src/freight.py
+--- a/src/freight.py
++++ b/src/freight.py
+@@ -107,14 +107,33 @@
+ def _crate():
+     b,rod=geo.box,geo.rod
+     rng=Random(119)
+-    dark='51432e';iron='46443a';wood='996b3f'
+-    def plank(): return rng.choice(['97693f','b58952','a07445','976e47','af8254'])
++    dark='51432e';iron='514538';wood='82654c'
++    def plank(): return rng.choice(['80624a','a2815c','886745','93765b','98795a'])
+     # Slatted sides, framed ends and through-bolted iron grips.
+     for s in [-1,1]:
++        courses=(.001,.086,.184,.262,.365,.459)
++        for a,z in zip(courses,courses[1:]):
++            b((0,s*rng.uniform(.282,.284),(a+z)/2),(.979,.034,z-a-.003),plank(),'wood')
++            b((s*.488,0,(z+a)/2),(.03,.532,z-a-.003),plank(),'wood')
++            for end in (-1,1):
++                u=end*rng.uniform(.376,.395)
++                h=rng.uniform(a+.016,z-.017)
++                rod((u,s*.296,h),(u,s*.303,h),rng.uniform(.0035,.0057),iron,'metal',10)
++                for n in range(2):
++                    x=rng.uniform(-.34,.18)
++                    k=rng.uniform(a+.009,z-.009)
++                    geo.beam((x,s*.301,k),(x+rng.uniform(.031,.18),s*.301,k+rng.uniform(-.003,.003)),
++                             .001,.0013,rng.choice(['4b3628','705640','b49e73']),'wood')
+         for j in range(5):
+-            b((0,s*.283,.047+j*.092),(.979,.034,.089),plank(),'wood')
+-            b((s*.488,0,.047+j*.092),(.03,.532,.089),plank(),'wood')
+-        for j in range(5):b((0,.108*(j-2),.463 if s>0 else .012),(.987,.104,.022),plank(),'wood')
++            height=(.463+rng.uniform(-.0019,.0015)) if s>0 else .012
++            y=.108*(j-2)
++            b((rng.uniform(-.003,.003),y,height),(.987,rng.uniform(.101,.106),.022),plank(),'wood')
++            if s>0:
++                for edge in (-1,1):
++                    x=rng.uniform(.454,.475)*edge
++                    yy=y+rng.uniform(-.016,.016)
++                    rod((x,yy,height+.008),(x,yy,height+.012),rng.uniform(.004,.0065),iron,'metal',9)
++                    geo.beam((x,yy,height+.0113),(x-.028*edge,yy+.002,height+.0113),.002,.0009,'443725','wood')
+         for x in [-.458,.458]:
+             b((x,s*.308,.237),(.081,.041,.474),wood,'wood')
+             for z in [.042,.223,.427]:rod((x,s*.325,z),(x,s*.331,z),.007,iron,'metal',10)
+@@ -167,23 +186,52 @@
+         self.f.append(tuple(range(base+n-1,base-1,-1)))
+         self.f.append(tuple(range(base+n*(rings-1),base+n*rings)))
+         self.c.extend([(k,c)]*((rings-1)*n+2))
++    @staticmethod
++    def drape(a,t,phase,bend=0):
++        # Long pulls follow the cut, shorter compression creases radiate
++        # from the joint. Evaluate in material coordinates, not frame time.
++        u=a+phase*.59
++        bias=sin(u)*bend
++        run=sin(6*u+2.4*t+1.9*sin(2*a-3.8*t))+.36*cos(11*u-3.2*t)
++        lap=sin(24*t+3*sin(u)+1.5*sin(2*u+6*t)+bias)
++        ridge=sin(41*t+4.5*sin(u-1.4*t)+1.7*cos(3*u-4*t)+bias)
++        seam=max(0,cos(a*2+.12*sin(5*t+phase)))**36
++        crease=sin(30*t+2.1*sin(2*u+1.4*t)+2.4*sin(u)+bias)
++        pinched=max(0.,crease)**5-.45*max(0.,ridge)**3
++        return .70*run+.72*lap+.59*ridge+.39*seam+1.14*pinched
+     def tube(self,a,b,c,profile,k='skin',n=16,axis=None,fold=0,phase=0):
+         d=b-a;unit=d.normalized()
+         axis=axis if axis is not None else Y
+         u=(axis-unit*axis.dot(unit)).normalized()
+         v=unit.cross(u)
+         points=[]
++        if fold and len(profile)>9:
++            # Give the diagonal creases real depth between pattern stations.
++            profile=[tuple(x+(y-x)*j/3 for x,y in zip(a,b))
++                     for a,b in zip(profile,profile[1:]) for j in range(3)]+[profile[-1]]
+         for i,q in enumerate(profile):
+             t,r=q[:2];h=r if len(q)==2 else q[2]
+             center=a+d*t
+             for j in range(n):
+                 theta=j*2*pi/n
+-                fac=1+fold*(sin(theta*5+phase+i*.47)+.36*cos(theta*9+i*1.27+phase))
++                fac=1.
++                if fold:
++                    progress=(t-profile[0][0])/(profile[-1][0]-profile[0][0])
++                    fac+=fold*self.drape(theta,progress if len(profile)>9 else progress*.24,phase)
++                    center=a+d*t+unit*(fold*.17*(sin(theta*2+phase+progress*2)+.38*sin(5*theta-progress)))
+                 points.append(center+(u*(r*cos(theta))+v*(h*sin(theta)))*fac)
+         self.join(points,n,len(profile),c,k)
+-    def sweep(self,path,axis,c,k,n=16,fold=0.):
++    def sweep(self,path,axis,c,k,n=16,fold=0.,phase=0.,bend=0.,palm=False):
+         # Each ring follows the tangent half-way between adjoining bones.
+         xyz=[]
++        if fold and len(path)>18:
++            dense=[]
++            for row,nextrow in zip(path,path[1:]):
++                p,r=row[:2];h=row[2] if len(row)>2 else r
++                q,s=nextrow[:2];w=nextrow[2] if len(nextrow)>2 else s
++                for j in (0.,.333,.667):
++                    dense.append((p.lerp(q,j),r+(s-r)*j,h+(w-h)*j))
++            path=dense+[path[-1]]
+         tangents=[(b[0]-a[0]).normalized() for a,b in zip(path,path[1:])]
+         for j,row in enumerate(path):
+             center,r=row[:2];h=r if len(row)==2 else row[2]
+@@ -192,7 +240,22 @@
+             v=t.cross(u)
+             for l in range(n):
+                 a=l*2*pi/n
+-                xyz.append(center+(u*(r*cos(a))+v*(h*sin(a)))*(1+fold*(sin(5*a+.7*j)+.6*sin(9*a-j))))
++                puff=1+fold*self.drape(a,j/(len(path)-1),phase,bend) if fold else 1.
++                offset=(u*(r*cos(a))+v*(h*sin(a)))*puff
++                if palm:
++                    # Respace the dorsal and palmar half rings to match the
++                    # width of four metacarpals approaching the knuckles.
++                    across=1-4*min(l,n-l)/n
++                    thick=sqrt(max(0.,1-abs(across)**4))*(1 if l<n/2 else -1)
++                    offset=offset.lerp(u*(r*across)+v*(h*thick),smooth((j-13)/4))
++                if palm:
++                    # Broad shallow relief baked into the dorsal surface.
++                    # No separate rods or spheres cross the skin.
++                    weight=max(0.,offset.z/max(h,.0001))**2
++                    band=smooth((j-8)/7.)*(1-smooth((j-18)/3.))
++                    ridge=.0012*cos(9.4*cos(a)+.3*phase)+.00065*cos(4*a+phase)
++                    offset+=Z*(weight*band*ridge)
++                xyz.append(center+offset)
+         self.join(xyz,n,len(path),c,k)
+     def cord(self,a,b,r,c,k='fabric',axis=None,n=7):
+         self.tube(a,b,c,[(0,r),(1,r)],k,n,axis)
+@@ -202,12 +265,15 @@
+         prof=[(-.99,.1),(-.81,.59),(-.4,.916),(0,1),(.4,.916),(.81,.59),(.99,.1)]
+         self.tube(o,o+d*z,c,[(t,x*r,y*r) for t,r in prof],k,n,a)
+
+-def _ankle(p,leader):
++def _ankle(p,leader,sign=1):
+     j=0 if leader else 1
+     x=0.;z=0.;tilt=0.
+     for k in range(j,6,2):
+         q=clamp(p-k)
+         if q<=0:break
++        # The forward porter reaches earlier, the backward porter tests
++        # each step longer. Keep both planted ends at the same coordinates.
++        q+=.164*sign*sin(pi*q)**2
+         x+=(TRAVEL*min(5,k+1)/5-x)*smooth(q)
+         z=.088*sin(pi*q)**1.65
+         tilt=.195*sin(2*pi*q)
+@@ -215,15 +281,34 @@
+
+ def _torso(g,p,h,L,F,U,coat,skin,xr,frame,towel):
+     # Anatomical cross sections through belt, ribcage, scapulae and collar.
+-    points=[]
+-    profile=[(-.042,.143,.107),(-.015,.164,.109),(.026,.161,.104),(.092,.149,.112),(.133,.148,.112),(.164,.148,.114)]
+-    g.tube(p,p+U,'403933' if towel else '353630',profile,'fabric',26,L,.024,.51)
+-    prof=[(.096,.148,.11),(.102,.152,.118),(.12,.151,.116),(.129,.158,.123),(.135,.155,.121),(.158,.145,.106),
+-          (.172,.145,.112),(.224,.154,.117),(.237,.16,.117),(.241,.164,.122),(.272,.166,.117),(.31,.18,.124),
++    profile=[(-.089,.043,.029),(-.078,.091,.052),(-.061,.121,.076),(-.041,.146,.093),
++             (-.017,.157,.105),(.010,.162,.11),(.041,.159,.106),(.072,.154,.107),
++             (.092,.149,.112),(.133,.148,.112),(.16,.143,.105)]
++    g.tube(p,p+U,'4f5042' if towel else '3a4142',profile,'fabric',40,L,.024,.51)
++    prof=[(.121,.129,.094),(.133,.131,.096),(.146,.132,.096),(.154,.137,.102),(.159,.150,.111),(.166,.158,.117),
++          (.172,.158,.122),(.184,.168,.128),(.197,.167,.124),(.224,.16,.117),(.237,.16,.117),(.248,.163,.121),(.272,.166,.117),(.31,.18,.124),
+           (.354,.191,.128),(.407,.199,.119),(.456,.202,.104),(.482,.18,.089),(.497,.14,.083),(.522,.07,.064)]
+-    g.tube(p,p+U,coat,prof,'fabric',36,L,.018,xr)
+-    g.tube(p,p+U,'644531',[(.113,.158,.125),(.117,.165,.128),(.144,.164,.129),(.15,.158,.123)],'fabric',26,L,.01)
+-    g.tube(p+U*.486,h+.021*U,skin,[(0,.068),(.45,.059),(.97,.053),(1.25,.045)],'skin',20,L)
++    tunic_start=len(g.p)
++    g.tube(p,p+U,coat,prof,'fabric',56,L,.043,xr)
++    # The tucked front is under tension, the outer flanks hang freely.
++    # Let the slack above the sash settle under gravity as the body pitches.
++    for idx in range(tunic_start,len(g.p)):
++        local=g.p[idx]-p
++        across=local.dot(L)
++        height=local.dot(U)
++        slack=smooth((height-.154)/.036)*(1-smooth((height-.19)/.115))
++        hem=slack*(.012+.007*sin(across*29+xr)+.004*cos(across*51-.09*frame))
++        g.p[idx]+=L*(across*.047*slack)-Z*hem
++    # One continuous sash wraps the tucked shirt and trouser waist.
++    g.tube(p,p+U,'5a422f',[(.104,.157,.121),(.108,.164,.128),(.115,.165,.129),
++        (.137,.162,.127),(.147,.164,.127),(.151,.156,.12)],'fabric',48,L,.008)
++    # Smooth transition from nape to jaw. The lower neck is fully enclosed
++    # by the collar, and the jaw has no separate extruded muscle strips.
++    neck=p+U*.493+F*.011
++    g.tube(neck,h+.024*U-F*.016,skin,[(0,.053,.052),(.16,.055,.055),(.35,.052,.053),
++        (.57,.049,.05),(.82,.048,.049),(1.,.048,.05),(1.22,.043,.043)],'skin',36,L)
++    g.tube(neck,neck+U,coat,[(-.009,.077,.071),(.012,.078,.071),(.027,.072,.068),
++        (.031,.068,.064),(.034,.065,.062),(.036,.060,.057)],'fabric',40,L,.014,xr)
+     def chest(t,lat,off=.005):
+         for (z0,b0,d0),(z1,b1,d1) in zip(prof,prof[1:]):
+             if t<=z1:
+@@ -235,43 +320,71 @@
+     for a,b in zip(prof[5:-1],prof[6:]):
+         g.cord(chest(a[0],-.009),chest(b[0],-.009),.003,'897d65','fabric',axis=L,n=5)
+     for side in (-1,1):
+-        # Loose woven towel ends and collar form a small overhang over the tunic.
++        # A continuous folded collar and a tapered towel. The cloth follows
++        # the chest until its lower third, which can lift as the porter bends.
+         path=[]
+-        for i in range(7):
+-            t=i/6
+-            path.append(chest(.512-t*.108,side*(.057+.025*sin(t*pi)-t*.049),.011))
+-        for a,b in zip(path,path[1:]):
+-            g.tube(a,b,'dfd7bd' if towel else '49483f',[(-.05,.017,.008),(1.07,.017,.008)],'fabric',8,L)
+-        path=[]
+-        for i in range(9):
+-            t=i/8;z=.518-t*(.235+.036*side)
+-            path.append(chest(z,side*(.065+.015*sin(t*3)),.018+t*t*(.017+.015*sin(frame*.18+side))))
+-        if towel or side==1:
+-            for a,b in zip(path,path[1:]):
+-                g.tube(a,b,'dbd0b7' if towel else 'beb49e',[(-.07,.03,.009),(1.08,.03,.009)],'fabric',8,L,.026)
+-
+-def _foot(g,base,front,lateral,up,skin):
+-    # Sandal sole is flat in the support phase. Centre and thickness define ground contact.
++        for i in range(11):
++            t=i/10
++            path.append((chest(.51-t*.097,side*(.058+.011*sin(t*pi)-t*.05),
++                               .008+.003*sin(4*t+side)),.012-.006*t,.004))
++        g.sweep(path,L,'bdb7a0' if towel else '94866e','fabric',12,.048,phase=side)
++        if not towel and side==1:
++            path=[]
++            for i in range(17):
++                t=i/16
++                z=.513-t*(.228+.033*side)
++                x=side*(.067+.012*sin(t*3)+.008*t*t*sin(.14*frame+.7*side))
++                depth=.013+t*t*(.012+.008*sin(frame*.18+side))+.003*cos(12*t)
++                path.append((chest(z,x,depth),.019+.005*sin(7*t+side),.005+.001*cos(12*t)))
++            g.sweep(path,L,'cdc5ac' if towel else 'bbb096','fabric',16,.048,phase=-side)
++
++def _foot(g,base,front,lateral,up,skin,side):
++    # The inner edge of each sandal and the hallux point towards the midline.
++    # Cross sections run heel to toe. The arch lifts clear of the sole.
++    def foot(x,y,z):
++        return base+front*x+lateral*y+up*z
+     sole=[]
+-    for z,w in [(0,.91),(.003,1),(.015,1),(.02,.98)]:
++    for z,w in [(0,.91),(.003,1),(.012,1),(.015,.978),(.018,.965)]:
++        for k in range(36):
++            a=k*2*pi/36
++            x=.055+.125*cos(a)*w
++            y=.051*(1+.14*cos(a)-.09*cos(3*a))*sin(a)*w
++            sole.append(foot(x,y-.003*side,x**2*.065+z if z else 0))
++    g.join(sole,36,5,'5f462e','wood')
++    sole=[]
++    for x,w,z,depth in [(-.051,.006,.048,.007),(-.044,.024,.05,.022),(-.028,.032,.057,.035),
++                        (-.011,.036,.063,.041),(.011,.037,.062,.04),(.04,.038,.059,.035),
++                        (.073,.041,.053,.031),(.099,.047,.047,.026),(.122,.048,.043,.022),
++                        (.132,.044,.042,.017),(.141,.034,.042,.009)]:
+         for k in range(24):
+-            a=k*2*pi/24
+-            sole.append(base+up*z+front*(.055+.122*cos(a)*w)+lateral*(.049*(1+.105*cos(a))*sin(a)*w))
+-    g.join(sole,24,4,'684429','wood')
+-    g.oval(base+up*.053+front*.05,.104,.045,.034,skin,'skin',front,lateral)
+-    g.oval(base+up*.078-front*.008,.046,.037,.055,skin,'skin',front,lateral)
+-    for j in range(5):
+-        g.oval(base+up*.042+front*(.15-.0025*j)+lateral*(.0168*(j-2)),.019,.008,.012,skin,'skin',front,lateral,8)
++            a=2*pi*k/24
++            inner=max(-side*cos(a),0)
++            arch=inner*.009*max(0,1-abs(x-.045)/.055)
++            sole.append(foot(x,w*cos(a),z+depth*sin(a)+arch))
++    g.join(sole,24,11,skin,'skin')
++    # Increasing toe widths toward the instep, with slightly raised nails.
++    for j,(x,y,w) in enumerate([(.151,.036,.0125),(.150,.012,.0105),(.146,-.008,.0094),
++                                 (.139,-.026,.0086),(.131,-.042,.0078)]):
++        center=foot(x,-side*y,.034+.25*w)
++        length=.0195-.0014*j
++        g.oval(center,length,w,1.12*w,skin,'skin',front,lateral,12)
++        g.oval(center+front*length*.36+up*w,.0068,.66*w,.0013,'bb8969','skin',front,lateral,10)
+     for k in (-1,1):
+-        g.cord(base+front*.03+up*.02+lateral*(.043*k),base+front*.093+up*.083,.011,'493929','fabric',axis=front)
+-        g.cord(base+front*.093+up*.083,base+front*.134+up*.042,.01,'493929','fabric',axis=lateral)
++        # Two straps emerge from a common thong in the gap next to the big toe.
++        strap=[(foot(.023,k*.045,.017),.0045,.0075),(foot(.049,k*.04,.058),.005,.008),
++               (foot(.078,.027*k-.008*side,.077),.0051,.0083),
++               (foot(.104,-side*.023,.070),.005,.0077)]
++        g.sweep(strap,front,'46372b','fabric',10)
++        g.oval(foot(.0,k*.029,.085-k*side*.005),.015,.008,.016,skin,'skin',front,lateral,10)
++    g.cord(foot(.104,-side*.023,.07),foot(.141,-side*.023,.021),.0057,'46372b','fabric',axis=lateral)
++    g.oval(foot(.104,-side*.023,.070),.008,.0088,.0056,'584533','fabric',front,lateral,10)
+
+ def _body(i,sign,first,background=False):
+     g=Geometry(first)
+     F=sign*X; L=sign*Y
+     towel=(sign==1)
+-    skin='b7774f' if towel else 'ba8359'
+-    coat='5b6870' if towel else 'd8cfb5'
++    skin='895e46' if towel else '996b52'
++    coat='53636a' if towel else 'c9bd9f'
+     slacks='4f5042' if towel else '3a4142'
+     cuff='5f5c4d' if towel else '4d5453'
+     a=i+(0 if sign>0 else .65)
+@@ -280,17 +393,21 @@
+     rise=interval(i,22,39)-interval(i,109,127)
+     weight=interval(a,2,19)-interval(a,129,143)
+     squat=clamp(weight-rise)
+-    grip=interval(a,0,19)-interval(a,129,143)
++    approach=interval(a,0,9)-interval(a,137,143)
++    settle=interval(a,9,15)-interval(a,132,137)
++    grip=interval(a,14,20)-interval(a,128,133)
+     walking=interval(a,36,45)-interval(a,103,111)
+     swing=sin(pi*p)
+     cargoCentre=V(cargo(i))
+     centres=[]
+     for side in (-1,1):
+-        fx,fz,tilt=_ankle(p,side==(1 if towel else -1))
++        fx,fz,tilt=_ankle(p,side==(1 if towel else -1),sign)
+         splay=Quaternion(Z,side*.088)
+         forward=Quaternion(L,sign*tilt)@(splay@F)
+         lateral=splay@L;up=forward.cross(lateral).normalized()
+-        base=V((PX+fx-sign*OFFSET,LINE+side*sign*.119,GROUND+fz))
++        # Stagger the stance by a few centimetres and keep the tilted sole above the quay.
++        fz=max(fz,-forward.z*(.18 if forward.z<0 else -.07))
++        base=V((PX+fx-sign*OFFSET+.037*side,LINE+side*sign*.119,GROUND+fz))
+         centres.append((side,base+.083*up,base,forward,lateral,up))
+     root=cargoCentre.copy();root.z=GROUND
+     root-=F*(OFFSET+.158*squat)
+@@ -298,35 +415,52 @@
+     extension=max(abs(ank.x-root.x) for side,ank,*_ in centres)
+     hiph=.083+sqrt(max(0,.767**2-extension*extension))
+     hip=root+Z*(hiph-.30*squat+.007*cos(a*.098+sign))
+-    bodyTilt=(.042+.080*weight+.58*squat+.014*sin(2*pi*p)*walking)
++    # Bring the shoulders over the load during the carry. The two men
++    # brace differently, and the grounded hip takes the lateral load.
++    bodyTilt=(.054+.143*weight+.504*squat+.021*sin(2*pi*p)*walking
++              +sign*.012*walking)
+     U=F*sin(bodyTilt)+Z*cos(bodyTilt)
+     f=F*cos(bodyTilt)-Z*sin(bodyTilt)
+     # Each shin and thigh has a fixed IK length; asymmetry includes sideward knee clearance.
+     for side,ankle,base,forward,lateral,up in centres:
+         pelvis=hip+L*(side*.084)
+         knee=_ik(pelvis,ankle,F+L*side*(.08+.38*squat),.401,.374)
+-        _foot(g,base,forward,lateral,up,skin)
+-        g.tube(ankle,knee,skin,[(-.082,.032),(.01,.033),(.09,.034),(.22,.036),(.47,.053),(.62,.061),(.81,.055),(1.08,.051)],'skin',18,L)
++        _foot(g,base,forward,lateral,up,skin,side)
++        calf=knee-ankle
++        g.sweep([(ankle+calf*t-F*back,r,h) for t,r,h,back in [
++            (-.085,.027,.033,0),(.00,.031,.034,0),(.075,.029,.035,.003),(.18,.029,.037,.003),
++            (.29,.033,.040,.004),(.38,.039,.046,.008),(.47,.045,.051,.011),
++            (.59,.050,.053,.01),(.64,.047,.048,.007),(.69,.037,.039,.004),(.74,.022,.028,0)]],L,skin,'skin',24)
++        # Narrow Achilles under the two unequal heads of the calf.
++        g.sweep([(ankle+calf*t-F*r,.009,h) for t,r,h in [(-.06,.035,.003),(.05,.035,.008),
++            (.15,.037,.007),(.29,.04,.005),(.39,.046,.002)]],L,skin,'skin',12)
+         n=.50+.051*side+.029*sign
+         shin=knee-ankle; thigh=pelvis-knee
+-        path=[(ankle+t*shin,r) for t,r in [(n,.074),(n+.09,.082),(n+.125,.074),(.83,.075),(.9,.077)]]
+-        path.extend([(knee-.03*shin+.006*thigh,.079,.081),(knee-.006*shin+.03*thigh,.08,.082)])
+-        path.extend((knee+t*thigh,r) for t,r in [(.095,.079),(.155,.078),(.19,.083),(.233,.081),
+-                     (.36,.085),(.51,.091),(.72,.097),(.88,.093),(.98,.088),(1.08,.086),(1.18,.076)])
+-        g.sweep(path,L,slacks,'fabric',28,.024)
+-        g.tube(ankle,knee,cuff,[(n-.012,.078),(n,.082),(n+.072,.086),(n+.095,.079)],'fabric',22,L,.028)
++        path=[(ankle+t*shin,r) for t,r in [(n,.069),(n+.09,.074),(n+.125,.069),(.785,.069),(.865,.070)]]
++        # Round the trouser leg over a flexing knee instead of stacking rings at the joint.
++        for j in range(1,7):
++            t=j/7
++            path.append((knee-.135*(1-t)**2*shin+.135*t*t*thigh,.069+.003*sin(t*pi),.075+.007*sin(t*pi)))
++        path.extend((knee+t*thigh,r) for t,r in [(.135,.073),(.171,.074),(.205,.079),(.242,.077),
++                     (.36,.081),(.51,.091),(.72,.097),(.88,.094),(.98,.084),(1.065,.07),(1.127,.052),(1.171,.033),(1.19,.014)])
++        g.sweep(path,L,slacks,'fabric',44,.062,phase=side+.65*sign,bend=squat*1.4+.34*side*swing)
++        g.tube(ankle,knee,cuff,[(n-.012,.067),(n-.007,.075),(n+.006,.076),(n+.056,.077),
++            (n+.067,.079),(n+.076,.078),(n+.09,.075)],'fabric',36,L,.03,side+sign*.76)
+     chin=hip+U*.567+f*(.059+.018*squat)
+     _torso(g,hip,chin,L,f,U,coat,skin,sign,i,towel)
+     # Head compensates for trunk pitch. The backward walker checks the landing.
+-    yaw=sign*pi/2 + (-.11 if towel else .19)
+-    yaw+=(.05*sin(i*.082)+.38*interval(i,50,66)-.38*interval(i,80,95))*(1 if towel else -1)
+-    tilt=.115+.39*squat+.15*(1-interval(i,28,42)+interval(i,104,114))+.014*sin(i*.108)
++    yaw=sign*pi/2 + (-.065 if towel else .086)
++    yaw+=(.05*sin(i*.082)+.43*interval(i,50,66)-.43*interval(i,80,95))*(1 if towel else -1)
++    tilt=.213+.296*squat+.15*(1-interval(i,28,42)+interval(i,104,114))+.014*sin(i*.108)
+     head=Euler((tilt,sign*.024*sin(i*.072),yaw),'XYZ')
+     for side in [-1,1]:
+-        sh=hip+U*(.437+.007*side*sin(i*.12))+L*(side*.169)+f*.017
++        reach_bias=.009*side*walking*sin(pi*p+.38)
++        sh=hip+U*(.435+.006*side*sin(i*.12)-reach_bias)+L*(side*.169)+f*(.018+reach_bias)
+         target=cargoCentre-F*.605+L*(side*.19)+Z*GRIP
+         idle=sh+F*.112+L*(side*.083)-Z*.558
+-        hand=idle.lerp(target,grip)
++        # Approach from above. The thumb and fingertips separate before
++        # the palm leaves the shaft, rather than travelling through it.
++        hand=idle.lerp(target,approach)+Z*(.093*approach*(1-settle))
+         wrist=hand-F*(.021+.033*grip)+Z*(.059-.023*grip)
+         # Preserve upper and lower arm lengths during the reach, before contact.
+         if (wrist-sh).length>.532:
+@@ -334,45 +468,108 @@
+             hand+=limited-wrist
+             wrist=limited
+         elbow=_ik(sh,wrist,-F+L*(side*.49)-Z*.43,.287,.249)
+-        g.oval(sh,.077,.072,.071,coat,'fabric',f,L)
+-        g.tube(sh,elbow,coat,[(-.16,.06),(-.04,.074),(.07,.08),(.31,.073),(.43,.071),(.473,.075),(.59,.067),
+-                              (.70,.068),(.78,.075),(.85,.068),(.92,.065),(1.02,.063),(1.06,.059)],'fabric',24,L,.034,side*.5)
+-        g.tube(sh,elbow,'777b76' if towel else 'c5baa2',[(.86,.066),(.88,.071),(.939,.069),(.978,.071),(.991,.064)],'fabric',20,L,.02)
+-        g.oval(elbow,.049,.048,.049,skin,'skin',F,L)
++        g.oval(sh,.078,.065,.057,coat,'fabric',f,L,24)
++        g.tube(sh,elbow,coat,[(-.18,.047),(-.125,.062),(-.04,.071),(.07,.074),(.17,.073),(.24,.073),(.28,.069),(.31,.070),
++               (.38,.067),(.46,.068),(.50,.069),(.54,.065),(.59,.064),(.66,.063),(.72,.066),
++               (.78,.068),(.84,.061),(.88,.06),(.92,.059)],'fabric',40,L,.062,side+.43*sign)
++        g.tube(sh,elbow,'687172' if towel else 'b9aa8d',[(.794,.062),(.802,.067),(.814,.069),(.844,.068),
++               (.89,.066),(.91,.069),(.923,.066),(.933,.057)],'fabric',36,L,.036,side-sign*.44)
++        # One continuous skin surface from inside the rolled sleeve, round
++        # the olecranon and through the forearm to the palm.
+         fore=wrist-elbow
+-        path=[(elbow+fore*t,r) for t,r in [(-.074,.043),(.09,.048),(.209,.052),(.28,.051),
+-              (.42,.047),(.52,.046),(.75,.036),(.86,.032),(.94,.031)]]
++        path=[(elbow+(sh-elbow)*.18,.044,.047),(elbow+(sh-elbow)*.10,.043,.046),
++              (elbow+(sh-elbow)*.036,.041,.046),(elbow,.042,.047)]
++        path.extend((elbow+fore*t+L*side*offset,r,h) for t,r,h,offset in [
++            (.058,.044,.047,.002),(.13,.046,.052,.005),(.20,.048,.054,.007),
++            (.31,.047,.052,.005),(.42,.045,.048,.003),(.53,.039,.041,0),(.66,.033,.034,-.002),
++            (.78,.031,.029,-.001),(.86,.030,.026,.001),(.92,.031,.027,.002),(.96,.032,.026,.002)])
+         # Palm and wrist share their surface. The rounded palm turns over
+         # the axle with a separate pad under the thumb bridging the web.
+-        path += [(wrist,.032,.028),(wrist.lerp(hand,.34)+Z*.009,.036,.026),
+-                 (hand-F*.018+Z*.026,.041,.022),(hand-F*.005+Z*.028,.042,.017),
+-                 (hand+F*.003+Z*.027,.039,.012),(hand+F*.008+Z*.027,.033,.005),
+-                 (hand+F*.01+Z*.026,.029,.0015)]
+-        g.sweep(path,L,skin,'skin',24)
++        path += [(wrist,.032,.026),(wrist.lerp(hand,.25)+Z*.005,.035,.024),
++                 (wrist.lerp(hand,.42)+Z*.010,.038,.019),
++                 (hand-F*.021+Z*.033,.041,.015),(hand-F*.015+Z*.033,.042,.013)]
++        # The last 56-sided ring is split into four 18-sided sockets.
++        # The three internal webs are shared by neighbouring fingers.
++        g.sweep(path,L,skin,'skin',56,palm=True,phase=side+sign)
++        if first:
++            g.f.pop()
++            g.c.pop()
++        ring=len(g.p)-56
++        webs=[ring]
++        for b in (7,14,21):
++            webs.append(len(g.p))
++            g.p.append(g.p[ring+b].lerp(g.p[ring+56-b],.5)+F*.0025)
++        webs.append(ring+28)
+         inner=-side*L
+-        g.oval(hand-F*.022+Z*.014+inner*.017,.021,.025,.023,skin,'skin',F,L,18)
++        # The fleshy thenar pad braces behind the shaft, never through it.
++        g.oval(hand-F*.035+Z*.016+inner*.017,.0175,.024,.021,skin,'skin',F,L,20)
+         for j in range(4):
+             # Curl the four fingers independently from knuckle to fingertip,
+             # following the 17 mm radius of the hardwood grip.
+-            center=hand+inner*((1.5-j)*.020)
+-            scale=(1.,1.03,.96,.84)[j]
+-            reach=(1.,1.06,.95,.84)[j]
+-            curled=[(-.009,.028,.0105),(.001,.029,.011),(.010,.026,.0105),
+-                    (.019,.019,.0097),(.025,.010,.010),(.026,-.001,.0092),
+-                    (.024,-.011,.0092),(.018,-.019,.009),(.009,-.024,.0087),
++            center=hand+inner*((1.5-j)*(.0205+.003*(1-grip)))
++            center+=F*(.003*sin(j*1.9)*(1-grip))
++            scale=(.972,.993,.93,.82)[j]
++            # Keep the inner arc tangent even for the shorter ring and little fingers.
++            finger_length=(1.,1.032,1.012,.992)[j]
++            # Curl radius includes pad thickness and the chord between knuckles.
++            curled=[(-.006,.028,.0105),(.001,.029,.011),(.010,.0265,.0105),
++                    (.0193,.0193,.0097),(.0257,.010,.010),(.0269,-.001,.0092),
++                    (.0244,-.011,.0092),(.0183,-.0192,.009),(.009,-.0246,.0087),
+                     (.001,-.025,.0076),(-.004,-.025,.004),(-.005,-.025,.0018)]
+             path=[]
+             for m,(x,z,r) in enumerate(curled):
+                 u=m/(len(curled)-1)
+-                q=clamp((u-.29)/.71)*(1-grip)
+-                far=x*(1-q)+(.019+.004*sin(pi*u))*q
++                q=smooth((u-.22)/.52)*(1-grip)
++                far=x*(1-q)+(.036+.004*sin(pi*u))*q
++                far+=.0025*(1-grip)*smooth((u-.11)/.16)
++                # Shorten only the free tip, never squash the grip radius.
++                far+=max(0,u-.72)*.09*(1-scale)
+                 dep=z*(1-q)+(.022-.076*u)*q
+-                path.append((center+F*far+Z*(dep*reach),r*scale))
+-            g.sweep(path,L,skin,'skin',12)
+-        thumb=[(-.04,.022,.017,.013),(-.033,.021,.028,.016),(-.028,.009,.036,.014),
+-               (-.027,-.002,.038,.013),(-.024,-.012,.04,.012),(-.016,-.021,.042,.0115),
+-               (-.009,-.024,.042,.010),(-.004,-.024,.042,.007),(-.002,-.024,.042,.002)]
+-        g.sweep([(hand+F*x+Z*z+inner*w,r) for x,z,w,r in thumb],L,skin,'skin',14)
++                # Flattened joints and flexion grooves separate the fingers
++                # on the visible outside without moving them into the grip.
++                width=r*scale*(.902 if m in (2,5,8) else .991)
++                # Roll the knuckle into the first phalanx. A slight twist
++                # keeps the hands distinct without squeezing the shaft.
++                if m<3:
++                    dep+=(.0043,.003,.0014)[m]
++                if m in (3,6):
++                    width*=1.018
++                offset=inner*(.00068*sin(pi*u+j+side)+u*.00063*(1.5-j))
++                path.append((center+F*far+Z*(dep*finger_length)+offset,width,r*scale))
++            rounded=[path[0]]
++            for j0,(a0,b0) in enumerate(zip(path,path[1:])):
++                # The crease belongs to the joint, not to a separate sphere.
++                radial=.00082 if j0 in (1,4,7) else 0.
++                rounded.append((a0[0].lerp(b0[0],.5),(a0[1]+b0[1])*.5-radial,
++                                (a0[2]+b0[2])*.5-radial))
++                rounded.append(b0)
++            first_ring=len(g.p)
++            g.sweep(rounded,L,skin,'skin',18)
++            if first:
++                # Remove only the cap inside the knuckle, then sew the two
++                # loops in winding order. The two outer sockets end in triangles.
++                g.f.pop(-2)
++                g.c.pop(-2)
++                k=j if side<0 else 3-j
++                top=[ring+b for b in range(7*k,7*k+8)]
++                bottom=[ring+(-b)%56 for b in range(7*k+7,7*k-1,-1)]
++                socket=[webs[k],*top,webs[k+1],*bottom]
++                for idx,x in enumerate(socket):
++                    y=socket[(idx+1)%18]
++                    face=(x,y,first_ring+(idx+1)%18,first_ring+idx)
++                    g.f.append(face[1:] if x==y else face)
++                    g.c.append(('skin',skin))
++            nail_up=Z*(-grip)+F*(1-grip)
++            nail_up.normalize()
++            g.oval(path[-4][0]+nail_up*(.0082*scale),.0064,.0055*scale,.0012,
++                   'bd886b','skin',L,nail_up.cross(L),12)
++        thumb=[(-.04,.022,.017,.013),(-.035,.021,.028,.016),(-.031,.009,.036,.014),
++               (-.0305,-.002,.038,.013),(-.027,-.012,.04,.012),(-.018,-.023,.042,.0115),
++               (-.010,-.026,.042,.010),(-.004,-.025,.042,.007),(-.002,-.024,.042,.002)]
++        thumb=[(x-.032*(1-grip)*j/8,z-.024*(1-grip)*j/8,w,r)
++               for j,(x,z,w,r) in enumerate(thumb)]
++        g.sweep([(hand+F*x+Z*z+inner*w,r) for x,z,w,r in thumb],L,skin,'skin',16)
++        g.oval(hand-F*(.013+.024*(1-grip))-Z*(.026+.018*(1-grip))+inner*.051,.007,.005,.0013,'bd886b','skin',F,Z,12)
+     return g,chin,head,skin,coat
+
+ def _keys(o,i,loc,rot=None):
+@@ -383,7 +580,9 @@
+ def _man(sign,coll):
+     # Absolute keys use one active interpolation interval at a time.
+     label='東向搬運工' if sign==1 else '西向搬運工'
+-    ts=sorted(set(range(0,144,2))|{19,22,37,39,109,111,127,129,143})
++    # Match the crate at every sample. Interpolating alternate poses left the
++    # hands several millimetres behind a nonlinear lift at the start and end.
++    ts=range(END-BEGIN+1)
+     for j,i in enumerate(ts):
+         g,chin,att,skin,coat=_body(i,sign,j==0)
+         pts=np.array(g.p,dtype='f')-np.array([PX,LINE,0],dtype='f')
+@@ -393,7 +592,8 @@
+             o['source_name']='碼頭・'+label
+             def face():
+                 role='builder' if sign==1 else 'worker'
+-                porters._face(role,Random(223+sign),skin,'towel' if sign==1 else 'quay',coat)
++                from lifters_v2 import headwear
++                headwear(geo,porters,role,skin,coat,sign)
+             h=_legacy(label+'・頭',face,coll)
+             h['freight_head']=1;h['chin']=(0.,0.,0.);h['heading']=0.
+             h['source_name']='碼頭・頭'
+@@ -414,7 +614,9 @@
+     x,y,z=pts.T
+     leg=np.clip((.841-z)/.74,0,1)*np.clip((.48-np.abs(x))/.14,0,1)
+     side=(y>.04)
+-    pole=np.clip((np.abs(x)-.45)/.19,0,1)
++    # Each basket rotates about its own lashing; the baskets retain their
++    # circular section and the loads do not shear relative to the rope.
++    suspended=(np.abs(x)>.57)&(z<1.31)
+     stride=.54
+     o.shape_key_add(name='Rest',from_mix=False)
+     data=o.data.shape_keys
+@@ -434,20 +636,41 @@
+             q[:,2]+=mask*.093*lift
+         q[:,2]+=(1-leg)*(-.008-.019*cos(2*pi*a))
+         q[:,1]+=(1-leg)*.028*sin(pi*a)
+-        q[:,0]+=pole*np.clip(1.34-z,0,1)*.057*sin(pi*a-.69)
++        for end in (-1,1):
++            mask=suspended&(x*end>0)
++            angle=.051*sin(pi*a-.68+.14*end)+.011*sin(2*pi*a-.4)
++            dx=x[mask]-.876*end
++            dz=z[mask]-1.304
++            q[mask,0]+=dx*(cos(angle)-1)-dz*sin(angle)
++            q[mask,2]+=dx*sin(angle)+dz*(cos(angle)-1)
++        # Attenuate the sway at the waist. A slight twist brings the
++        # unsupported shoulder forward with the opposite foot.
++        twist=.063*sin(pi*a+.34)*np.clip((z-.85)/.27,0,1)
++        twist[suspended]=.063*sin(pi*a+.34)
++        qx=q[:,0].copy()
++        q[:,0]=qx*np.cos(twist)-q[:,1]*np.sin(twist)
++        q[:,1]=qx*np.sin(twist)+q[:,1]*np.cos(twist)
+         d.data.foreach_set('co',q.ravel())
+         times.append(d.frame)
+     for j in (0,24):
+         data.eval_time=times[j//2]
+         data.keyframe_insert('eval_time',frame=960+j)
+-    fc=data.animation_data.action.layers[0].strips[0].channelbags[0].fcurves[0]
++    keys=data.animation_data
++    fc=keys.action.layers[0].strips[0].channelbag(keys.action_slot).fcurves[0]
+     for k in fc.keyframe_points:k.interpolation='LINEAR'
+     repeat=fc.modifiers.new(type='CYCLES')
+     repeat.mode_before='NONE';repeat.cycles_after=7
+     for j in (0,192):
+-        _keys(o,960+j-BEGIN,(3.58-stride*j/12,-61.90,GROUND))
+-    for fc in o.animation_data.action.layers[0].strips[0].channelbags[0].fcurves:
++        # The waist passes left of the straw hat at frame 1052.
++        _keys(o,960+j-BEGIN,(5.55-stride*j/12,-61.90,GROUND))
++    # The movement belongs to the object's slot, independent of the
++    # shape keys. Bezier ease here makes the stance foot drift on the dock.
++    move=o.animation_data
++    for fc in move.action.layers[0].strips[0].channelbag(move.action_slot).fcurves:
+         for k in fc.keyframe_points:k.interpolation='LINEAR'
++        fc.update()
++        if fc.array_index==0:
++            assert abs(fc.evaluate(1052)-(5.55-stride*92/12))<1e-5
+
+ def _secondary(s):
+     # Small changes in balance and attention for distant people in contact with the ground.
+@@ -464,7 +687,8 @@
+         o.data.vertices.foreach_get('co',pts);pts=pts.reshape(-1,3)
+         if o.data.shape_keys:continue
+         if idx==235:
+-            _porter(o,pts)
++            from lifters_v2 import porter_mesh
++            _porter(o,porter_mesh(o))
+             continue
+         o.shape_key_add(name='Rest',from_mix=False)
+         wt=np.clip((pts[:,2]-.55)/.91,0,1)
+diff --git a/src/lifters_v2.py b/src/lifters_v2.py
+new file mode 100644
+--- /dev/null
++++ b/src/lifters_v2.py
+@@ -0,0 +1,549 @@
++"""Local workwear, hair and weathered skin for the two quay actors and porter.
++
++All dimensions in metres. Pigment coordinates travel with the rest mesh
++so that leaning, stepping and grips do not slide through the textures.
++"""
++from math import sin, cos, pi, asin
++from random import Random
++
++import bpy
++import numpy as np
++
++TAU=2*pi
++
++
++def _brim(geo, rng):
++    # The postcard supplies a broad brim, not the weave or crown profile.
++    # Leave an actual hollow inside. The underside of the crown clears HM08.
++    def point(theta,rx,ry,z):
++        a=theta
++        edge=max(0.,(rx-.096)/.104)
++        runout=.0023*sin(3*a+.2)+.0016*sin(7*a-1.4)+.0006*sin(16*a)
++        droop=edge*(.009*sin(2*a+.55)+.004*cos(3*a-.7)+.002*sin(6*a))
++        return ((rx+runout)*cos(a),.002+(ry+runout)*sin(a),z+droop+.002*cos(a-.42))
++
++    # From the inner roof out to the rounded rim, up over the crown.
++    sections=[(.03,.04,.254),(.081,.095,.239),(.095,.112,.190),
++              (.119,.132,.182),(.158,.168,.172),(.196,.202,.161),
++              (.199,.205,.161),(.201,.207,.163),(.200,.206,.165),
++              (.196,.202,.166),(.158,.168,.176),(.119,.132,.186),
++              (.107,.123,.190),(.103,.120,.196),(.101,.118,.204),
++              (.090,.105,.239),(.083,.095,.252),(.067,.080,.261),
++              (.050,.059,.265),(.028,.032,.264),(.014,.017,.263)]
++    n=80
++    rings=[[point(TAU*j/n,*profile) for j in range(n)] for profile in sections]
++    for i,(A,B) in enumerate(zip(rings,rings[1:])):
++        for j in range(n):
++            geo.quad(A[j-1],A[j],B[j],B[j-1],('9c733b' if i<7 else 'b58d4f'),'straw')
++    geo.poly(rings[0][::-1],'906c3c','straw')
++    geo.poly(rings[-1],'b58d4f','straw')
++    # Bound edge and slightly different weights of warp; no floating parts.
++    for j in range(n):
++        geo.rod(rings[7][j-1],rings[7][j],.0032,'80542b','straw',7)
++        if j%2:
++            for k in (8,11,13,15,17):
++                end={8:11,11:13,13:15,15:17,17:19}[k]
++                geo.rod(rings[k][j],rings[end][j],.0008,'bd9959','straw',5)
++    for j in range(7):
++        p=[point(TAU*i/n,.101-j*.002,.118-j*.002,.198+j*.0064) for i in range(n)]
++        for i in range(n):
++            geo.rod(p[i-1],p[i],.0012,'906937','straw',5)
++    # Packed circumferential strands over the radial strips, slightly
++    # uneven where they turn up near the crown.
++    for i in range(21):
++        u=(i+.5)/21
++        woven=[]
++        for j in range(n):
++            angle=TAU*j/n
++            radius=.118+.080*u
++            z=.186-.020*u+.0008*cos(39*angle+.9*i)
++            woven.append(point(angle,radius,radius+.013-.007*u,z))
++        color=rng.choice(('987346','805c30','a97d43','98743b'))
++        for j in range(n):
++            geo.rod(woven[j-1],woven[j],.00094,color,'straw',4)
++    for _ in range(45):
++        a=rng.uniform(0,TAU)
++        q=point(a,.201,.207,.163)
++        length=rng.uniform(.0015,.008)
++        direction=a+rng.uniform(-.62,.62)
++        geo.rod(q,(q[0]+length*cos(direction),q[1]+length*sin(direction),
++                   q[2]-rng.uniform(0,.004)),.00045,'9e783d','straw',4,.00009)
++
++
++def _hair(geo,rng,sign,count=1520):
++    # A swept crop. The hairline rises at the ears with narrow angular
++    # sideburns in front of them. Small locks extend beyond the silhouette.
++    def edge(a):
++        front=-sin(a)
++        notch=.019*max(0,cos(2*a-.17))**13
++        temple=.027*max(0,cos(2*a+.64))**32 if cos(a)>0 else .027*max(0,cos(2*a-.64))**32
++        return (.106+.054*front+.016*max(0,front)**5+notch-temple
++                +.003*sin(12*a)+.0016*cos(26*a+sign))
++    def point(a,v,h):
++        wave=.0017*sin(14*a+6*v)+.0011*sin(29*a+v)
++        r=cos(v)
++        return ((.0815*r+h+wave)*cos(a)-.005*max(0,v-1),
++                .007+(.100*r+h+wave)*sin(a),.122+.111*sin(v))
++    n=96
++    prev=None
++    for j in range(17):
++        ring=[]
++        for i in range(n):
++            a=TAU*i/n
++            lower=asin((edge(a)-.122)/.111)
++            t=j/16
++            v=lower+(1.552-lower)*t
++            ring.append(point(a,v,-.006 if j==0 else .0018))
++        if prev:
++            for i in range(n):
++                geo.quad(prev[i-1],prev[i],ring[i],ring[i-1],'241e1a','dark')
++        prev=ring
++    geo.poly(prev,'29231d','dark')
++    # Lay the top locks across a short, offset part rather than converging
++    # into the specular point of a radial cap.
++    if sign>0:
++        for i in range(380):
++            x=rng.uniform(-.056,.056)
++            offset=rng.uniform(-.015,.015)
++            color=rng.choice(('221c18','2e241c','3d2e22','251d17'))
++            for j in range(8):
++                t=j/7
++                px=x+.008*sin(t*pi)
++                py=-.045+t*.112+offset
++                ell=max(0.,1-(px/.083)**2-((py-.007)/.103)**2)
++                p=(px,py,.122+.113*ell**.5+.0025*sin(pi*t))
++                if j:
++                    geo.rod(last,p,.00068,color,'dark',4,.00047)
++                last=p
++    for _ in range(count):
++        a=rng.uniform(0,TAU)
++        v=asin((edge(a)-.122)/.111)
++        start=rng.uniform(v+.05,1.55)
++        end=max(v-rng.uniform(.025,.136),start-rng.uniform(.32,.74))
++        color=rng.choice(('201a14','251c19','322820','483c30','171411','2a241e'))
++        strand=rng.uniform(.00024,.00105)
++        for j in range(6):
++            u=j/5
++            theta=a+.145*(1-u)*cos(a+.3)
++            p=point(theta,start*(1-u)+end*u,.001+.0038*sin(pi*u)+.002*u)
++            if j:
++                geo.rod(last,p,strand*(1-.66*u),color,'dark',4,strand*(1-.94*u))
++            last=p
++
++
++def headwear(geo, people, role, skin, coat, sign):
++    rng=Random(223+sign)
++    # Unchanged skin remains the binding proxy, removed by portraits.adapt.
++    people._face(role,rng,skin,'towel' if sign>0 else 'bare',coat)
++    # The base mesh uses dark cloth for a solid cap and two temple ovals.
++    # Discard those triangles only. Leave the towel and facial proxy intact.
++    raw=np.frombuffer(geo.raw,dtype=[('p','<f4',(3,3)),('t','<u1',(4,))])
++    cap=(raw['t'][:,3]==geo.mats.index('fabric'))&(raw['t'][:,0]<72)
++    geo.raw=bytearray(raw[~cap].tobytes())
++    _hair(geo,rng,sign)
++    if sign<0:
++        _brim(geo,rng)
++    else:
++        # Two rumpled tails share the knot. A lost thread catches light at
++        # the end of each fold without the straight edge of a cardboard tab.
++        for side in (-1,1):
++            rings=[]
++            for j in range(13):
++                t=j/12
++                p=[]
++                for i in range(12):
++                    a=TAU*i/12
++                    x=.046+t*(.016+side*.015)+.006*sin(pi*1.3*t)
++                    y=.093+t*.009+side*.004+.005*sin(t*5.3+side)
++                    z=.145-t*(.111+side*.016)
++                    p.append((x+(.012+.007*t)*cos(a),y+.005*sin(a)+.0025*cos(3*a+t*3),
++                              z+.002*sin(a*2+side*t)+.005*t*t*sin(a)))
++                rings.append(p)
++            people._mesh(rings,'c9bda2','fabric')
++            for _ in range(12):
++                x,y,z=rng.choice(rings[-1])
++                geo.rod((x,y,z),(x+rng.uniform(-.002,.002),y,z-rng.uniform(.001,.005)),
++                        .00042,'c4bba2','fabric',4,.00012)
++        # An uneven folded edge follows the knot on the worker's right.
++        for j in range(3):
++            ring=[]
++            for i in range(64):
++                a=TAU*i/64
++                r=.0009*cos(5*a+1.3*j)
++                ring.append(((.090+r)*cos(a),.003+(.106+r)*sin(a),
++                             .146+.009*j+.0026*sin(3*a+.37*j)-.004*sin(a)))
++            for i in range(64):
++                geo.rod(ring[i-1],ring[i],.0022,'b4a785' if j==0 else 'c7bc9e','fabric',6)
++
++
++def facial_hair(bvh,points,faces,coords,slots,seed,age):
++    """Tapered brow hairs and short bristles rooted on the posed HM08 skin."""
++    from mathutils import Vector
++    rng=Random(seed*1930)
++    def lock(x,z,dx,dz,w,depth):
++        root=bvh.ray_cast((x,-.15,z),(0.,1.,0.))[0]
++        tip=bvh.ray_cast((x+dx,-.15,z+dz),(0.,1.,0.))[0]
++        if root is None or tip is None or abs(root.y-tip.y)>.007:
++            return
++        axis=(tip-root).normalized()
++        u=axis.cross(Vector((0,1,0))).normalized()
++        v=axis.cross(u)
++        for j,t in enumerate((0.,.45,1.)):
++            p=root.lerp(tip,t)
++            p.y-=depth*t+.00044*sin(pi*t)
++            r=w*(1-.93*t)
++            start=len(points)
++            for k in range(3):
++                a=k*TAU/3
++                points.append(tuple(p+r*(u*cos(a)+v*sin(a))))
++            if j:
++                for k in range(3):
++                    a=start+k
++                    b=start+(k+1)%3
++                    faces.append((a-3,b-3,b,a))
++                    coords.extend([(0.,0.)]*4)
++                    slots.append(4)
++    for side in (-1,1):
++        for _ in range(154 if age>.4 else 132):
++            u=rng.random()
++            x=side*(.011+.039*u)
++            z=.124+.0039*sin(pi*u)-.002*u+.0005*sin(seed)+rng.uniform(-.003,.002)
++            dx=side*rng.uniform(.002,.005)
++            dz=.004-.008*u+rng.uniform(-.0015,.0015)
++            lock(x,z,dx,dz,rng.uniform(.0001,.00029),.0009)
++        # The man in the head towel wears a few days of growth. The
++        # straw-hatted man is closely shaven, with a lighter shadow.
++        for _ in range(195 if age>.4 else 55):
++            x=side*rng.uniform(.002,.021)
++            z=.048+rng.uniform(-.003,.004)-.003*abs(x)/.021
++            lock(x,z,x*.08,-rng.uniform(.001,.0035),.00016,.00086)
++        for _ in range(220 if age>.4 else 125):
++            x=side*rng.uniform(.002,.045)
++            z=rng.uniform(.008,.023)+.015*(abs(x)/.045)**2
++            lock(x,z,x*.016,-rng.uniform(.0008,.0021),.00012,.00051)
++
++
++def _attributes(obj, part):
++    mesh=obj.data
++    vertices=np.empty((len(mesh.vertices),3),dtype='f')
++    mesh.vertices.foreach_get('co',vertices.ravel())
++    # Local metres at bind time. The 3D field avoids seams between UV islands.
++    att=mesh.attributes.new('QuayRest','FLOAT_VECTOR','POINT')
++    att.data.foreach_set('vector',vertices.ravel())
++    x,y,z=vertices.T
++    def band(value,center,width):
++        return np.exp(-((value-center)/width)**2)
++    if part=='body':
++        # Darken the neckline, pits and waistband. Dust sits near ankle height.
++        w=(.88*band(z,1.32,.085)+.65*band(z,1.195,.101)*band(abs(y),.17,.084)
++           +.49*band(z,.97,.055)+.78*band(z,.085,.133))
++    elif part=='face':
++        # Stubble on temples, chin and lip. Keep vermilion and ears clean.
++        jaw=band(z,.026,.026)*np.clip((-y-.012)/.045,0,1)
++        lip=band(z,.052,.006)*band(x,0,.025)*np.clip((-y-.06)/.018,0,1)
++        burns=band(abs(x),.064,.008)*band(y,-.03,.022)*band(z,.076,.039)
++        shade=np.clip(jaw*.69+lip*.8+burns,0,1)
++        att=mesh.attributes.new('Shave','FLOAT','POINT')
++        att.data.foreach_set('value',shade.astype('f'))
++        # Match the skin of the neck below the ear. Protect the lips,
++        # nose and front of the chin from the colour transition.
++        h=np.clip((.079-z)/.070,0,1)
++        h=h*h*(3.-2.*h)*np.clip((y+.083)/.052,0,1)
++        att=mesh.attributes.new('Jawline','FLOAT','POINT')
++        att.data.foreach_set('value',h.astype('f'))
++        w=(.62*band(z,.151,.024)+.56*band(z,.096,.025)*band(abs(x),.065,.02)
++           +.47*band(z,.05,.036)*band(y,-.059,.034))
++    elif part=='head':
++        w=.62*band(z,.149,.018)
++    else:
++        w=.67*band(z,.24,.23)+.47*band(z,1.277,.13)
++    wear=mesh.attributes.new('QuayWear','FLOAT','POINT')
++    wear.data.foreach_set('value',np.clip(w,0,1).astype('f'))
++
++
++def _weather(original, kind, east=False):
++    mat=original.copy()
++    mat.name=original.name+' • 碼頭 '+kind
++    nt=mat.node_tree
++    bs=nt.nodes.get('Principled BSDF')
++    link=nt.links.new
++    def node(name,x,y):
++        n=nt.nodes.new('ShaderNode'+name)
++        n.location=(x,y)
++        return n
++    coord=node('Attribute',-1520,-1120)
++    coord.attribute_name='QuayRest'
++    wear=node('Attribute',-1520,-1410)
++    wear.attribute_name='QuayWear'
++    def noise(scale,detail,y):
++        n=node('TexNoise',-1290,y)
++        n.inputs['Scale'].default_value=scale
++        n.inputs['Detail'].default_value=detail
++        link(coord.outputs['Vector'],n.inputs['Vector'])
++        return n.outputs['Fac']
++    cloth=kind=='hemp'
++    straw=kind=='straw'
++    hair=kind=='hair'
++    # Gentle spatially varying pigment. The same surface has damp and dry patches.
++    mottling=noise(58. if cloth else 103.,3.7,-900)
++    pores=noise(378. if cloth else 670.,2.2,-1470)
++    mask=node('Math',-1040,-1140)
++    mask.operation='MULTIPLY_ADD'
++    link(wear.outputs['Fac'],mask.inputs[0])
++    mask.inputs[1].default_value=-.17 if cloth else -.095
++    link(mottling,mask.inputs[2])
++    ramp=node('ValToRGB',-850,-1000)
++    colors=ramp.color_ramp
++    colors.elements[0].position=.22
++    colors.elements[1].position=.71
++    colors.elements[0].color=(.68,.66,.61,1) if cloth else (.84,.79,.76,1)
++    colors.elements[1].color=(1.09,1.08,1.06,1) if cloth else (1.09,1.07,1.06,1)
++    link(mask.outputs[0],ramp.inputs[0])
++    mix=node('MixRGB',-485,-840)
++    mix.blend_type='MULTIPLY'
++    mix.inputs[0].default_value=1.
++    tint=bs.inputs['Base Color']
++    link(tint.links[0].from_socket,mix.inputs[1])
++    link(ramp.outputs['Color'],mix.inputs[2])
++    link(mix.outputs[0],tint)
++    if kind=='skin':
++        # Uneven tanning and fine surface pigmentation travel with the hand.
++        variation=noise(27.,4.,-1860)
++        freckles=noise(207.,2.5,-2220)
++        pigment=node('Math',-990,-1890)
++        pigment.operation='MULTIPLY_ADD'
++        link(variation,pigment.inputs[0])
++        pigment.inputs[1].default_value=.51
++        link(freckles,pigment.inputs[2])
++        tone=node('ValToRGB',-790,-1910)
++        tone.color_ramp.elements[0].position=.48
++        tone.color_ramp.elements[0].color=(.67,.68,.68,1)
++        tone.color_ramp.elements[1].position=1.
++        tone.color_ramp.elements[1].color=(1.13,1.14,1.18,1)
++        link(pigment.outputs[0],tone.inputs[0])
++        blend=node('MixRGB',-330,-1880)
++        blend.blend_type='MULTIPLY'
++        blend.inputs[0].default_value=.79
++        link(mix.outputs[0],blend.inputs[1])
++        link(tone.outputs[0],blend.inputs[2])
++        link(blend.outputs[0],tint)
++    if kind=='face':
++        beard=node('Attribute',-1520,-1760)
++        beard.attribute_name='Shave'
++        fade=node('Math',-970,-1660)
++        fade.operation='MULTIPLY'
++        link(pores,fade.inputs[0])
++        link(beard.outputs['Fac'],fade.inputs[1])
++        shadow=node('MixRGB',-210,-1770)
++        shadow.blend_type='MULTIPLY'
++        shadow.inputs[2].default_value=(.21,.32,.37,1)
++        link(fade.outputs[0],shadow.inputs[0])
++        link(mix.outputs[0],shadow.inputs[1])
++        boundary=node('Attribute',-1520,-2360)
++        boundary.attribute_name='Jawline'
++        jaw=node('MixRGB',30,-1800)
++        link(boundary.outputs['Fac'],jaw.inputs[0])
++        link(shadow.outputs[0],jaw.inputs[1])
++        # Same linear albedo as the sRGB Tint of the animated body.
++        rgb=bytes.fromhex('895e46' if east else '996b52')
++        jaw.inputs[2].default_value=tuple(((v/255+.055)/1.055)**2.4 for v in rgb)+(1.,)
++        link(jaw.outputs[0],tint)
++    relief=node('Bump',-360,-1350)
++    relief.inputs['Strength'].default_value=.36 if straw else .19
++    relief.inputs['Distance'].default_value=.001 if straw else .00047 if kind=='skin' else .00025
++    link(pores,relief.inputs['Height'])
++    normal=bs.inputs['Normal']
++    if normal.is_linked:
++        link(normal.links[0].from_socket,relief.inputs['Normal'])
++    link(relief.outputs['Normal'],normal)
++    if cloth or straw or hair:
++        bs.inputs['Sheen Weight'].default_value=.11 if cloth else .07
++        if hair:
++            bs.inputs['Roughness'].default_value=.57
++            bs.inputs['Specular IOR Level'].default_value=.25
++    else:
++        rough=node('Math',-340,-1110)
++        rough.operation='MULTIPLY_ADD'
++        link(mask.outputs[0],rough.inputs[0])
++        rough.inputs[1].default_value=.41
++        rough.inputs[2].default_value=.225 if kind=='face' else .349
++        link(rough.outputs[0],bs.inputs['Roughness'])
++        bs.inputs['Subsurface Weight'].default_value=.145
++        # Small skin highlights emphasise perspiration without a lacquer coat.
++        if kind=='face':
++            shine=node('Math',-210,-2070)
++            shine.operation='MULTIPLY'
++            link(wear.outputs['Fac'],shine.inputs[0])
++            shine.inputs[1].default_value=.26
++            link(shine.outputs[0],bs.inputs['Coat Weight'])
++            bs.inputs['Coat Roughness'].default_value=.29
++        bs.inputs['Subsurface Scale'].default_value=.002
++        bs.inputs['Specular IOR Level'].default_value=.35 if kind=='face' else .245
++    return mat
++
++
++def _expression(face, east):
++    # Local squint under load, separate from the two existing blinks.
++    keys=face.data.shape_keys.key_blocks
++    rest=np.array([v.co[:] for v in keys['Rest'].data])
++    blink=np.array([v.co[:] for v in keys['Blink'].data])
++    x,y,z=rest.T
++    # Direct the eyes at the box on pickup and set-down. The pupils move
++    # with the whole eyeball while the independent lid animation is retained.
++    eyes=np.zeros(len(rest),dtype=bool)
++    for poly in face.data.polygons:
++        if 1<=poly.material_index<=3:
++            eyes[list(poly.vertices)]=True
++    lowered=rest.copy()
++    for side in (-1,1):
++        ids=eyes&(x*side>0)
++        centre=np.array((side*.0304,-.066,.1058))
++        local=rest[ids]-centre
++        a=.158 if east else .188
++        b=-side*.046+(.029 if east else -.023)
++        pitch=np.array([[1.,0.,0.],[0.,cos(a),-sin(a)],[0.,sin(a),cos(a)]])
++        yaw=np.array([[cos(b),-sin(b),0.],[sin(b),cos(b),0.],[0.,0.,1.]])
++        lowered[ids]=(local@pitch.T)@yaw.T+centre
++    gaze=face.shape_key_add(name='Watch the grips',from_mix=False)
++    gaze.data.foreach_set('co',lowered.astype('f').ravel())
++    for frame,value in ((985,.52),(994,1.),(1017,.83),(1028,.39),(1046,.71),
++                        (1057,.26),(1087,.92),(1114,1.),(1128,.43)):
++        gaze.value=value
++        gaze.keyframe_insert('value',frame=frame+(0 if east else -2))
++    grimace=rest+.135*(blink-rest)
++    front=np.clip((-y-.025)/.044,0,1)
++    brow=np.exp(-((z-.125)/.012)**2)*np.exp(-((abs(x)-.018)/.02)**2)
++    mouth=np.exp(-((z-.047)/.014)**2)*np.exp(-((abs(x)-.019)/.014)**2)
++    grimace[:,2]-=front*(.0026*brow+.0019*mouth)
++    key=face.shape_key_add(name='Under load',from_mix=False)
++    key.data.foreach_set('co',grimace.astype('f').ravel())
++    for f,strength in [(985,0.),(1004,.37),(1018,.94),(1033,.58),(1071,.74),
++                       (1099,.88),(1115,.24),(1128,.0)]:
++        key.value=strength
++        key.keyframe_insert('value',frame=f+(0 if east else -2))
++
++
++def apply(scene):
++    cache={}
++    people=[]
++    for name in ('東向搬運工','西向搬運工'):
++        body=scene.objects[name]
++        head=scene.objects[name+'・頭']
++        face,=head.children
++        _expression(face,name.startswith('東'))
++        people.extend(((body,'body'),(head,'head'),(face,'face')))
++    porter=next(o for o in scene.objects if o.get('group_index')==235)
++    people.append((porter,'porter'))
++    for obj,part in people:
++        _attributes(obj,part)
++        for index,slot in enumerate(obj.material_slots):
++            mat=slot.material
++            kind={'10  Skin':'skin','18  Straw':'straw','15  Dark':'hair',
++                  '08  Fabric':'hemp','Clothing • cotton and linen':'hemp'}.get(mat.name)
++            if part=='face' and index==0:
++                kind='face'
++            if not kind:
++                continue
++            if mat not in cache:
++                cache[mat]=_weather(mat,kind,part=='face' and obj.parent.name.startswith('東向'))
++            slot.material=cache[mat]
++    print('Quay v2: 2 lifters with individual faces, hat and towel, 1 porter',flush=True)
++
++
++def porter_mesh(o):
++    """Rebuild the distant carrier in the existing group 235.
++
++    Match the working coordinate frame of freight._porter. The pole bears
++    on the right shoulder, with a lateral offset from the neck. Keep its
++    sling pivots at ±0.876 m so the baked basket rotation stays attached.
++    """
++    import freight as f
++    import portraits
++    geo=f.geo
++    rng=Random(6726)
++    g=f.Geometry(True)
++    X,Y,Z,V=f.X,f.Y,f.Z,f.V
++    F,L=-X,-Y
++    U=(Z-.128*X).normalized()
++    front=L.cross(U)
++    skin='916048'
++    coat='61695e'
++    pants='393e3e'
++    hip=V((.004,.04,.847))
++    chin=hip+U*.568+front*.057
++    f._torso(g,hip,chin,L,front,U,coat,skin,-1,0,True)
++    for side in (-1,1):
++        base=V((.067-.041*side,.04-.111*side,0.))
++        f._foot(g,base,F,L,Z,skin,side)
++        ankle=base+.083*Z
++        knee=V((-.046,.04-.102*side,.45))
++        shin=knee-ankle
++        thigh=hip+.084*side*L-knee
++        g.tube(ankle,knee,skin,[(-.07,.029),(0,.033),(.12,.029),(.31,.038),
++               (.52,.052),(.63,.049),(.74,.033)],'skin',22,L)
++        path=[(ankle+t*shin,r) for t,r in [(.52,.067),(.62,.071),(.715,.065),(.83,.071),(.96,.073)]]
++        path.extend((knee+t*thigh,r) for t,r in [(.06,.069),(.14,.074),(.21,.077),(.27,.073),
++                    (.38,.081),(.53,.086),(.74,.095),(.87,.09),(.98,.083),(1.08,.062),(1.16,.028)])
++        g.sweep(path,L,pants,'fabric',32,.042,phase=side*.76)
++        g.tube(ankle,knee,'505250',[(.50,.069),(.51,.074),(.55,.076),(.59,.074),(.605,.071)],
++               'fabric',30,L,.034,side)
++        holding=side==1
++        sh=hip+U*(.454 if holding else .432)+L*.157*side
++        elbow=V((-.241,-.192,1.128)) if holding else V((.034,.25,1.018))
++        wrist=V((-.345,-.122,1.342)) if holding else V((-.026,.268,.806))
++        g.tube(sh,elbow,coat,[(-.21,.044),(-.155,.062),(-.09,.074),(.04,.076),(.19,.072),(.33,.068),
++               (.47,.064),(.55,.066),(.62,.068),(.71,.062),(.78,.066),(.84,.06),(.91,.057)],
++               'fabric',32,L,.055,.64*side)
++        g.tube(sh,elbow,'737666',[(.74,.066),(.78,.069),(.84,.067),(.90,.065),(.92,.061)],
++               'fabric',28,L,.035,side*.68)
++        fore=wrist-elbow
++        arm=[(elbow+.21*(sh-elbow),.043),(elbow+.095*(sh-elbow),.044),
++             (elbow,.046),(elbow+.09*fore,.047),(elbow+.26*fore,.048),(elbow+.56*fore,.041),
++             (elbow+.8*fore,.032),(wrist,.029)]
++        g.sweep(arm,L,skin,'skin',22)
++        hand=V((-.349,-.103,1.363)) if holding else wrist-.048*Z+F*.014
++        g.oval(hand,.043,.029,.039,skin,'skin',F,L,16)
++        for digit in range(4):
++            start=hand+F*(digit-1.5)*.018
++            if holding:
++                path=[(start+.028*Z,.010),(start+.025*Z-.019*L,.01),
++                      (start-.027*L,.009),(start-.024*L-.012*Z,.007)]
++            else:
++                path=[(start-.013*Z,.009),(start-.041*Z,.009),
++                      (start-.061*Z+.012*L,.008),(start-.071*Z+.02*L,.006)]
++            g.sweep(path,F,skin,'skin',10)
++        g.oval(hand+F*.034+L*.016,.016,.014,.022,skin,'skin',F,L,12)
++    # A separate actor-specific HM08 profile is built into the same mesh.
++    # Bake the small features directly, avoiding extra armatures and bitmaps.
++    coords,faces,_,slots,_=portraits.head(False,.40,177)
++    origin=len(g.p)
++    colors=[('skin',skin),('skin','957f68'),('dark','34271c'),('dark','171512'),('dark','28231d')]
++    for x,y,z in coords:
++        g.p.append(chin+L*x-F*y+Z*z)
++    for row,slot in zip(faces,slots):
++        g.f.append(tuple(origin+i for i in row))
++        g.c.append(colors[slot])
++    geo.raw=bytearray()
++    with geo.at(tuple(chin),-pi/2):
++        _hair(geo,rng,-1,260)
++        f.porters.loft([(.161,.17,.185,0,0),(.166,.172,.186,0,0),(.176,.093,.105,0,0),
++                        (.221,.09,.097,0,0),(.244,.073,.083,0,0),(.25,.055,.063,0,0)],
++                        'ab884e','straw',40,.022)
++        f.porters.loft([(.176,.095,.108,0,0),(.19,.094,.107,0,0)],'5c4733','fabric',36,.01)
++    with geo.at((0,-.107,1.369),pi/2):
++        f.porters._load(rng,(0,0,0),'porter')
++    triangles=np.frombuffer(geo.raw,dtype=[('p','<f4',(3,3)),('t','<u1',(4,))])
++    raw=triangles['p']
++    valid=np.linalg.norm(np.cross(raw[:,1]-raw[:,0],raw[:,2]-raw[:,0]),axis=1)>1e-10
++    verts,ids=np.unique(raw[valid].reshape(-1,3),axis=0,return_inverse=True)
++    g.f.extend((ids.reshape(-1,3)+len(g.p)).tolist())
++    g.p.extend(verts.tolist())
++    g.c.extend((geo.mats[k],bytes((r,g,b)).hex()) for r,g,b,k in triangles['t'][valid])
++    temporary=f._make('扁擔・肩位與草履',g.p,g.f,g.c,o.users_collection[0])
++    prev=o.data
++    o.data=temporary.data
++    o['freight']=True
++    bpy.data.objects.remove(temporary,do_unlink=True)
++    if not prev.users:
++        bpy.data.meshes.remove(prev)
++    return np.asarray(g.p,dtype='f')
+diff --git a/src/port.py b/src/port.py
+--- a/src/port.py
++++ b/src/port.py
+@@ -65,13 +65,188 @@
+         for j in range(6):
+             quad(pt(i,j,-1),pt(i,j,1),pt(i,j+1,1),pt(i,j+1,-1),levels[j][2],M)
+
++def _steamer_shell(paint,seed):
++    # Full-size hull only. Fair the half-breadths and sheer line with monotone
++    # Hermite tangents. The almost plumb stem is a visual reading of the
++    # 1926 sailing notice, not the lines plan or proportions of Batavia Maru.
++    stations=[(-37.5,.08,.75),(-37,1.08,.74),(-35.25,2.47,.56),(-32.25,3.92,.36),
++              (-28.5,4.71,.20),(-23.25,5.28,.08),(-17.25,5.489,.02),(-10.125,5.5,0),
++              (0,5.5,0),(10.5,5.5,.02),(18.75,5.44,.055),(24.75,5.02,.15),
++              (29.25,4.05,.36),(32.625,2.88,.62),(35.06,1.56,.9),(36.75,.52,1.18),(37.5,.04,1.29)]
++    def slope(i,j):
++        def delta(k):
++            a,b=stations[k:k+2]
++            return (b[j]-a[j])/(b[0]-a[0])
++        if i==0:return delta(i)
++        if i==len(stations)-1:return delta(i-1)
++        l,r=delta(i-1),delta(i)
++        return 2*l*r/(l+r) if l*r>0 else 0
++    line=[]
++    for i,(a,b) in enumerate(zip(stations,stations[1:])):
++        span=b[0]-a[0]
++        for k in range(4):
++            t=k/4
++            values=[a[j]+(b[j]-a[j])*t*t*(3-2*t)+span*t*(1-t)*
++                    ((1-t)*slope(i,j)-t*slope(i+1,j)) for j in (1,2)]
++            line.append((a[0]+span*t,*values))
++    line.append(stations[-1])
++    # Rolled strakes, with a shallow outward step at each horizontal lap.
++    # Each course is individually shaded. Staggering the waterline edge
++    # below the ripple zone keeps the wet plate distinct from the freeboard.
++    rng=Random(219+seed)
++    levels=[(-2,.28,'633932'),(-.47,.88,'783e32'),(.083,.953,'794439'),(.26,.967,paint)]
++    for j in range(1,4):
++        z=.42+j*.795
++        w=.967+.033*(z-.28)/3.16
++        levels.extend([(z-.012,w,'393937'),(z,w+.0026,paint)])
++    levels.extend([(3.44,1,'767668'),(3.51,1,paint),(3.65,1,teak)])
++    def pt(i,j,side):
++        x,y,c=line[i]
++        z,r,_=levels[j]
++        rake=(1-r)*abs(x/37.5)**3*(.39 if x<0 else .085)
++        # A raked forefoot leads into the upright upper stem.
++        forefoot=max(0,(x-24)/13.5)**2 * max(0.,1-z/3.65)**2 * .49
++        return (x*(1-rake)-forefoot,side*y*r,z+c*(max(0,z)/3.65)**1.6)
++    top=len(levels)-1
++    for i,(x,_,_) in enumerate(line[:-1]):
++        quad(pt(i,top,-1),pt(i+1,top,-1),pt(i+1,top,1),pt(i,top,1),'493f32' if seed==1 else '88735c',W)
++        if seed==1:
++            # Fore-and-aft planking over the dark caulk. Clip each board
++            # to both stations, stagger butt joints and follow the sheer.
++            start,end=pt(i,top,1),pt(i+1,top,1)
++            for board in range(-25,25):
++                low=board*.22+.005
++                high=low+.21
++                def edge(p,cut):
++                    u,v,w=p
++                    return (u+cut,max(-v+.012,min(v-.012,low)),w+.012),(
++                            u+cut,max(-v+.012,min(v-.012,high)),w+.012)
++                a,b=edge(start,.006 if (i+board)%4==0 else 0)
++                d,c=edge(end,-.006 if (i+board+1)%4==0 else 0)
++                if a==b and c==d:continue
++                tint=Random(1342+board*75+(i+board)//4).randrange(-14,14)
++                quad(a,d,c,b,(134+tint,111+tint,88+tint),W)
++        for side in (-1,1):
++            for j in range(top):
++                corners=[pt(i,j,side),pt(i+1,j,side),pt(i+1,j+1,side),pt(i,j+1,side)]
++                if side>0:corners.reverse()
++                color=levels[j][2]
++                if color==paint:
++                    tone=rng.randrange(-3,4)
++                    color=tuple(v+tone for v in bytes.fromhex(paint))
++                quad(*corners,color,M)
++            a,b=pt(i,top,side),pt(i+1,top,side)
++            h=.78 if i<20 or i>=44 else .273
++            # Bulwarks follow the sheer and meet without a daylight gap.
++            ta,tb=[(u,v,w+h) for u,v,w in (a,b)]
++            quad(a,b,tb,ta,paint,M)
++            _line(ta,tb,.046,iron)
++            if 20<=i<44:
++                _guard((*a[:2],a[2]+.21),(*b[:2],b[2]+.21),iron)
++            if seed!=1 or (24<=i<39): continue
++            # Place seams and rivets directly on the loft, including the
++            # narrowing courses on the stem and the counter stern.
++            outward=(.48 if x>32 else -.54 if x<-32 else .0)
++            def skin(level,t,offset=.013,dz=.0):
++                u,v=pt(i,level,side),pt(i+1,level,side)
++                return (u[0]+(v[0]-u[0])*t+outward*offset,
++                        u[1]+(v[1]-u[1])*t+side*offset,
++                        u[2]+(v[2]-u[2])*t+dz)
++            for k in (5,7,9,12):
++                _line(skin(k,0),skin(k,1),.014,'403f3b')
++                count=max(1,round((line[i+1][0]-x)/.165))
++                for m in range(count):
++                    t=(m+.4)/count
++                    rod(skin(k,t,.004,-.046),skin(k,t,.035,-.046),.022,
++                        rng.choice(('685f54','585444','807566','635846')),M,6,.015)
++                if (i+k//2*2)%5==0:
++                    _line(skin(k,0),skin(k-2 if k<12 else 9,0),.013,'403f39')
++            if i in (10,17,42,47,51,54):
++                m=skin(12,.5,.031,.179)
++                b=skin(12,.76,.033,.179)
++                u,v=m[:2]
++                angle=.41*side if x<0 else -.39*side
++                box(m,(.44,.082,.177),'665848',M,angle)
++                box((u,v+side*.053,m[2]),(.358,.049,.102),'101612',M,angle)
++                box((u,v+side*.08,m[2]-.086),(.471,.186,.035),'766552',M,angle)
++            if i>=50 or i<9:
++                # Open rail, timber cap, light knees atop the raised bulwark.
++                _line(ta,(*ta[:2],ta[2]+.74),.023,iron)
++                for h1,r1 in ((.362,.016),(.74,.031)):
++                    _line((*ta[:2],ta[2]+h1),(*tb[:2],tb[2]+h1),r1,iron)
++                if i%3==0:_line(ta,(ta[0],ta[1]*.86,ta[2]-.78),.044,iron)
++    for i in (0,len(line)-1):
++        for j in range(top):
++            quad(pt(i,j,-1),pt(i,j,1),pt(i,j+1,1),pt(i,j+1,-1),levels[j][2],M)
++        _line(pt(i,2,0),(*pt(i,top,0)[:2],pt(i,top,0)[2]+.78),.074,paint)
++
+ def _hatch(x,h,l):
+-    box((x,0,h+.30),(l,5.45,.62),'423934',M)
+-    box((x,0,h+.65),(l+.15,5.62,.14),'9b9077',F)
+-    for y in (-2.68,2.68):
+-        box((x,y,h+.735),(l+.2,.10,.08),teak,W)
+-    for k in range(1,6):
+-        box((x+l*(k/6-.5),0,h+.735),(.08,5.54,.08),oil,W)
++    # Boards on one exposed hatch, three different cambers and amounts
++    # of slack on the covered hatches. Cloth returns down both coamings.
++    box((x,0,h+.26),(l,5.45,.59),'423934',M)
++    box((x,0,h+.56),(l+.11,5.55,.09),'74644e',W)
++    if x==-13.58:
++        # Short aft hatch: the cover has been rolled against the port edge.
++        for i in range(15):
++            u=x+l*((i+.5)/15-.5)
++            tint=('7b604b','8e765c','785e46','947c60','80674e')[i%5]
++            box((u,0,h+.639),(l/15-.012,5.47,.078),tint,W)
++        for v in (-2.44,-.70,1.13):
++            box((x,v,h+.701),(l+.112,.119,.057),'594937',W)
++        for j in range(20):
++            a=x-l/2+j*l/20
++            rod((a,2.394,h+.918),(a+l/20,2.394,h+.918),.223+.027*cos(j*1.52),
++                '665d49',F,20,.223+.027*cos((j+1)*1.52))
++        for i in (-1.63,-.17,1.34):
++            rod((x+i,2.394,h+.918),(x+i+.063,2.394,h+.918),.248,'3e372d',F,20)
++        return
++    shade,crown,slack,pitch={11:('81755b',.167,.097,3),25.5:('716952',.539,.135,4),
++                              -24.25:('a59a7d',.296,.168,6)}[x]
++    def cover(i,j):
++        t=i/24
++        v=(j-6)/6
++        free=sin(pi*24*t/pitch)**2
++        rise=crown*(1-abs(v)**1.32)
++        rise+=free*slack*(.59+.31*cos(21*t+3*v+x)+.15*sin(41*t-8*v))
++        rise+=.022*sin(12*v+x+t*2)+.064*sin(pi*t)*v
++        return (x+(l+.14)*(t-.5),2.817*v+free*slack*.56*v,h+.703+rise)
++    for i in range(24):
++        for j in range(12):
++            quad(cover(i,j),cover(i+1,j),cover(i+1,j+1),cover(i,j+1),shade,F)
++        for j in (0,12):
++            a,b=cover(i,j),cover(i+1,j)
++            def hem(k,p):
++                sag=slack*(.56+.41*cos(k*pi/pitch+x)+.27*sin(k*2.14))
++                return (p[0],p[1]*.996,h+.422-sag+.066*cos(k*2*pi/pitch))
++            quad(a,hem(i,a),hem(i+1,b),b,shade,F)
++    for i in range(0,25,pitch):
++        for j in range(12):
++            a,b=cover(i,j),cover(i,j+1)
++            beam((*a[:2],a[2]+.015),(*b[:2],b[2]+.015),.071,.036,oil,W)
++            if i in (0,24):quad(a,b,(*b[:2],h+.45),(*a[:2],h+.45),shade,F)
++        for side in (-1,1):
++            u=cover(i,0)[0]
++            beam(cover(i,12 if side>0 else 0),(u,2.76*side,h+.27),.055,.042,iron,M)
++            box((u,side*2.76,h+.26),(.19,.105,.067),iron,M)
++    # Paired diagonal lashings sit over the curved canvas, with each
++    # end pulled around a cleat. Lashings span adjacent battens.
++    for k in range(0,24,2*pitch):
++        direction=-1 if (k+int(x))%3 else 1
++        for strand in (-1,1):
++            last=None
++            for j in range(13):
++                i=k+pitch+strand*direction*pitch*1.80*(j/12-.5)
++                u,v,w=cover(i,j)
++                pt=(u,v,w+.063)
++                if last:_line(last,pt,.027,'72604a')
++                if j in (0,12):
++                    end=(u+.083*strand,2.85*(1 if j else -1),h+.189)
++                    _line(pt,end,.027,'826d52')
++                    box(end,(.194,.154,.074),iron,M)
++                    _line((end[0]-.134,end[1],end[2]+.076),(end[0]+.134,end[1],end[2]+.076),.026,iron)
++                last=pt
++    for y in (-2.816,2.816):
++        box((x,y,h+.477),(l+.20,.074,.069),teak,W)
+
+ def _deckhouse(x,w,d,z,h,windows):
+     box((x,0,z+h/2),(w,d,h),chalk,M)
+@@ -80,36 +255,75 @@
+     for s in (-1,1):
+         for i in range(windows):
+             xx=x+w*((i+.5)/windows-.5)
++            if z<4 and i in (0,4,5,9,10):
++                if i in (0,5,9):
++                    for k in range(6):
++                        box((xx,s*(d/2+.065),z+1.04+k*.084),(.46,.109,.042),'686a61',M)
++                continue
+             if i==1 and h>2.1:
+                 box((xx,s*(d/2+.026),z+1),(.83,.08,1.93),teak,W)
+             box((xx,s*(d/2+.07),z+h-.77),(.71,.08,.67),oil,W)
+-            box((xx,s*(d/2+.12),z+h-.77),(.59,.038,.55),pane,'glass')
++            glass=('455559','63706d','384c4f','253338','4c5852')[(i+int(w)+s)%5]
++            box((xx,s*(d/2+.119),z+h-.77),(.59,.038,.55),glass,'glass')
++            box((xx,s*(d/2+.145),z+h-.77),(.034,.032,.58),'6e5941',W)
++            box((xx,s*(d/2+.122),z+h-.403),(.79,.274,.048),'b4af9e',M)
++            box((xx,s*(d/2+.126),z+h-1.113),(.75,.197,.06),'a0957e',W)
+         for i in range(6):
+             y=d*((i+.5)/6-.5)
++            if z<8.5:
++                if i in (1,2,4):
++                    depth=x+s*w/2
++                    rod((depth,y,z+1.53),(depth+.065*s,y,z+1.53),.193,'827562',M,24)
++                    rod((depth+.066*s,y,z+1.53),(depth+.084*s,y,z+1.53),.146,'435757','glass',24)
++                if i==0:
++                    box((x+s*(w/2+.06),y,z+1.02),(.104,.79,1.96),'827359',W)
++                continue
+             box((x+s*(w/2+.018),y,z+h-.72),(.066,d/6-.16,.73),oil,W)
+             box((x+s*(w/2+.06),y,z+h-.72),(.03,d/6-.27,.61),pane,'glass')
++            box((x+s*(w/2+.095),y,z+h-.72),(.036,.058,.65),oil,W)
++            box((x+s*(w/2+.107),y,z+h-.337),(.32,d/6-.04,.056),'b9b4a4',M)
++            box((x+s*(w/2+.13),d*(i/6-.5),z+h/2),(.23,.09,h),'c6c1ae',M)
+         _guard((x-w/2-.22,s*(d/2+.22),z+h+.1),(x+w/2+.22,s*(d/2+.22),z+h+.1))
+     _guard((x+w/2+.21,-d/2-.22,z+h+.1),(x+w/2+.21,d/2+.22,z+h+.1))
+
+ def _derrick(x,h):
+     top=(x,0,h+17.5)
+-    rod((x,0,h),top,.22,ochre,M,12,.095)
++    spar='967a55' if x<0 else 'a98d67'
++    rod((x,0,h),top,.22,spar,M,20,.095)
++    for i in range(33):
++        z=h+2.42+i*.32
++        r=.22-.125*(z-h)/17.5
++        _line((x-r,-.188,z),(x-r,.188,z),.017,'6c6757')
++    for y in (-.188,.188):
++        _line((x-.21,y,h+2.42),(x-.129,y,h+12.72),.019,'565347')
+     for side in (-1,1):
+         _line(top,(x-4,4.7*side,h),.036,iron,.16)
+         _line((x,0,h+14),(x+5,side*4.23,h),.027,iron,.13)
+-        for t in (-1,1):
+-            p=(x,side*.38,h+1.91)
+-            q=(x+t*9.2,side*(3.35 if t==1 else 2.8),h+(8 if t==1 else 10))
+-            rod(p,q,.145,ochre,M,9,.103)
+-            _line(q,(x,0,h+13.8),.033)
+-            _line(q,(x+.8*t,side*.96,h+.65),.027)
+-            _line(q,(q[0],q[1],q[2]-1.25),.026)
+-            _post(q[0],q[1],q[2]-1.53,.3,.1)
+-            _post(x+1.52*t,side*.85,h,.83,.36)
++        # One pair of cargo booms per mast, neither mirror-symmetrical nor
++        # all raised to the same elevation. One fall hangs over each hold.
++        t=side if x<0 else -side
++        p=(x,side*.38,h+1.91)
++        offset,reach,lift={(-18,-1):(-7.8,-1.46,7.67),(-18,1):(4.86,1.01,10.83),
++                           (18,-1):(8.32,-1.73,6.74),(18,1):(-7.25,1.16,9.65)}[x,side]
++        q=(x+offset,reach,h+lift)
++        rod(p,q,.153,spar,M,16,.106)
++        # Steel band, sheave cheek plates and paired topping lifts.
++        def along(u):return tuple(a+u*(b-a) for a,b in zip(p,q))
++        for u in (.025,.078,.905,.979):rod(along(u),along(u+.014),.162 if u<.1 else .127,iron,M,10)
++        for dy in (-.078,.078):
++            _line((q[0],q[1]+dy,q[2]),(x,dy,h+13.8),.017,iron,.058)
++            rod((q[0],q[1]+dy,q[2]),(q[0],q[1]+dy+.041,q[2]),.165,iron,M,12)
++        _line(q,(x+.8*t,side*.96,h+.65),.022,iron,.092)
++        drop=lift*.58 if side<0 else lift*.33
++        for dx in (-.052,.052):
++            _line((q[0]+dx,q[1],q[2]),(q[0]+dx,q[1],q[2]-drop),.015)
++        ell((q[0],q[1],q[2]-drop),(.109,.088,.186),iron,M,12)
++        _line((q[0],q[1],q[2]-drop), (q[0]+.75,side*3.35,h+.25),.013,rope,.22)
++        _post(x+1.52*t,side*.85,h,.83,.36)
+     for z in (1.7,2.3,13.7,14.0):
+         _post(x,0,h+z,.16,.26)
+     for v in (12.7,15.5):
+-        rod((x,-2.2,h+v),(x,2.2,h+v),.062,ochre,M)
++        rod((x,-2.2,h+v),(x,2.2,h+v),.047,spar,M)
+         for s in (-1,1):
+             _line((x,2.2*s,h+v),top,.014)
+             _line((x,2.2*s,h+v),(x,s*2.9,h+1),.016)
+@@ -117,14 +331,26 @@
+ def steamer(seed=0):
+     """Riveted coastal steamer with derricks. Bow +X, centre at waterline."""
+     h=3.65
+-    paint=(coal,'343735','272e34')[seed%3]
+-    _form(75,11,h,False,paint)
+-    for s in (-1,1):
+-        for k in range(-11,12):
++    paint=('3c4041','41474a','393f45')[seed%3]
++    _steamer_shell(paint,seed)
++    for s in (-1,1):
++        # Group scuttles around the living spaces; leave long stretches of
++        # unperforated plating by the holds. See vessel_v2 for the quay view.
++        for k in (-10,-9,-6,-5,-4,-1,1,2,9):
+             x=k*1.50
+             y=s*(5.417-max(0,abs(x)-10)*.002)
+-            rod((x,y,2.68),(x,y+s*.095,2.68),.169,'89857b',M,10)
+-            rod((x,y+s*.094,2.68),(x,y+s*.111,2.68),.127,'151917',M,10)
++            rod((x,y,2.68),(x,y+s*.095,2.68),.161,'565247',M,24)
++            closed=k in ((-9,-4,1) if s<0 else (1,9))
++            tone=('384c4e','243033','4c5e65','283e40')[(k+seed+s)%4]
++            rod((x,y+s*.094,2.68),(x,y+s*.111,2.68),.118,tone,'glass',24)
++            if closed:
++                rod((x,y+s*.11,2.68),(x,y+s*.145,2.68),.134,'514e41',M,24,.124)
++                rod((x,y+s*.146,2.68),(x,y+s*.167,2.68),.059,'73624c',M,16)
++            if s<0 or k>0:
++                for j in range(10):
++                    a,b=j*pi/10,(j+1)*pi/10
++                    _line((x+.177*cos(a),y+s*.123,2.68+.187*sin(a)),
++                          (x+.177*cos(b),y+s*.123,2.68+.187*sin(b)),.016,'443d33')
+         for x in (-24.7,24.7):
+             _post(x,s*4.22,h+.09,.62,.19)
+             _post(x,s*4.22,h+.63,.09,.235)
+@@ -150,23 +376,84 @@
+         for x in (-8.7,-3.1):
+             _post(x,s*3.5,6.1,3.3,.086,chalk)
+             rod((x,s*3.5,9.4),(x,s*4.66,9.95),.082,chalk,M)
+-            _line((x,s*4.66,9.95),(x,s*4.66,8.34),.038)
++            # Paired falls run through the head block to a two-leg sling.
++            block=(x,s*4.66,8.942)
++            for a in (-1,1):
++                _line((x+a*.059,s*4.66,9.95),(x+a*.059,s*4.66,8.942),.021,'645949')
++                _line(block,(x+.18*(-1 if x>-5 else 1),s*(4.62+a*.555),8.271),.035,'705a40')
++            ell((x,s*4.66,9.946),(.121,.084,.142),'50493e',M,12)
++            ell(block,(.09,.066,.113),'685541',W,12)
++            _line((x,s*4.66,9.87),(x,s*3.64,7.053),.019,'8f774f')
+         with at((-5.9,s*4.62,7.70)):
+             _form(6.6,1.83,.55,True,'d8cdbb')
+             for x in (-1.8,-.9,0,.9,1.8):
+                 box((x,0,.63),(.21,1.48,.09),'bba284',W)
++            for sign in (-1,1):
++                # Boat gripes wrap below the keel to the inboard cleat.
++                u=sign*1.745
++                strap=[(u,-.77*s,-1.22),(u,-.7*s,-.354),(u,0,-.521),
++                       (u,.785*s,-.112),(u,.893*s,.655),(u,-.92*s,.702),
++                       (u,-1.14*s,.034)]
++                for a,b in zip(strap,strap[1:]):beam(a,b,.065,.052,'655240',F)
++                _line((u,-1.14*s,.034),(u,-1.14*s,-1.427),.031,'746040')
+     _deckhouse(-2.7,16,8,h,2.49,12)
+     _deckhouse(2.06,5.8,8.74,6.25,2.20,5)
+     _deckhouse(2.75,3.9,6.72,8.55,2.12,4)
++    # Vents, skylight, compass pedestal and short steam whistle break the
++    # open roof line. No radio equipment of a later date or carrier marks.
++    _post(3.75,0,10.78,.91,.177,'76604c',n=16)
++    _post(3.75,0,11.69,.082,.315,'826c48',n=24)
++    ell((3.75,0,11.77),(.28,.28,.204),'796549',M,16)
++    for y in (-2.17,1.78):
++        _post(1.57,y,10.76,.995,.121,'b3b09d',n=16)
++        _post(1.57,y,11.73,.064,.214,'7d7767',n=16)
++    box((2.34,-.84,10.91),(1.17,1.31,.26),'927a5c',W)
++    for k in range(3):
++        box((2.34,-1.227+k*.385,11.055),(.995,.347,.05),'495654','glass')
++    _post(-2.39,-.36,6.24,7.31,.053,'75684a',n=12)
++    _post(-2.39,-.36,13.55,.45,.119,'847153',.15,n=16)
++    for z in (8.0,10.,12.8):_line((-2.39,-.36,z),(-2.88,-.36,z),.033,iron)
++    for y in (-3.53,3.53):
++        for k in range(2):
++            a=(1.34+1.37*k,y,8.73)
++            b=(a[0]+.58,y*.88,9.28)
++            beam(a,b,.09,.16,'a99e86',M)
+     # The NCPI ship has a solid bridge front with pale lifebuoys.
+     # No company emblems, name or registry can be assigned to this composite.
+     box((5.18,0,9.015),(.107,9.21,.85),'bfb9a7',M)
+-    for y in (-3.61,-1.28,1.28,3.61):
++    for y in (-3.28,-2.14,2.14,3.28):
+         for i in range(24):
+             a,b=i*pi/12,(i+1)*pi/12
+             _line((5.291,y+.29*cos(a),9.025+.29*sin(a)),
+                   (5.291,y+.29*cos(b),9.025+.29*sin(b)),.073,
+                   '97856b' if i%6==0 else 'e6e1cd')
++    # Offset companionways, bridge wing knees and rainwater downpipes.
++    for side in (-1,1):
++        for xx in (-10.56,-4.11,1.32,5.2):
++            _post(xx,side*4.152,h,2.46,.061,'9e9c8e',n=8)
++            beam((xx,side*4.02,5.58),(xx,side*4.27,6.06),.077,.085,chalk,M)
++        for xx,yy,z,run,rise in [(-12.81,3.75,h,2.1,2.60),(7.27,3.66,h,1.97,2.60)]:
++            direction=1 if xx<0 else -1
++            for j in range(12):
++                t=j/11
++                box((xx+direction*run*t,side*yy,z+rise*t),(.223,.77,.061),'8a7054',W)
++            for dy in (-.398,.398):
++                a=(xx,side*yy+dy,z)
++                b=(xx+direction*run,side*yy+dy,z+rise)
++                beam(a,b,.062,.162,'76716a',M)
++                _line((*a[:2],z+.9),(*b[:2],z+rise+.9),.027,chalk)
++                for t in (0.,.5,1.):_post(xx+direction*run*t,a[1],z+rise*t,.91,.024,chalk,n=6)
++    if seed==1:
++        # Rope laid on deck near the working ends of the capstans.
++        for u,v,z,slope in ((-28.64,-2.12,3.855,-.031),(-17.84,-3.83,3.674,-.008),(30.28,-1.67,4.079,.068)):
++            last=None
++            for i in range(150):
++                t=i*pi/12
++                r=.19+.011*i/3
++                dx=r*1.19*cos(t)
++                point=(u+dx,v+r*.8*sin(t),z+.046+slope*dx+.005*sin(t*3))
++                if last:rod(last,point,.035,'715942','straw',7)
++                last=point
+     _hatch(11,h,7.34)
+     _hatch(25.5,h+.18,6.45)
+     _hatch(-24.25,h+.12,6.20)
+@@ -182,7 +469,14 @@
+     for z,t,r,c in [(6.25,.67,1.62,iron),(6.92,3.94,1.33,'393938'),
+                     (10.86,.65,1.33,'cec7b6'),(11.51,2.35,1.33,coal),(13.86,.19,1.39,soot)]:
+         _post(-4,0,z,t,r,c,n=24)
+-    _post(-4,0,14.05,.024,1.23,'10100f',n=24)
++    _post(-4,0,14.05,.024,1.23,'10100f',n=40)
++    for z in (7.47,9.39,10.82,11.5,13.41):_post(-4,0,z,.062,1.366,'242929',n=40)
++    for y in (-.204,.204):_post(-5.47,y,6.25,7.85,.028,iron,n=6)
++    for i in range(25):
++        z=6.51+i*.31
++        _line((-5.47,-.21,z),(-5.47,.21,z),.021,iron)
++        if i%5==0:
++            for y in (-.20,.20):_line((-5.47,y,z),(-5.24,y,z),.033,iron)
+     for x in (-7.6,-1.81):
+         for s in (-1,1):
+             y=s*2.29
+@@ -191,30 +485,111 @@
+             rod((x,y,8.75),(x+.68,y,8.75),.34,'c2b399',M,12,.55)
+             rod((x+.68,y,8.75),(x+.70,y,8.75),.487,'713d33',M,12)
+             _line((-4,0,13.44),(x,y*1.39,6.33),.026)
+-    for s in (-1,1):
+-        for j in range(7):
+-            x=31.66+j*.56
+-            y=s*(2.89-.396*j)
+-            _post(x,y,4.11+j*.038,1.25,.046,iron,n=6)
+-            if j<6: _line((x,y,5.36+j*.038),(x+.56,y-s*.396,5.398+j*.038),.045,iron)
+-        # Lines to the forecastle and flared hawse pipes.
+-        rod((32.9,1.77*s,2.7),(33.15,2.44*s,2.7),.327,iron,M,12)
+-        rod((33.15,2.44*s,2.7),(33.159,2.456*s,2.7),.241,'151719',M,12)
++    # The old tubes ended behind the flare of the bow. Model the cast
++    # hawse rim in the tangent frame of the 33.2 m station and seat a
++    # weathered stockless anchor against the hull beneath it.
++    for s in (-1,1):
++        with at((33.23,s*2.64,3.32),-.47*s):
++            rod((0,-s*.39,0),(0,s*.139,0),.452,'473e37',M,36)
++            rod((0,s*.14,0),(0,s*.153,0),.348,'111517',M,36)
++            for j in range(36):
++                a,b=j*pi/18,(j+1)*pi/18
++                rod((.402*cos(a),.174*s,.402*sin(a)),(.402*cos(b),.174*s,.402*sin(b)),.071,
++                    '635648' if j%5 else '524739',M,8)
++                if j%3==0:
++                    rod((.414*cos(a),.213*s,.414*sin(a)),(.414*cos(a),.262*s,.414*sin(a)),.032,'77654e',M,6)
++            rod((.018,.147*s,.089),(-.11,.43*s,-.955),.089,'564437',M,12,.112)
++            ell((-.09,.438*s,-.951),(.292,.18,.188),'4c4136',M,16)
++            # Cast flukes curve out from the crown and taper to a palm.
++            for j in (-1,1):
++                last=None
++                for dx,dy,z,r,w in ((.08,.429,-.96,.136,.126),(.32,.43,-.938,.117,.115),
++                                    (.47,.411,-.88,.094,.114),(.561,.369,-.793,.098,.126),
++                                    (.642,.31,-.653,.157,.084),(.671,.264,-.545,.139,.065),
++                                    (.703,.197,-.351,.011,.012)):
++                    ring=[(-.09+j*(dx+r*cos(i*pi/6)),s*(dy+w*sin(i*pi/6)),z-.25*r*cos(i*pi/6))
++                          for i in range(12)]
++                    if last:
++                        for i in range(12):
++                            quad(last[i-1],last[i],ring[i],ring[i-1],'504437' if z<-.77 else '433a32',M)
++                    last=ring
++                ell((-.09+j*.695,.196*s,-.354),(.021,.02,.015),'4b4136',M,8)
++        for x in (30.07,30.93,33.43):
++            y=(2.56 if x<33 else 1.62)*s
++            box((x,y,4.31),(.63,.48,.15),iron,M)
++            _post(x,y,4.31,.56,.149,'494643',n=12)
++            _post(x,y,4.86,.092,.207,'37342e',n=12)
++        _line((33.43,1.62*s,4.74),(34.25,1.275*s,4.91),.072,iron)
++    _post(37.18,0,4.76,2.02,.043,iron,n=10)
++    _line((37.18,0,6.71),(35.64,.71,5.47),.018,iron)
++    _line((37.18,0,6.71),(35.64,-.71,5.47),.018,iron)
+     if seed%2:
+         for x in (-33,-30,-27):
+             for s in (-1,1): _post(x,s*2.21,4.17,2.37,.043,teak,n=6)
+         for s in (-1,1):
+-            quad((-33.2,2.41*s,6.49),(-26.8,2.41*s,6.49),(-26.8,0,6.95),(-33.2,0,6.95),'bcab91',F)
++            def awning(i,j):
++                u=i/24
++                v=j/8
++                droop=(.189+.08*v)*sin(2*pi*u)**2+.043*v*sin(25*u+2*v)
++                return (-33.2+6.4*u,2.36*s*v,6.95-.432*v-droop-.085*sin(pi*v)+.019*v*sin(i*2.9))
++            for i in range(24):
++                for j in range(8):
++                    quad(awning(i,j),awning(i+1,j),awning(i+1,j+1),awning(i,j+1),'a49882',F)
++                a,b=awning(i,8),awning(i+1,8)
++                quad(a,b,(*b[:2],b[2]-.106),(*a[:2],a[2]-.106),'8c806d',F)
++                _line(a,b,.022,rope)
++            for i in (0,12,24):
++                _line(awning(i,8),(-33+i*.25,2.21*s,5.39),.019,rope)
+     for x in (31,-31):
+         _post(x,0,h+.23,1.15,.52)
+         _post(x,0,h+1.38,.13,.70)
+         for s in (-1,1):
+             _line((x,s*.6,h+.84),(x*1.087,s*1.23,h+.65),.089)
+
++def _laid_line(a,b,sag):
++    # Sweep a three-lobed cross section along a sagging centreline. The
++    # local frame follows its tangent so the strands stay round near the eye.
++    dx,dy,dz=(v-u for u,v in zip(a,b))
++    run=sqrt(dx*dx+dy*dy)
++    across=(-dy/run,dx/run,0.)
++    count=max(24,round(run*18))
++    prev=None
++    for k in range(count+1):
++        t=k/count
++        p=(a[0]+t*dx,a[1]+t*dy,a[2]+t*dz-4*sag*t*(1-t))
++        slope=dz+4*sag*(2*t-1)
++        norm=sqrt(run*run+slope*slope)
++        up=(-slope*dx/(run*norm),-slope*dy/(run*norm),run/norm)
++        ring=[]
++        for j in range(15):
++            theta=2*pi*(j/15+t*run*1.26)
++            r=.061+.008*cos(2*pi*j/5)
++            ring.append(tuple(p[m]+r*(cos(theta)*across[m]+sin(theta)*up[m]) for m in range(3)))
++        if prev:
++            for j in range(15):
++                tint=('907654','756040','776548','897252','9f835d')[j%5]
++                quad(prev[j-1],prev[j],ring[j],ring[j-1],tint,'straw')
++        prev=ring
++
+ def moor(distance=7.,offset=0.):
+     for s in (-1,1):
+         # Quay bollards repeat every 12.5 m. Pick the closest to each end of the hull.
+         post=offset+6.25+12.5*round((31.25*s-offset-6.25)/12.5)
++        # A long breast line from the raised end deck to an outlying
++        # shore bollard. The shorter springs below remain independently tied.
++        lead=(35.56,1.27,5.674) if s>0 else (-35.79,2.06,5.21)
++        seat=(33.43,1.62,4.79) if s>0 else (-31.,.5,5.06)
++        target=(post+12.5*s,distance+.48,1.953)
++        box((lead[0],lead[1],lead[2]-.18),(.49,.29,.28),'615649',M)
++        for dx in (-.178,.178):
++            _post(lead[0]+dx,lead[1],lead[2]-.156,.345,.068,iron,n=10)
++        _laid_line(seat,lead,.12)
++        _laid_line(lead,target,.976 if s>0 else 1.14)
++        for k in range(18):
++            angle=2*pi*k/18
++            angle2=angle+pi/9
++            _line((target[0]+.21*cos(angle),target[1]+.21*sin(angle),target[2]),
++                  (target[0]+.21*cos(angle2),target[1]+.21*sin(angle2),target[2]),.058,'897559')
+         for dx in (-.08,.08):
+             guide=(25*s+dx,5.03,4.66)
+             _line((24.7*s+dx,4.22,4.19),guide,.052,rope)
+@@ -339,9 +714,35 @@
+             for j in range(4):
+                 for k in range(3):
+                     base=((j-1.5)*.86,(k-1)*.575)
+-                    for i in range(max(1,vrng.randrange(4,7)-abs(j-summit)-abs(k-1))):
+-                        ell((base[0]+vrng.uniform(-.076,.076),base[1]+vrng.uniform(-.059,.059),.142+.231*i),
+-                            (.477,.329,.164),vrng.choice(['c5b191','b8a080','b89f73','a08e6e']),F,8,vrng.uniform(-.21,.21))
++                    size=max(1,vrng.randrange(4,7)-abs(j-summit)-abs(k-1))
++                    for i in range(size):
++                        # Lower sacks flatten against each other. The tied end
++                        # is narrower and bends towards the layer underneath.
++                        tint=vrng.choice(['c5b191','b8a080','b89f73','a08e6e','b09779'])
++                        phase=vrng.uniform(-pi,pi)
++                        radius=vrng.uniform(.256,.283)+.009*(size-1-i)
++                        bulge=.155 if i==size-1 else .126
++                        with at((base[0]+vrng.uniform(-.062,.062),base[1]+vrng.uniform(-.045,.045),.124+.223*i),
++                                vrng.uniform(-.24,.24)):
++                            last=None
++                            for u in (-1,-.88,-.57,-.22,.14,.44,.76,.93,1):
++                                ring=[]
++                                for step in range(12):
++                                    a=step*pi/6
++                                    crimp=.013*sin(phase+4*a+u*9)
++                                    side=(radius*(1-.29*u**6)+crimp)*cos(a)+.021*sin(4*u+phase)
++                                    h=bulge*(1-.96*u**6)*sin(a)+crimp-.043*u*u+.017*u*sin(phase)
++                                    ring.append((.459*u+.01*sin(a+phase),side,max(-.124,h)))
++                                if last is not None:
++                                    for q in range(12):
++                                        quad(last[q-1],last[q],ring[q],ring[q-1],tint,F)
++                                    for q in (0,6):
++                                        rod(last[q],ring[q],.005,'907955','straw',5)
++                                if abs(u)==1:
++                                    if u<0:ring.reverse()
++                                    for q in range(2,12):tri(ring[0],ring[q-1],ring[q],tint,F)
++                                    if u<0:ring.reverse()
++                                last=ring
+         else:
+             for j in range(3):
+                 for k in range(2):
+@@ -498,14 +899,29 @@
+         for z in (-.31,-1.22):
+             box((x,-.22,z),(.39,.047,.083),iron,M)
+     if seed%4==1:
+-        _crane()
++        # Span the boundary with the next 25 m apron panel. Ship and crane
++        # silhouettes stay apart throughout shot 09. Keep the 3.35 m base
++        # clear of the two adjoining groups of cargo.
++        with at((12.5 if seed==109 else 0.,0.,0.)):
++            _crane()
+     else:
+         if seed%3: _cargo(-.19,1.82,rng,seed%4)
+     for i in (-1,1):
+-        _cargo(i*rng.uniform(7.37,9.47),2.06,rng,rng.randrange(4))
+-        _cargo(i*rng.uniform(4.15,6.25),8.37,rng,rng.randrange(4))
++        stack=i*rng.uniform(7.37,9.47)
++        if seed==109 and i>0:stack=4.32
++        if seed==122 and i<0:stack=-6.92
++        _cargo(stack,2.06,rng,rng.randrange(4))
++        # Maintain the random stream while keeping the camera aisle clear.
++        store_x=i*rng.uniform(4.15,6.25)
++        if seed==109 and i>0:
++            store_x=4.83
++        if seed==96 and i<0:
++            store_x=-8.1
++        _cargo(store_x,8.37,rng,rng.randrange(4))
+         if rng.random()>.36:
+-            _cargo(i*10.31,8.38,rng,rng.randrange(3))
++            kind=rng.randrange(3)
++            if not ((seed==96 and i<0) or (seed==109 and i>0)):
++                _cargo(-1.09 if seed==122 and i<0 else i*10.31,8.38,rng,kind)
+     for i in range(3):
+         radius=.314-.05*i
+         for j in range(12):
+diff --git a/src/portraits.py b/src/portraits.py
+--- a/src/portraits.py
++++ b/src/portraits.py
+@@ -30,7 +30,7 @@
+     nt.links.new(tex.outputs[0],bump.inputs['Height']);nt.links.new(bump.outputs[0],shader.inputs['Normal'])
+     return m
+
+-def head(female,age,seed):
++def head(female,age,seed,quay=False):
+     v,uv,f,g=model(female,age,seed)
+     eye=v[g['joint-l-eye']].mean(0)
+     chin=v[g['joint-jaw']].mean(0)
+@@ -40,6 +40,11 @@
+     taper=np.clip((.035-xyz[:,2])/.075,0,1)
+     xyz[:,0]*=1-.24*taper
+     xyz[:,1]*=1-.47*taper*np.clip((xyz[:,1]+.07)/.06,0,1)
++    if quay:
++        # Feather the cut at the base of the head into the animated neck.
++        nape=np.clip((.032-xyz[:,2])/.059,0,1)*np.clip((xyz[:,1]+.081)/.06,0,1)
++        xyz[:,0]*=1-.18*nape
++        xyz[:,1]*=1-.20*nape
+     valid=xyz[:,2]>-.028
+     faces=[];pts=[];coords=[];remap={}
+     for row in f:
+@@ -60,6 +65,7 @@
+             x=side*(.011+.042*u)
+             middle=.124+(.0058 if female else .0039)*sin(pi*u)-.002*u+.0005*sin(seed)
+             r=(.0023 if female else .0033)*(.10+.90*sin(pi*u**.69)**.48)*(1.0-.22*u)
++            if quay:r*=.62
+             for h in [-1,0,1]:
+                 z=middle+h*r
+                 hit=bvh.ray_cast((x,-.15,z),(0.,1.,0.))[0]
+@@ -70,9 +76,12 @@
+                     row=[prev+k,idx+k,idx+k+1,prev+k+1]
+                     faces.append(row[::side]);slots.append(4);coords.extend([(0.,0.)]*4)
+             prev=idx
++    if quay:
++        from lifters_v2 import facial_hair
++        facial_hair(bvh,pts,faces,coords,slots,seed,age)
+     # The polar axis of each eyeball looks along local -Y.
+     for side in [-1,1]:
+-        start=len(pts);cnt=20
++        start=len(pts);cnt=36 if quay else 20
+         for j,t in enumerate([.0001,.087,.166,.25,.355,.405,.48,.61,.77,1.,1.32,1.65,2.1,2.66,pi-.0001]):
+             for k in range(cnt):
+                 x=2*pi*k/cnt
+@@ -121,8 +130,13 @@
+     vg=o.vertex_groups.new(name='Replaced skin');vg.add(hide.tolist(),1.,'REPLACE')
+     mask=o.modifiers.new('Keep headwear and spectacles','MASK');mask.vertex_group=vg.name;mask.invert_vertex_group=True
+     age=[.09,.19,.26,.07,.48,.34,.17,.61,.11,.33,.21][(seed*13)%11]
++    quay=bool(o.get('freight_head'))
++    if quay:
++        # Keep the two principal performers distinct, independent of
++        # object ordering. Reuse the installed HM08 middle-age atlas.
++        age=.515 if o.name.startswith('東向') else .305
+     tag=('young' if age<.24 else 'middleage' if age<.56 else 'old')+'_asian_'+('female' if female else 'male')
+-    pts,faces,uv,slots,blink=head(female,age,seed)
++    pts,faces,uv,slots,blink=head(female,age,seed,quay=quay)
+     pts=pts@rot.T+chin
+     m=bpy.data.meshes.new('HM08 • '+o.name)
+     m.from_pydata(pts.tolist(),[],faces)
+diff --git a/src/quay_v2.py b/src/quay_v2.py
+new file mode 100644
+--- /dev/null
++++ b/src/quay_v2.py
+@@ -0,0 +1,272 @@
++"""Close-range cargo, weathering and illumination for the Takao quay."""
++import bpy
++import freight
++from math import sin, cos, pi, tau
++from random import Random
++
++
++def stitched_bag(g, rng, centre, angle, load):
++    # A compressed pillow sack with pinched ends, puckered seams and a slack
++    # top layer. Closed cross-sections perpendicular to the longitudinal axis.
++    phase=rng.uniform(-pi,pi)
++    slump=rng.uniform(-.030,.035)
++    tension=rng.uniform(.68,1.33)
++    belly=rng.uniform(.239,.279)+.009*load
++    twist=rng.uniform(-.15,.15)
++    tone=rng.choice(('a59373','9e845f','aa9574','b7a587','a39474'))
++    with g.at(centre, angle):
++        rings=[]
++        for i in range(33):
++            u=i/16-1
++            end=abs(u)**5
++            ring=[]
++            for j in range(32):
++                a=j*tau/32
++                crumple=.005*sin(16*u*tension+3*a+phase)+end*.014*sin(9*a+6*u+phase)+.013*sin(8*u+phase)*max(0.,sin(a))
++                y=belly*(1-.13*u*u+twist*u)*cos(a)+.021*sin(3*u+phase)
++                height=.117*(1-.90*end)*(1-.11*u*u)
++                z=.109+height*sin(a)+crumple+.026*end*sin(5*a+phase)+slump*u
++                if load:
++                    # Under load the broad part of a sack flattens and bulges sideways.
++                    z=min(z,.202-load*.014+.003*sin(a*5+phase))
++                    z=max(z,.003*abs(u))
++                x=.46*u+.025*end*sin(3*a+phase)
++                ring.append((x, y+cos(a)*crumple, max(.001,z)))
++            if rings:
++                last=rings[-1]
++                for j in range(32):
++                    g.quad(last[j-1],last[j],ring[j],ring[j-1],tone,'fabric')
++                for j in (0,16):
++                    g.rod(last[j],ring[j],.004,'786447','straw',6)
++            rings.append(ring)
++        for sign,ring in ((-1,rings[0]),(1,rings[-1])):
++            g.poly(ring[::sign],tone,'fabric')
++            for a,b in zip(ring[:16],ring[1:17]):
++                g.rod(a,b,.006,'8a7657','straw',7)
++                g.rod(a,(a[0]-.018*sign,a[1]+.008,a[2]+.007),.0023,'c6af81','straw',6)
++
++
++def loose_cargo():
++    g=freight.geo
++    rng=Random(193007)
++    for row,cols in enumerate(((3,3,2),(2,2,1))):
++        for col,levels in enumerate(cols):
++            for i in range(levels):
++                centre=(-3.72+col*1.04+.12*i+.10*row+rng.uniform(-.045,.045),
++                        -64.04+.63*row+rng.uniform(-.035,.035),-.006+.174*i)
++                stitched_bag(g,rng,centre,rng.uniform(-.21,.21),levels-1-i)
++    for x,y,count in ((-.67,-63.97,4),(.18,-64.,2),(-.87,-63.04,2)):
++        for i in range(count):
++            # Pressed cakes in the postcard have fibrous, uneven perimeters.
++            with g.at((x+rng.uniform(-.028,.028),y+rng.uniform(-.028,.028),-.006+i*.148),rng.uniform(0,tau)):
++                colour=rng.choice(('836038','9c7d4c','886d45','735633'))
++                radius=[.357+rng.uniform(-.009,.009) for _ in range(56)]
++                for z,delta in ((0,-.014),(.013,0),(.075,.004),(.138,-.002),(.15,-.017)):
++                    ring=[((r+delta)*cos(tau*j/56),(r+delta)*sin(tau*j/56),z+rng.uniform(-.003,.003)) for j,r in enumerate(radius)]
++                    if z==0:g.poly(ring[::-1],colour,'straw')
++                    else:
++                        for j,p in enumerate(ring):
++                            g.quad(last[j-1],last[j],p,ring[j-1],colour,'straw')
++                    last=ring
++                g.poly(last,colour,'straw')
++                for v in (-.14,.14):
++                    g.rod((v,-.319,.152),(v,.319,.152),.005,'b49b6f','straw',7)
++                    for side in (-1,1):
++                        g.rod((v,side*.319,.152),(v,side*.336,.005),.005,'ad946b','straw',7)
++
++
++def quay_courses():
++    # Granite facing on a rubble core, broken joints and the stain just
++    # above the still-water datum. Keep it in the existing quay mesh.
++    g=freight.geo
++    rng=Random(193008)
++    for j in range(6):
++        x=-117.+.45*(j%2)
++        z=-.166-.313*j
++        while x<166:
++            length=rng.uniform(.66,1.45)
++            tint=rng.choice(('81786c','736d62','8b8173','70675c','69645b'))
++            if j>=4:tint=rng.choice(('43483a','394135','504d3b','424239'))
++            g.box((x+length/2,-65.011+rng.uniform(-.008,.008),z),
++                  (length-.012,.068,.303),tint,'stone')
++            x+=length
++
++def new_node(nt,kind,x,y):
++    n=nt.nodes.new('ShaderNode'+kind)
++    n.location=(x,y)
++    return n
++
++
++def fibre(mat, name, scale, stops, strength, depth, frequency, vector='Object'):
++    # Object coordinates lock the grain to the moving crate. For the quay use
++    # the existing PBR detail plus multi-metre damp and dirt discolouration.
++    m=mat.copy()
++    m.name=name
++    nt=m.node_tree
++    link=nt.links.new
++    bs=nt.nodes.get('Principled BSDF')
++    base=bs.inputs['Base Color'].links[0].from_socket
++    tex=new_node(nt,'TexCoord',-1500,-1650)
++    warp=new_node(nt,'VectorMath',-1280,-1650)
++    warp.operation='MULTIPLY'
++    warp.inputs[1].default_value=scale
++    link(tex.outputs[vector],warp.inputs[0])
++    noise=new_node(nt,'TexNoise',-1010,-1650)
++    link(warp.outputs[0],noise.inputs[0])
++    noise.inputs['Scale'].default_value=frequency
++    noise.inputs['Roughness'].default_value=.62
++    noise.inputs['Detail'].default_value=6.
++    ramp=new_node(nt,'ValToRGB',-770,-1650)
++    cr=ramp.color_ramp
++    for idx,(p,c) in enumerate(stops):
++        elem=cr.elements[idx] if idx<2 else cr.elements.new(p)
++        elem.position=p
++        elem.color=(*c,1)
++    link(noise.outputs['Fac'],ramp.inputs[0])
++    mul=new_node(nt,'VectorMath',-390,-1650)
++    mul.operation='MULTIPLY'
++    link(base,mul.inputs[0])
++    link(ramp.outputs[0],mul.inputs[1])
++    link(mul.outputs[0],bs.inputs['Base Color'])
++    bump=new_node(nt,'Bump',-120,-1850)
++    bump.inputs['Distance'].default_value=depth
++    bump.inputs['Strength'].default_value=strength
++    if bs.inputs['Normal'].is_linked:
++        link(bs.inputs['Normal'].links[0].from_socket,bump.inputs['Normal'])
++    link(noise.outputs[0],bump.inputs['Height'])
++    link(bump.outputs[0],bs.inputs['Normal'])
++    return m
++
++
++def apply(s):
++    coll=bpy.data.collections['碼頭鐵道・抬運']
++    goods=freight._legacy('米糖麻袋與豆餅・候運',loose_cargo,coll)
++    wall=freight._legacy('岸壁・錯縫與潮痕',quay_courses,coll)
++    del wall['freight']
++    goods['evidence']='lafayette_lw0149 / NMTH 2001.008.0632. Contents and arrangement inferred.'
++    sack=fibre(bpy.data.materials['08  Fabric'],'粗麻・縫袋',(1,1,1),
++               ((.26,(.44,.39,.34)),(.72,(1.16,1.12,1.08))),.58,.0027,148)
++    wood=bpy.data.materials.new('抬箱・磨舊杉板')
++    iron=fibre(bpy.data.materials['06  Metal'],'箍帶・氧化鐵',(.85,1,1),
++               ((.31,(.22,.19,.15)),(.73,(1.7,1.15,.8))),.22,.0012,27.)
++    for obj in (s.objects['榫板貨箱・雙耳鐵把'],s.objects['卸貨墊木'],goods):
++        for slot in obj.material_slots:
++            mat={'03':wood,'06':iron,'08':sack}.get(slot.material.name[:2])
++            if mat:slot.material=mat
++    dirt=fibre(bpy.data.materials['12  Dirt'],'岸壁・潮土',(1.,1.86,.9),
++               ((.33,(.30,.325,.34)),(.64,(.98,1.,1.03)),(.52,(.77,.78,.8))),.21,.009,.89)
++    apron=next(o for o in s.objects if o.get('source_name')=='岸線・地被')
++    # Localize the material to the 15.6 m wide loading strip.
++    idx=len(apron.data.materials)
++    apron.data.materials.append(dirt)
++    for face in apron.data.polygons:
++        if apron.data.materials[face.material_index].name.startswith('12 ') and -65.1<(apron.matrix_world @ face.center).y<-49.3 and face.normal.z>.99:
++            face.material_index=idx
++    assert sum(p.material_index==idx for p in apron.data.polygons)==2
++    # Weathered board faces run with the long axis of each board.
++    crate=s.objects['榫板貨箱・雙耳鐵把']
++    mesh=crate.data
++    uv=mesh.uv_layers.active.data
++    for face in mesh.polygons:
++        if mesh.materials[face.material_index]!=wood:continue
++        points=[mesh.vertices[v].co for v in face.vertices]
++        span=[max(p[i] for p in points)-min(p[i] for p in points) for i in range(3)]
++        axis=max(range(3),key=span.__getitem__)
++        offset=(round(face.center.z/.092)*.143 if axis!=2 else .54)
++        for li in face.loop_indices:
++            co=mesh.vertices[mesh.loops[li].vertex_index].co
++            # Project along the grain, offset each course instead of continuous cladding.
++            other=2 if axis!=2 and abs(face.normal.z)<.7 else (1 if axis==0 else 0)
++            uv[li].uv=(co[axis]*.44,co[other]*.73+offset)
++    # Old end grain, greyed sapwood and scuffs. Remove the stock painted
++    # plank image seams from the small crate; keep continuous longitudinal grain.
++    nt=wood.node_tree
++    bs=nt.nodes.get('Principled BSDF')
++    tone=new_node(nt,'VertexColor',-1770,-2450)
++    tone.layer_name='Tint'
++    warp=new_node(nt,'VectorMath',-1530,-2350)
++    warp.operation='MULTIPLY'
++    warp.inputs[1].default_value=(2.,38.,1.)
++    link=nt.links.new
++    link(new_node(nt,'TexCoord',-1760,-2100).outputs['UV'],warp.inputs[0])
++    grain=new_node(nt,'TexNoise',-1290,-2230)
++    grain.inputs['Scale'].default_value=9.5
++    grain.inputs['Distortion'].default_value=1.1
++    grain.inputs['Detail'].default_value=5.8
++    link(warp.outputs[0],grain.inputs[0])
++    shade=new_node(nt,'ValToRGB',-1070,-2170)
++    ramp=shade.color_ramp
++    ramp.elements[0].position=.26
++    ramp.elements[0].color=(.18,.20,.26,1.)
++    ramp.elements[1].position=.73
++    ramp.elements[1].color=(1.,1.21,1.44,1.)
++    ramp.elements.new(.47).color=(.49,.64,.86,1)
++    link(grain.outputs[0],shade.inputs[0])
++    mul=new_node(nt,'VectorMath',-725,-2230)
++    mul.operation='MULTIPLY'
++    link(tone.outputs[0],mul.inputs[0])
++    link(shade.outputs[0],mul.inputs[1])
++    bump=new_node(nt,'Bump',-482,-2160)
++    bump.inputs['Distance'].default_value=.0019
++    bump.inputs['Strength'].default_value=.36
++    link(grain.outputs[0],bump.inputs['Height'])
++    link(bump.outputs[0],bs.inputs['Normal'])
++    link(mul.outputs[0],bs.inputs['Base Color'])
++    bs.inputs['Roughness'].default_value=.74
++    sack.node_tree.nodes.get("Principled BSDF").inputs["Sheen Weight"].default_value=.035
++    water=bpy.data.materials['14  Water']
++    sea=fibre(water,'泊地・潮流與風痕',(.74,.89,1.),
++              ((.27,(.38,.40,.42)),(.66,(.88,.81,.72)),(.48,(.63,.62,.60))),.33,.22,.65)
++    sea.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value=.074
++    for n in sea.node_tree.nodes:
++        if n.type=='TEX_NOISE' and n.noise_dimensions=='4D':
++            n.inputs['Distortion'].default_value=.55
++            n.inputs['Detail'].default_value=4.1
++        if n.type=='BUMP' and abs(n.inputs['Distance'].default_value-.063)<.001:
++            n.inputs['Distance'].default_value=.102
++    # Variation in local capillary waves, animated by the existing two
++    # 4D signals. Preserve the original, time-varying surface under the swell.
++    assert sea.node_tree.animation_data and sea.node_tree.animation_data.action
++    for obj in s.objects:
++        if obj.type=='MESH':
++            for slot in obj.material_slots:
++                if slot.material==water:slot.material=sea
++    # Smooth shading across terrain triangles, keep the distant man-made
++    # structures sharp. Treed hills use shared world coordinates at the joins.
++    hills=next(obj for obj in s.objects if obj.get('source_name')=='山海・遠景')
++    mesh=hills.data
++    coords=mesh.color_attributes['Tint']
++    import numpy as np
++    colours=np.empty((len(mesh.loops),4),dtype='f')
++    coords.data.foreach_get('color',colours.ravel())
++    ids=np.empty(len(mesh.loops),dtype='i')
++    mesh.loops.foreach_get('vertex_index',ids)
++    group=np.empty(len(mesh.polygons),dtype='i')
++    mesh.polygons.foreach_get('material_index',group)
++    natural=[i for i,mat in enumerate(mesh.materials) if mat.name.startswith(('05 ', '09 ', '11 ', '17 '))]
++    selected=np.isin(group,natural)
++    loop_mask=np.repeat(selected,3)
++    verts=ids[loop_mask]
++    counts=np.bincount(verts,minlength=len(mesh.vertices))
++    for i in range(3):
++        sums=np.bincount(verts,weights=colours[loop_mask,i],minlength=len(counts))
++        colours[loop_mask,i]=sums[verts]/counts[verts]
++    coords.data.foreach_set('color',colours.ravel())
++    indices=np.empty((len(mesh.edges),2),dtype='i')
++    mesh.edges.foreach_get('vertices',indices.ravel())
++    mask=(counts[indices]>0).all(axis=1)
++    sharp=mesh.attributes.get('sharp_edge')
++    if sharp:
++        flags=np.empty(len(mesh.edges),dtype=bool)
++        sharp.data.foreach_get('value',flags)
++        flags[mask]=False
++        sharp.data.foreach_set('value',flags)
++    mesh.update()
++    bounce=s.objects['岸邊反射・碼頭']
++    bounce.data.energy=340.
++    bounce.data.size=4.6
++    bounce.location.x=-4.4
++    from mathutils import Vector
++    bounce.rotation_euler=(Vector((-2.,-60.,.97))-bounce.location).to_track_quat('-Z','Y').to_euler()
++    s.objects['岸邊反射・碼頭'].visible_glossy=False
++    print('v2 cargo staged, ground faces',sum(p.material_index==idx for p in apron.data.polygons))
+diff --git a/src/streets.py b/src/streets.py
+--- a/src/streets.py
++++ b/src/streets.py
+@@ -67,6 +67,7 @@
+     def fragment(x,y,z,k):
+         a=U(0,2*pi);u,v=cos(a),sin(a)
+         start=len(pts);p=pts.append
++        if y<-50 and abs(y+60)<1.24:z-=.006
+         if k==1:
+             r=U(.027,.068);w=U(.26,.54)*r
+             for i in range(5):
+@@ -78,7 +79,7 @@
+                         b=start+(i-1)*3+j
+                         faces.append((b,b+3,b+4,b+1));mats.append(5+(start%3))
+         else:
+-            r=U(.004,.026 if k==2 else .014);w=r*U(.43,.96)
++            r=U(.004,.026 if k==2 else .014)*(.72 if y<-50 else 1.);w=r*U(.43,.96)
+             p((x,y,z+.64*w));mat=rnd.randrange(5)
+             for i in range(5):
+                 t=2*pi*i/5;f=U(.69,1.2)
+diff --git a/src/vessel_v2.py b/src/vessel_v2.py
+new file mode 100644
+--- /dev/null
++++ b/src/vessel_v2.py
+@@ -0,0 +1,373 @@
++"""Shipboard detail for the quay view. Scene units are metres.
++
++There is no claim to reproduce an individual liner. The passenger/cargo
++ship in the 1926 sailing notice informs the silhouette in port.py; fittings,
++weathering and the way the ship is secured are inferences for the model.
++"""
++from math import cos, sin, pi
++from random import Random
++
++import bpy
++import bmesh
++import numpy as np
++
++import freight
++
++IRON = '464741'
++TAR = '2f302d'
++HEMP = '806a4a'
++AFT_PORTS = (-10, -9, -6, -5, -4, -1)
++
++
++def remove_extra_scuttles(obj):
++    # finish_quay's static hardware mesh includes eleven port assemblies
++    # sharing an object with plate fasteners and two ropes. Retain only
++    # the six apertures present in the new near-side plating (port.py).
++    mesh = obj.data
++    colors = np.empty((len(mesh.loops), 4), 'f')
++    mesh.color_attributes['Tint'].data.foreach_get('color_srgb', colors.ravel())
++    rgb = np.rint(colors[::3, :3]*255).astype('i')
++    mask = np.zeros(len(mesh.polygons), dtype=bool)
++    for paint in ('776b58', '796b51', '2c3a39'):
++        mask |= (rgb == list(bytes.fromhex(paint))).all(axis=1)
++    bm = bmesh.new()
++    bm.from_mesh(mesh)
++    bm.faces.ensure_lookup_table()
++    remove = set()
++    for i in np.flatnonzero(mask):
++        face = bm.faces[int(i)]
++        x = face.calc_center_median().x
++        index = round((x-12.5)/1.5)
++        if index not in AFT_PORTS:
++            remove.update(face.verts)
++    assert remove and all(mask[f.index] for v in remove for f in v.link_faces)
++    bmesh.ops.delete(bm, geom=list(remove), context='VERTS')
++    bm.to_mesh(mesh)
++    bm.free()
++    mesh.update()
++
++
++
++def hull_material():
++    """Spatially coherent drying, oxide and uneven gloss on painted steel."""
++    mat = bpy.data.materials['06  Metal'].copy()
++    mat.name = '貨輪 v2・油漆鋼板與乾濕水線'
++    nt = mat.node_tree
++    link = nt.links.new
++    shader = nt.nodes.get('Principled BSDF')
++    under = shader.inputs['Base Color'].links[0].from_socket
++    normal = shader.inputs['Normal'].links[0].from_socket
++    rough = shader.inputs['Roughness'].links[0].from_socket
++    shader.inputs['Metallic'].default_value = .132
++
++    def node(kind, x, y, name):
++        n = nt.nodes.new('ShaderNode' + kind)
++        n.location = x, y
++        n.label = name
++        return n
++
++    def math(op, a, b, x, y, name):
++        n = node('Math', x, y, name)
++        n.operation = op
++        link(a, n.inputs[0])
++        if isinstance(b, (int, float)):
++            n.inputs[1].default_value = b
++        else:
++            link(b, n.inputs[1])
++        return n.outputs[0]
++
++    def remap(v, lo, hi, a, b, x, y, name):
++        n = node('MapRange', x, y, name)
++        n.interpolation_type = 'SMOOTHSTEP'
++        n.clamp = True
++        link(v, n.inputs[0])
++        for sock, value in zip(list(n.inputs)[1:5], (lo, hi, a, b)):
++            sock.default_value = value
++        return n.outputs[0]
++
++    # A world-space datum lets the hull, drains and the independently built
++    # rivet mesh share a single tide line across their different origins.
++    world = node('NewGeometry', -2230, 1380, 'Metres').outputs['Position']
++
++    def noise(scale, y, name):
++        v = node('VectorMath', -2010, y, name)
++        v.operation = 'MULTIPLY'
++        v.inputs[1].default_value = scale
++        link(world, v.inputs[0])
++        n = node('TexNoise', -1780, y, name)
++        n.inputs['Scale'].default_value = 1
++        n.inputs['Detail'].default_value = 5
++        n.inputs['Roughness'].default_value = .63
++        link(v.outputs[0], n.inputs['Vector'])
++        return n.outputs[0]
++
++    runoff = noise((7.4, 7.4, .38), 1690, 'Narrow oxide streaks')
++    wash = noise((1.42, 1.42, 1.22), 1260, 'Uneven paint renewal')
++    chips = noise((34, 34, 35), 860, 'Salt at chipped paint')
++    separate = node('SeparateXYZ', -1730, 540, 'Tide level')
++    link(world, separate.inputs[0])
++    # Wet to dry over ~30 cm. A secondary ragged edge above the water
++    # separates recent splash from intermittent algae on the boot topping.
++    level = math('ADD', separate.outputs['Z'],
++                 math('MULTIPLY', wash, .64, -1490, 690, 'Ripple margin'),
++                 -1280, 720, 'z plus ripples')
++    wet = remap(level, -1.28, -.96, 1, 0, -1050, 724, 'Splash line')
++    worn = math('ADD', runoff, math('MULTIPLY', wash, .64, -1520, 1260, 'Local stain'),
++                -1290, 1560, 'Rust catchments')
++    # A drain stains the face it is mounted on. Use the world-space
++    # positions of the principal ship, without projecting the same runs
++    # onto the far side of the hull or the ships lying at anchor.
++    bleed = noise((24., 6., 1.27), 2190, 'Broken rivulets')
++    y_world, z = separate.outputs['Y'], separate.outputs['Z']
++    inner = remap(y_world, -72, -71.7, 0, 1, -2050, 2500, 'Quay side')
++    outer = remap(y_world, -72.3, -72, 1, 0, -1830, 2500, 'Sea side')
++    outer = math('MULTIPLY', outer, remap(y_world, -80, -78, 0, 1, -1620, 2500, 'Mooring'),
++                 -1410, 2510, 'Seaward limit')
++    # Small wandering paths, tapering width and porous ends. Keep the
++    # anchor streak longest and avoid a hard-edged band below the hawse.
++    jitter = remap(wash, .25, .74, -.041, .042, -1150, 2490, 'Drift across paint')
++    flow_x = math('ADD', separate.outputs['X'], jitter, -890, 2490, 'Rivulet centre')
++    tips = remap(bleed, .29, .72, -.19, .21, -630, 2500, 'Broken tips')
++    tip_z = math('ADD', z, tips, -402, 2500, 'Variable length')
++    stains = None
++    # x, top and tail heights, wet half-width, face
++    for i, (x, top, bottom, width, face) in enumerate((
++            (45.76, 1.69, -1.47, .395, outer),
++            (28.88, 2.08, .35, .148, outer), (24.43, 2.08, .76, .124, outer),
++            (15.87, 2.05, -.08, .179, outer), (-3.38, 2.06, 1.12, .165, outer),
++            (-.63, 2.10, .21, .187, inner), (-5.18, 2.10, 1.18, .131, inner),
++            (4.96, 2.10, .84, .091, inner))):
++        y = 2860 + i*320
++        dx = math('SUBTRACT', flow_x, x, -1940, y, 'Offset from lip')
++        distance = math('MULTIPLY', dx, dx, -1730, y, 'Cross section')
++        taper = remap(tip_z, bottom, top, 0, 1, -1520, y, 'Tail')
++        radius = math('MULTIPLY', taper, width**2, -1310, y, 'Tapered width')
++        band = node('MapRange', -1100, y, 'Rivulet')
++        band.clamp = True
++        band.interpolation_type = 'SMOOTHSTEP'
++        link(distance, band.inputs[0])
++        link(radius, band.inputs[2])
++        band.inputs[3].default_value = 1.
++        band.inputs[4].default_value = 0.
++        below = remap(z, top-.075, top, 1, 0, -876, y, 'Under lip')
++        streak = math('MULTIPLY', band.outputs[0], taper, -659, y, 'Fade with drop')
++        streak = math('MULTIPLY', streak, below, -447, y, 'Source edge')
++        streak = math('MULTIPLY', streak, face, -235, y, 'Face')
++        stains = streak if stains is None else math('MAXIMUM', streak, stains, -26, y, 'Catchment')
++    flow = remap(bleed, .35, .73, .02, .36, -615, 2180, 'Residual oxide')
++    trail = math('MULTIPLY', stains, flow, -382, 2180, 'Flow')
++    exposed = math('ADD', worn, trail, -134, 2150, 'Runoff at fittings')
++    stain = remap(exposed, .89, 1.164, 0, .75, -1040, 1540, 'Iron exposed')
++    oxide = node('ValToRGB', -1020, 1160, 'Oxide and coal dust')
++    ramp = oxide.color_ramp
++    ramp.elements[0].position = .31
++    ramp.elements[0].color = (.029, .020, .014, 1)
++    ramp.elements[1].position = .69
++    ramp.elements[1].color = (.221, .104, .042, 1)
++    ramp.elements.new(.53).color = (.097, .039, .012, 1)
++    link(chips, oxide.inputs[0])
++    weather = node('MixRGB', -668, 1490, 'Paint worn through')
++    link(stain, weather.inputs[0])
++    link(under, weather.inputs[1])
++    link(oxide.outputs[0], weather.inputs[2])
++    shade = node('MixRGB', -430, 1320, 'Algae on damp steel')
++    link(math('MULTIPLY', wet, .55, -713, 788, 'Damp pigment'), shade.inputs[0])
++    link(weather.outputs[0], shade.inputs[1])
++    shade.inputs[2].default_value = (.018, .026, .018, 1)
++    patch = node('VectorMath', 28, 1107, 'Weathered paint')
++    patch.operation = 'SCALE'
++    link(shade.outputs[0], patch.inputs[0])
++    link(remap(wash, .24, .75, .75, 1.16, -255, 904, 'Paint variation'), patch.inputs['Scale'])
++    # Chipped boot-topping, irregular on a centimetre scale. The faded
++    # stripe survives in isolated patches above the wet antifouling layer.
++    salt = math('ADD', separate.outputs['Z'],
++                math('MULTIPLY', chips, .157, -1470, 100, 'Chipped border'),
++                -1250, 92, 'Worn edge')
++    fade = remap(salt, -.987, -.962, 0, 1, -1035, 76, 'Lower edge')
++    fade2 = remap(salt, -.858, -.826, 1, 0, -1035, -194, 'Upper edge')
++    stripe = math('MULTIPLY', fade, fade2, -786, 83, 'Boot topping')
++    flake = remap(runoff, .34, .66, .07, .83, -809, -219, 'Scoured paint')
++    rubbed = node('MixRGB', 204, 1220, 'Worn off-white stripe')
++    link(math('MULTIPLY', stripe, flake, -518, 14, 'Paint residue'), rubbed.inputs[0])
++    link(patch.outputs[0], rubbed.inputs[1])
++    rubbed.inputs[2].default_value = (.263, .229, .169, 1)
++    link(rubbed.outputs[0], shader.inputs['Base Color'])
++    gloss = remap(wet, .1, .88, 1, .41, -404, 690, 'Air-dried to wet')
++    dry = remap(runoff, .31, .72, .77, 1.15, -391, 438, 'Worn enamel')
++    varied = math('MULTIPLY', rough, dry, -154, 529, 'Chalky and polished paint')
++    link(math('MULTIPLY', varied, gloss, 57, 650, 'Reflectance'), shader.inputs['Roughness'])
++    bump = node('Bump', 123, -660, 'Pitted steel')
++    bump.inputs['Strength'].default_value = .47
++    bump.inputs['Distance'].default_value = .0048
++    link(chips, bump.inputs['Height'])
++    link(normal, bump.inputs['Normal'])
++    rolled = node('Bump', 322, -714, 'Uneven rolled plate')
++    # Broad distortions along the plate, separate from pebbled paint.
++    ripple = noise((3.7, 3.7, 6.4), -1100, 'Shallow dents')
++    dents = math('MULTIPLY', ripple, .27, -1128, -1080, 'Small dents')
++    bend = math('ADD', wash, dents, -819, -1100, 'Distortion along sheet')
++    rolled.inputs['Strength'].default_value = .38
++    rolled.inputs['Distance'].default_value = .054
++    link(bend, rolled.inputs['Height'])
++    link(bump.outputs[0], rolled.inputs['Normal'])
++    link(rolled.outputs[0], shader.inputs['Normal'])
++    return mat
++
++
++def fittings():
++    """Near-side details referenced to the aft mast and existing scuttles."""
++    g = freight.geo
++    rng = Random(249)
++    def tube(a, b, radius, color=IRON, material='metal'):
++        g.rod(a, b, radius, color, material, 7)
++
++    def line(points, radius, color=IRON, material='metal'):
++        for a, b in zip(points, points[1:]):
++            tube(a, b, radius, color, material)
++
++    def fender(x, y, base, length, radius):
++        # A pair of long eye splices passes over the steel bulwark.
++        for sign in (-1, 1):
++            u = x + sign * .09
++            line([(u, y - .59, 3.69), (u, y - .31, 4.035),
++                  (u, y - .18, 4.066), (u, y - .042, 3.84),
++                  (x + sign * .046, y, base + length - .04)], .026, HEMP, 'straw')
++        g.ell((x, y, base + length * .5), (radius, radius, length * .5),
++              '4a4338', 'straw', 16)
++        # Uneven plait around the core, pinching in at both ends.
++        for strand in range(12):
++            pts = []
++            for k in range(27):
++                v = k / 26
++                a = strand * pi / 6 + v * 3.7 * (-1 if strand % 2 else 1)
++                r = radius * (.31 + .69 * sin(pi * v)**.5) + .007 * sin(v * 46 + strand)
++                pts.append((x + r * cos(a), y + r * sin(a), base + v * length))
++            line(pts, .032, rng.choice(['807055', '5b4a36', '736149', '514536']), 'straw')
++        for k in (1, 2, 14, 15):
++            r = radius * (.34 + .69 * sin(pi * k / 16)**.5) + .026
++            line([(x + r*cos(i*pi/10), y + r*sin(i*pi/10), base + k*length/16)
++                  for i in range(21)], .025, HEMP, 'straw')
++
++    with g.at((12.5, -72, -1.65)):
++        fender(-19.56, 5.701, 1.15, 1.46, .21)
++        fender(-7.081, 5.706, 1.34, 1.19, .171)
++        # The aft scuttles get shallow rain brows, hinges and compression dogs
++        # instead of a second complete row of identical brass circles.
++        for j in AFT_PORTS:
++            x = j * 1.5
++            y = 5.417 - max(0, abs(x)-10)*.002 + .126
++            line([(x + .21*cos(i*pi/16), y, 2.68+.207*sin(i*pi/16))
++                  for i in range(1, 16)], .021, TAR)
++            g.box((x-.183, y, 2.68), (.05, .036, .124), IRON, 'metal')
++            for dz in (-.08, .08):
++                tube((x+.115, y-.02, 2.68+dz), (x+.187, y+.016, 2.68+dz), .017, '8a795d')
++        for x, y in ((-21.26,5.39), (-17.65,5.5), (-13.18,5.51), (-7.56,5.51)):
++            g.box((x,y,3.788),(.43,.036,.126),TAR,'metal')
++            g.box((x,y+.022,3.781),(.37,.025,.087),'111415','metal')
++            g.box((x,y+.047,3.733),(.425,.135,.028),'545049','metal')
++            for dx in (-.211, .211):
++                g.box((x+dx,y+.067,3.782),(.027,.097,.114),IRON,'metal')
++        # Centre section of the seaward side is fully visible in shot 09.
++        # Lap seams rake out with the plate and meet the next staggered joint.
++        def plate(x,z):
++            fullness = 5.50-max(0,abs(x)-10)*(.003 if x<0 else .006)
++            return x, -fullness*(.967+.033*(z-.28)/3.16)-.014, z
++        for j in range(3):
++            z=1.215+j*.795
++            for i in range(-17,17):
++                tube(plate(i,z),plate(i+1,z),.013,'504d44')
++                for k in range(6):
++                    a=plate(i+k/6,z+.044)
++                    tube(a,(a[0],a[1]-.015,a[2]),.017,'797260')
++            for i in range(-3,3):
++                x=i*5.38+(.42 if j%2 else 2.6)
++                tube(plate(x,z-.79),plate(x,z),.011,'595349')
++        for x in (-15.82,-6.25,3.4,11.85,16.4):
++            y=plate(x,3.42)[1]
++            g.box((x,y,3.763),(.41,.064,.135),TAR,'metal')
++            g.box((x,y-.051,3.757),(.349,.064,.093),'171c1a','metal')
++            g.box((x,y-.043,3.697),(.449,.135,.035),'685849','metal')
++        # Deck winch, spooled fall and pipe runs at the foot of the aft mast.
++        for x in (-19.52, -16.48):
++            y = .85
++            g.box((x,y,3.757), (1.18,1.27,.184), TAR,'metal')
++            tube((x,y-.55,4.26),(x,y+.53,4.26),.286,'544c40')
++            for dy in (-.46,.46):
++                g.box((x,y+dy,4.054),(.68,.109,.644),IRON,'metal')
++                tube((x,y+dy-.038,4.26),(x,y+dy+.038,4.26),.364,TAR)
++            for i in range(9):
++                u = y + .15 + i*.031
++                g.rod((x,u,4.26),(x,u+.026,4.26),.306,HEMP,'straw',16)
++        for j in range(2):
++            z = 3.79 + j * .113
++            line([(-20.4,4.51,z),(-11.2,4.51,z),(-10.81,4.16,z),(-10.47,4.16,z)],
++                 .042, '786c58')
++            for k in range(6):
++                x = -19.8 + k*1.64
++                tube((x-.048,4.51,z),(x+.048,4.51,z),.056)
++                g.box((x,4.51,3.746),(.086,.138,.185),TAR,'metal')
++        # Independent backstays and turnbuckle seats on the near rail.
++        for x, y, h in ((-20.36,5.01,16.24), (-19.67,5.08,16.21),
++                        (-15.64,5.11,19.12),(-14.92,5.08,19.22)):
++            g.box((x,y,3.82),(.19,.174,.40),TAR,'metal')
++            a, b = (x,y,3.947), (-18,.043,h)
++            def interpolate(t):
++                return tuple(p+t*(q-p) for p,q in zip(a,b))
++            tube(a,interpolate(.043),.021)
++            tube(interpolate(.043),interpolate(.073),.046,'685b49')
++            tube(interpolate(.073),b,.014, TAR)
++        # A slack heaving line breaks up the rigid rail without altering its path.
++        path=[]
++        for x,y,z,drop in [(-22.1,5.402,4.765,.0),(-20.34,5.47,4.765,.36),
++                           (-18.86,5.536,4.744,.64),(-17.25,5.534,4.752,.32),
++                           (-15.47,5.547,4.735,.57),(-13.69,5.57,4.728,.375)]:
++            if path:
++                u,v,w = path[-1]
++                for j in range(1,15):
++                    t = j/14
++                    path.append((u+(x-u)*t,v+(y-v)*t+.075*sin(t*pi),w+(z-w)*t-4*t*(1-t)*drop))
++            else:
++                path.append((x,y,z))
++        line(path, .018, '998160', 'straw')
++
++
++def apply(scene):
++    ships = [o for o in scene.objects if o.get('source_name', '').startswith(('繫泊貨輪 ', '錨地'))]
++    assert len(ships) == 8
++    coll = bpy.data.collections.new('貨輪 v2・甲板與繫泊')
++    scene.collection.children.link(coll)
++    detail = freight._legacy('貨輪 v2・繫泊舷側', fittings, coll)
++    del detail['freight']
++    detail['vessel_detail'] = True
++    remove_extra_scuttles(bpy.data.objects['貨輪 • 鉚釘、舷窗與盤索'])
++    coat = hull_material()
++    glass = bpy.data.materials['07  Glass'].copy()
++    glass.name = '貨輪 v2・舷窗與艙室窗玻璃'
++    bs = glass.node_tree.nodes.get('Principled BSDF')
++    bs.inputs['Transmission Weight'].default_value = .08
++    bs.inputs['Roughness'].default_value = .21
++    bs.inputs['Coat Weight'].default_value = .55
++    bs.inputs['Coat Roughness'].default_value = .135
++    # Irregular reflections off small panes. Anchor the noise to the glass.
++    nt = glass.node_tree
++    grain = nt.nodes.new('ShaderNodeTexNoise')
++    grain.location = (-975,-640)
++    grain.inputs['Scale'].default_value = 2.9
++    grain.inputs['Detail'].default_value = 2.1
++    tex = nt.nodes.new('ShaderNodeTexCoord')
++    tex.location = (-1184,-641)
++    nt.links.new(tex.outputs['Object'], grain.inputs['Vector'])
++    uneven = nt.nodes.new('ShaderNodeBump')
++    uneven.location = (96,-681)
++    uneven.inputs['Distance'].default_value = .016
++    uneven.inputs['Strength'].default_value = .56
++    nt.links.new(grain.outputs[0], uneven.inputs['Height'])
++    nt.links.new(uneven.outputs[0], bs.inputs['Normal'])
++    nt.links.new(uneven.outputs[0], bs.inputs['Coat Normal'])
++    for obj in ships + [detail, bpy.data.objects['貨輪 • 鉚釘、舷窗與盤索']]:
++        for slot in obj.material_slots:
++            if slot.material.name in ('06  Metal', '船體 • 風化鐵板'):
++                slot.material = coat
++            elif slot.material.name == '07  Glass':
++                slot.material = glass
++    print('Vessel v2', len(ships), 'ships,', len(detail.data.polygons), 'additional near-side triangles')
+diff --git a/tests/freight_contact.py b/tests/freight_contact.py
+new file mode 100644
+--- /dev/null
++++ b/tests/freight_contact.py
+@@ -0,0 +1,54 @@
++"""Nominal geometry checks of contact on the authored integer-frame action."""
++import bpy
++import numpy as np
++from mathutils.bvhtree import BVHTree
++from mathutils import Vector
++from pathlib import Path
++import sys
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
++import freight
++s=bpy.context.scene
++dg=bpy.context.evaluated_depsgraph_get()
++crate=s.objects['榫板貨箱・雙耳鐵把']
++porter=next(o for o in s.objects if o.get('group_index')==235)
++anim=porter.animation_data
++channels=anim.action.layers[0].strips[0].channelbag(anim.action_slot).fcurves
++curves=[fc for fc in channels if fc.data_path=='location']
++assert len(curves)==3 and all(k.interpolation=='LINEAR' for fc in curves for k in fc.keyframe_points)
++def bvh(o):
++    ev=o.evaluated_get(dg)
++    me=ev.data
++    xyz=np.empty((len(me.vertices),3),'f')
++    me.vertices.foreach_get('co',xyz.ravel())
++    m=np.asarray(ev.matrix_world)
++    tri=np.empty((len(me.loop_triangles),3),'i')
++    me.loop_triangles.foreach_get('vertices',tri.ravel())
++    return BVHTree.FromPolygons((xyz@m[:3,:3].T+m[:3,3]).tolist(),tri.tolist(),all_triangles=True)
++
++piles=bvh(s.objects['米糖麻袋與豆餅・候運'])
++largest=0
++worst=None
++for f in range(985,1129):
++    s.frame_set(f)
++    case=bvh(crate)
++    shoulder=bvh(porter)
++    assert not shoulder.overlap(piles), ('suspended load against pile',f)
++    for side,n in [(-1,'東向搬運工'),(1,'西向搬運工')]:
++        walker=s.objects[n]
++        man=bvh(walker)
++        assert len(walker.data.shape_keys.key_blocks)==144
++        assert not man.overlap(shoulder),(n,'porter',f)
++        assert not man.overlap(case),(n,'crate',f)
++        if 1007<=f<=1112:
++            for hand in (-1,1):
++                # Distance from axis to the nearest hand surface across the middle
++                # 60 mm of the wooden cylinder. This is a proximity test only.
++                dist=min(man.find_nearest(crate.matrix_world@Vector((side*.605,hand*y,freight.GRIP)))[3]
++                         for y in (.158,.173,.188,.203,.218))
++                gap=dist-.017
++                if gap>largest:
++                    largest=gap
++                    worst=(n,f,hand)
++print('Largest sampled clearance, m',largest,worst)
++assert largest<.006, (largest,worst)
++print('PASS: 144 frames, porter clear of piles and lifters, hands clear of case, 424 grip proximity samples.')
+diff --git a/tests/gait.py b/tests/gait.py
+--- a/tests/gait.py
++++ b/tests/gait.py
+@@ -97,6 +97,15 @@
+ print('Baked F-curves OK. Walkers:',len(P.routes),'idle:',len(actors)-len(P.routes),
+       'max flat-foot slip/frame %.3f mm, support height abs maximum %.3f mm'%(1000*max(slips),1000*max(heights)),flush=True)
+ assert max(slips)<.0002 and max(heights)<.004
++# Avoid scanning all the distant mountain triangles for every actor in
++# every frame. A triangle can only overlap if its enclosing block does.
++# Keep exact original triangle bounds for the second (narrower) test.
++blocks={}
++for j,(tri,_,_,mins,maxs) in static.items():
++    starts=np.arange(0,len(tri),512)
++    blocks[j]=(starts,np.minimum.reduceat(mins,starts,axis=0),
++                      np.maximum.reduceat(maxs,starts,axis=0))
++
+ collision={}
+ def report(i,j,f,pairs):
+     if pairs:collision.setdefault((i,j),[]).append((f,len(pairs)))
+@@ -119,10 +128,16 @@
+             report(i,j,f,trees[i].overlap(trees[j]))
+         for j in ids[(highs>=lo).all(axis=1)&(lows<=hi).all(axis=1)]:
+             tri,_,_,mins,maxs=static[j]
+-            idx=(maxs>=lo).all(axis=1)&(mins<=hi).all(axis=1)
+-            if not idx.any():continue
++            starts,lower,upper=blocks[j]
++            candidates=starts[(upper>=lo).all(axis=1)&(lower<=hi).all(axis=1)]
++            pieces=[]
++            for offset in candidates:
++                part=slice(offset,offset+512)
++                idx=(maxs[part]>=lo).all(axis=1)&(mins[part]<=hi).all(axis=1)
++                if idx.any():pieces.append(tri[part][idx])
++            if not pieces:continue
+             if i not in trees:trees[i]=mesh(p,polys)
+-            small=tri[idx].reshape(-1,3)
++            small=np.concatenate(pieces).reshape(-1,3)
+             tree=mesh(small,np.arange(len(small)).reshape(-1,3).tolist())
+             report(i,j,f,trees[i].overlap(tree))
+ for (a,b),detail in collision.items():
+diff --git a/tests/packed.py b/tests/packed.py
+--- a/tests/packed.py
++++ b/tests/packed.py
+@@ -18,7 +18,11 @@
+ assert len([i for i in bpy.data.images if i.packed_file])==50
+ assert not [i.name for i in bpy.data.images if i.source=='FILE' and not i.packed_file]
+ assert '考證修訂' in s.get('edition','') and '3D 推想復原' in s['edition']
+-assert len(s.objects)==787
++assert len(s.objects)==790, len(s.objects)
++assert 'v2' in s['edition']
++assert len(s.objects['岸壁・錯縫與潮痕'].data.polygons)>12000
++assert s.objects['貨輪 v2・繫泊舷側']['vessel_detail']
++assert len(s.objects['米糖麻袋與豆餅・候運'].data.polygons)>20000
+ for im in bpy.data.images:
+     if im.source!='FILE':continue
+     assert im.filepath.startswith('//') and im.packed_files[0].filepath==im.filepath,im.name
+diff --git a/tests/quay_view.py b/tests/quay_view.py
+new file mode 100644
+--- /dev/null
++++ b/tests/quay_view.py
+@@ -0,0 +1,44 @@
++"""Integer-frame camera lines to the load, grip ends and both sets of feet."""
++import bpy
++import numpy as np
++from mathutils import Vector
++from mathutils.bvhtree import BVHTree
++from bpy_extras.object_utils import world_to_camera_view
++
++s=bpy.context.scene
++dg=bpy.context.evaluated_depsgraph_get()
++crate=s.objects['榫板貨箱・雙耳鐵把']
++lifters=[s.objects[n] for n in ('東向搬運工','西向搬運工')]
++def tree(o):
++    obj=o.evaluated_get(dg)
++    mesh=obj.data
++    return BVHTree.FromPolygons([obj.matrix_world@v.co for v in mesh.vertices],
++                                 [tuple(t.vertices) for t in mesh.loop_triangles],all_triangles=True)
++floor=tree(s.objects['卸貨墊木'])
++blockers=[tree(o) for o in s.objects if o.get('source_name')=='碼頭・貨棧 0' or o.name=='米糖麻袋與豆餅・候運' or o.get('group_index')==257]
++assert len(blockers)==3
++total=0
++for f in range(985,1129):
++    s.frame_set(f)
++    eye=s.camera.matrix_world.translation
++    points=[crate.matrix_world@Vector(p) for p in ((0,0,.22),(-.605,0,.332),(.605,0,.332))]
++    for obj in lifters:
++        assert not floor.overlap(tree(obj)),('foot on skid',f,obj.name)
++        ev=obj.evaluated_get(dg)
++        xyz=np.empty((len(ev.data.vertices),3),'f')
++        ev.data.vertices.foreach_get('co',xyz.ravel())
++        m=np.asarray(ev.matrix_world)
++        xyz=xyz@m[:3,:3].T+m[:3,3]
++        low=xyz[xyz[:,2]<.17]
++        for h in (-1,1):
++            pts=low[(low[:,1]+60)*h>0]
++            assert len(pts)
++            points.append(Vector(pts.mean(axis=0)))
++    for p in points:
++        x,y,z=world_to_camera_view(s,s.camera,p)
++        assert .01<x<.99 and .01<y<.99 and z>0,(f,x,y,z)
++        for index,ob in enumerate(blockers):
++            ray=p-eye
++            assert ob.ray_cast(eye,ray.normalized(),ray.length-.02)[0] is None,('intervening object',f,index,p)
++        total+=1
++print('PASS: 144 frames, no skid collisions,',total,'screen and sightline samples against quay cargo and cart.')

@@ -8,15 +8,19 @@
 
 在 Git 專案根目錄執行 `python3 -B tests/doc_links.py`。[連結檢查程式](../tests/doc_links.py)會按 Git 追蹤的檔名和目錄驗證相對連結及圖片。即使本機有檔案，只要 Git 未追蹤，檢查就會指出問題。新增公開文件或圖片時，先將檔案加入 Git 暫存區再檢查。外站、Release 附件和頁內定位另行核對。
 
+修改首頁或本製作說明後，在主專案根目錄跑 `python3 -B .codex/skills/rebuild-takao-1930s/scripts/check_versions.py`。這會分別在臨時目錄套用 v2、v3、v4，並驗證 v4 素材及各版文獻，結束後自動清理。這一步不驗證 Blender 動作或成片。
+
 ## 從主目錄檢查現有成果
 
-本機使用 Apple Silicon、Blender 5.3.1、Python 3.13、支援 VideoToolbox 的 FFmpeg 和 ffprobe。重建招牌需要 macOS 的宋體字型。以下各節沿用同一個 zsh 環境。先在主專案或工作副本的根目錄開啟終端機。下方指令使用目前目錄作為來源，不會切往另一份場景。
+本機使用 Apple Silicon、Blender 5.3.1、Python 3.13、支援 VideoToolbox 的 FFmpeg 和 ffprobe。重建招牌需要 macOS 的宋體字型。以下各節沿用同一個 zsh 環境。先在有 Skill 的主專案根目錄開啟終端機，依目標版本設定 SOURCE。
 
 ```zsh
 set -eo pipefail
-PROJECT="$HOME/projects/confludata/kh-in-1930s"
+PROJECT="$(pwd -P)"
+test -f "$PROJECT/.codex/skills/rebuild-takao-1930s/SKILL.md"
 SKILL="$PROJECT/.codex/skills/rebuild-takao-1930s"
-SOURCE="$PWD"
+SOURCE="$PROJECT"  # v4 用 "${PROJECT}-v4"，v2、v3 分別改用對應的尾碼
+cd "$SOURCE"
 export BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
 export PYTHONDONTWRITEBYTECODE=1
 takao_scene() {
@@ -24,13 +28,21 @@ takao_scene() {
 }
 test -f "$SOURCE/src/production.py"
 pwd
-uv pip check --python .venv/bin/python --offline
+if [[ -x .venv/bin/python ]]; then
+  uv pip check --python .venv/bin/python --offline
+  if [[ -f outputs/Takao-1930.blend ]]; then
+    .venv/bin/python -B "$SKILL/scripts/status.py"
+  fi
+fi
+```
+
+只有程式和素材時直接依下一節建立 `rebuild` 副本。若場景已有成片、正式清單、預覽及影片驗證日誌，才執行下方的交付查核。尚未合片時，使用 `check_history.py` 不加 `--final`。正式編碼前另執行 `.venv/bin/python -B "$SKILL/scripts/status.py" --ready` 驗證全部 PNG 和 Metal 紀錄。
+
+```zsh
 .venv/bin/python -B "$SKILL/scripts/status.py" --movie
 python3 -B "$SKILL/scripts/check_history.py" --final
 .venv/bin/python -B tests/delivery.py
 ```
-
-這組指令只讀現有成品。若只有 Git 版本中的原始碼和素材，請跳過末四行，依下一節建立 `rebuild` 副本。若要逐張驗證全部 PNG 和 Metal 輸出紀錄，另執行 `.venv/bin/python -B "$SKILL/scripts/status.py" --ready`，會讀取約 35.9 GB。
 
 ## 選擇副本
 
@@ -39,6 +51,8 @@ python3 -B "$SKILL/scripts/check_history.py" --final
 | `packed` | 試渲或原樣重渲 | 已封裝場景、招牌字圖與字樣清單、相機和鏡頭表。正式影格目錄為空。 |
 | `rebuild` | 改模型、人物、動作或從素材重建 | 原始碼、素材、測試、製作工具和文獻。需先建立場景。 |
 | `batch` | 續渲、重新編碼或完整驗收 | 既有場景、成片、影格、渲染清單、日誌、預覽及驗收資料。 |
+
+`packed` 另有 `logs/packed-source.json` 可供比對。試渲結果的 `review.json` 記錄場景雜湊、取樣設定與各格鏡位。[步態與材質 v4](../README.md#motion-v4)在新副本還要複製四張來源圖。人物與街廓 v3 見[試渲與重建](../README.md#people-v3)。碼頭 v2 的重建步驟見[專案首頁](../README.md#quay-v2)，請另跑 `tests/quay_view.py` 和 `tests/freight_contact.py`。
 
 新副本放在主專案外。依需要改第一行。接續已存在的副本時，直接進入其目錄，不需重做這一步。
 
@@ -72,20 +86,41 @@ src/build.sh
 
 [場景生成](takao.py)與[幾何工具](geo.py)建立街廓、港灣、人物和招牌。尺度為公尺，X 正向朝東，Y 正向朝北，Z 軸向上。[相機路線](camera.py)在第七段讀取[搬運動作](freight.py)的跟拍軌跡。第一行在 [work](../work/) 產生網格、分組、字圖和相機資料，並更新 `logs/` 的鏡頭表。現行值為 572 組、3,459,864 個三角形及 61 筆招牌資料。
 
-第二行從空白場景開始，透過 [blend.py](blend.py) 建立模型與光線，再由 [build.py](build.py) 加入立面、車轍、人物表演和碼頭貨運，封裝 50 張影像並寫入 `outputs/Takao-1930.blend`。表面素材在 [assets](../assets/)，臉型與膚色在 [assets/head](../assets/head/)，來源見[材質表](../refs/材質表.md)。只想另存模型可指定 `src/build.sh --out work/rebuilt/Takao-1930.blend`，下節驗收仍以副本的正式場景為準。
+第二行從空白場景開始，透過 [blend.py](blend.py) 建立模型與光線，再由 [build.py](build.py) 加入立面、車轍、人物表演和碼頭貨運，主版、v2、v3 封裝 50 張影像，v4 封裝 54 張，寫入 `outputs/Takao-1930.blend`。表面素材在 [assets](../assets/)，臉型與膚色在 [assets/head](../assets/head/)，來源見[材質表](../refs/材質表.md)。只想另存模型可指定 `src/build.sh --out work/rebuilt/Takao-1930.blend`，下節驗收仍以副本的正式場景為準。
 
 ## 重開模型與試渲
 
-在 `packed` 或已建好的 `rebuild` 副本執行。最後一行將原生 4K 代表格存入新的 `checks/sample/`。若名稱已使用，請另取名稱。只驗證場景時可省略最後一行。
+在 `packed` 或已建好的 `rebuild` 副本執行。最後兩行將原生 4K 代表格存入新的 `checks/sample/`。若名稱已使用，請另取名稱。只驗證場景時可省略最後兩行。
 
 ```zsh
 takao_scene tests/packed.py 2>&1 | tee logs/reopen.log
 takao_scene tests/edition.py 2>&1 | tee logs/edition.log
 takao_scene tests/packed_people.py 2>&1 | tee logs/packed-people.log
 takao_scene tests/quay_clearance.py 2>&1 | tee logs/quay-clearance.log
+if [[ -f src/quay_v2.py ]]; then
+  takao_scene tests/quay_view.py
+  takao_scene tests/freight_contact.py
+fi
+if [[ -f src/groom.py ]]; then
+  takao_scene tests/groom.py
+  takao_scene tests/cloth.py
+  takao_scene tests/wrist_motion.py
+  takao_scene tests/freight_contact.py -- --subframes
+  if [[ -f work/scene.bin && -f work/groups.json ]]; then
+    .venv/bin/python -B tests/roof_blocks.py
+  else
+    echo '缺少編譯檔，另在完整重建副本驗證街廓幾何。'
+  fi
+fi
+if [[ -f src/transfer.py ]]; then
+  for check in photo_binding eye_motion carrier_gait; do
+    takao_scene "tests/$check.py" 2>&1 | tee "logs/$check.log"
+  done
+fi
 takao_scene tests/gait.py 2>&1 | tee logs/gait.log
 takao_scene tests/gait_final.py 2>&1 | tee logs/gait-final.log
 takao_scene "$SKILL/scripts/review.py" -- sample 274 627 1052
+.venv/bin/python -B "$SKILL/scripts/check_review.py" sample
 ```
 
 - [封裝檢查](../tests/packed.py)核對貼圖、臉部綁定、相機與貨箱位置。[修訂內容](../tests/edition.py)檢查上屋、小船、招牌、官署材質和碼頭集合。
