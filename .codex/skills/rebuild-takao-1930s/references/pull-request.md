@@ -31,6 +31,9 @@
 
 ## 合併與清理
 
-用已驗證的提交 SHA 限定合併目標，例如 `gh pr merge "$PR" --merge --match-head-commit "$SHA"`，其中 `PR` 為 PR 編號，`SHA` 為已通過檢查的完整 `headRefOid`。若提交改變，重查差異與檢查結果。合併未完成時保留分支。
+本儲存庫已啟用 **Automatically delete head branches**（`delete_branch_on_merge`）。GitHub 在 PR 合併後處理遠端來源分支。只關閉 PR 不會觸發自動刪除。
 
-確認 PR 為 `MERGED` 並記下合併提交。切回 `main`，執行 `git fetch origin`、`git merge --ff-only origin/main`，核對本機與遠端並確認合併提交已在主版。按要求清理分支時，先確認仍指向已合併的提交，再刪除該遠端與本機工作分支。確認分支已移除，回報 PR、檢查結果、合併提交及同步狀態。
+1. **核對來源。** 記下 PR 編號 `PR`、來源分支 `branch`（`headRefName`）及已通過檢查的完整 `SHA`（`headRefOid`）。對本儲存庫的工作分支，在合併前後各查一次 `git ls-remote --heads origin refs/heads/main "refs/heads/$branch"`。合併前確認來源分支存在且指向該 SHA。若提交改變，重查差異與檢查結果。若來源是 fork，改查來源儲存庫的設定與分支，勿以 `origin` 的查詢結果推斷。
+2. **合併。** 執行 `gh pr merge "$PR" --merge --match-head-commit "$SHA"` 或以相同 SHA 限定合併請求。勿附加 `--delete-branch` 或手動刪除遠端分支。確認 PR 為 `MERGED` 並記下合併提交。未合併時保留分支。
+3. **驗證自動刪除。** 重查遠端。指令成功且只列出 `refs/heads/main` 表示來源分支已消失，可再查看 PR 時間軸的分支刪除紀錄。若稍候重查仍存在，核對來源儲存庫的自動刪除設定（本專案用 `gh api repos/twlongzai/kh-in-1930s --jq .delete_branch_on_merge`）、分支保護與儲存庫規則，保留分支並回報。查詢失敗時不能判定已刪除。
+4. **同步本機。** 執行 `git fetch --prune origin`、`git switch main`、`git merge --ff-only origin/main`，確認主版包含合併提交且與遠端一致。`--prune` 只清理失效的追蹤參照。清理本機分支前，確認它仍指向已合併的 SHA，再用 `git branch -d "$branch"`。若有額外提交則保留。回報 PR、必要檢查、合併提交、遠端自動刪除與本機同步結果。
