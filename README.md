@@ -1,6 +1,6 @@
 # 高雄街景・一九三〇｜考證修訂版
 
-**[播放 60 秒 4K 漫遊影片](outputs/Takao-1930-4K.mp4)**　 ·　[開啟 Blender 場景](outputs/Takao-1930.blend)　 ·　[閱讀考證筆記](refs/考證筆記.md)
+**[下載 60 秒 4K 漫遊影片](https://github.com/twlongzai/kh-in-1930s/releases/download/v1.0.0/Takao-1930-4K.mp4)**　 ·　[下載 Blender 場景檔](https://github.com/twlongzai/kh-in-1930s/releases/download/v1.0.0/Takao-1930.blend)　 ·　[閱讀考證筆記](refs/考證筆記.md)
 
 從高雄港上空進入堀江町與鹽埕町交界，沿亭仔腳看店鋪，再走過山下町與兩座官署。第 41 秒回到岸邊，兩名碼頭工人正要合力抬起木箱。
 
@@ -35,7 +35,7 @@
 
 ## 考證修訂版的場景與渲染
 
-[Blender 場景](outputs/Takao-1930.blend)以公尺為單位，內含相機、模型、動畫形態鍵及 50 張打包影像。可直接開啟編輯，無須安裝人物外掛。若要重建場景、試渲單格或重新輸出影片，請看[製作與驗證方式](src/README.md)。
+[Blender 場景](https://github.com/twlongzai/kh-in-1930s/releases/download/v1.0.0/Takao-1930.blend)以公尺為單位，內含相機、模型、動畫形態鍵及 50 張打包影像。可直接開啟編輯，無須安裝人物外掛。若要重建場景、試渲單格或重新輸出影片，請看[製作與驗證方式](src/README.md)。
 
 - **影像**　原生 3840 × 2160，每秒 24 格，共 1,440 格。VideoToolbox 編碼為 HEVC（hvc1），採用 Rec.709 原色與矩陣，保留 PNG 的 sRGB 傳遞曲線。
 - **渲染**　Blender 5.3.1 Cycles 使用 Apple M5 Ultra 的 Metal GPU 逐格渲染，每像素取樣 16 次，以 OpenImageDenoise 降噪。快門開啟時間為一格的 32%，切鏡兩側短暫固定機位，避免轉場拖影。
@@ -67,7 +67,8 @@
 - `rebuild` 從素材重建，`packed` 使用已封裝場景，兩者都從空的影格目錄開始。副本文件會以文字保留尚未產出的項目，成片後用 Skill 的 `scripts/refresh_links.py` 恢復有對應檔案的連結，並核對圖說。
 - `batch` 複製現有影片、影格、日誌及驗收資料，適合補格與重編碼。重新建模和渲染請在副本進行。詳細指令見[製作與驗證方式](src/README.md)。
 - Git 保留重建程式、素材、專案 Skill、史實文獻、十輪修改紀錄、三張預覽與九鏡離線對照頁。下載專案後，可直接用瀏覽器開啟 `outputs/九鏡修訂對照.html` 查看修訂前後的畫面。
-- 影片、Blender 場景、`frames/`、`logs/`、`checks/` 及 `previews/` 只保留在本機。文件中指向這些檔案的連結需有完整製作資料才能開啟。移機時請成套保留，只有 Git 版本時請依[製作說明](src/README.md)建立 `rebuild` 副本。
+- 4K 漫遊影片與 Blender 場景檔可從 [GitHub Release v1.0.0](https://github.com/twlongzai/kh-in-1930s/releases/tag/v1.0.0) 下載。
+- `frames/`、`logs/`、`checks/` 及 `previews/` 只保留在本機。文件中指向這些目錄的連結需有完整製作資料才能開啟。移機時請成套保留，只有 Git 版本時請依[製作說明](src/README.md)建立 `rebuild` 副本。
 
 ### 改善場景時同步更新史實與推論
 
