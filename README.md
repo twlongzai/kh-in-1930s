@@ -108,16 +108,24 @@ GitHub Actions 會在每次 `push` 時執行 [`tests/doc_links.py`](tests/doc_li
    ```
 
 4. **確認最新提交通過。** 在 PR 的 `Checks` 查看 `push` 和 `pull_request` 觸發的兩筆 `doc-links`。任一筆仍在執行或失敗時，GitHub 會阻擋合併。若失敗，在同一分支修正、重跑本機檢查、提交並 `git push`，原 PR 會自動更新。等兩筆都通過且 GitHub 顯示可合併，再按 **Merge pull request**。
-5. **同步與清理。** 確認 PR 顯示 `Merged` 後，在 GitHub 按 **Delete branch** 刪除遠端工作分支，再回到本機同步並刪除已合併的分支。
+5. **確認 GitHub 已自動刪除來源分支。** 本專案已啟用 **Automatically delete head branches**。PR 顯示 `Merged` 後，GitHub 會自動刪除本儲存庫的遠端來源分支，除非保護規則禁止刪除。只關閉 PR 不會觸發自動刪除。用下列指令查詢遠端，將範例分支換成這次的來源分支。
 
    ```sh
-   git switch main
-   git pull --ff-only origin main
+   git ls-remote --heads origin refs/heads/main refs/heads/docs/update-readme
+   ```
+
+   查詢成功且只列出 `refs/heads/main` 即可確認。若仍看到來源分支，稍候再查。若分支持續存在，請檢查儲存庫設定與分支保護規則，保留分支以便查明原因。
+
+6. **同步並清理本機。** GitHub 不會刪除本機分支。`git fetch --prune` 會清除失效的遠端追蹤資料。同步 `main` 後，再用 `-d` 刪除已合併的本機工作分支。
+
+   ```sh
    git fetch --prune origin
+   git switch main
+   git merge --ff-only origin/main
    git branch -d docs/update-readme
    ```
 
-> 請使用 `$rebuild-takao-1930s`，將這次變更整理到工作分支，執行本機檢查並建立 PR。確認最新提交的所有必要檢查通過後，合併至 `main`，同步本機並刪除工作分支。
+> 請使用 `$rebuild-takao-1930s`，將這次變更整理到工作分支，執行本機檢查並建立 PR。確認最新提交的所有必要檢查通過後，合併至 `main`，驗證 GitHub 已自動刪除遠端來源分支，再同步本機並清理已合併的本機工作分支。
 
 ### 改善場景時同步更新史實與推論
 
