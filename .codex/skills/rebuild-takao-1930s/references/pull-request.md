@@ -16,24 +16,31 @@
 - 用 `git add --` 逐一指定本次檔案，檢視 `git diff --cached` 並執行 `git diff --cached --check` 和 `python3 -B tests/doc_links.py`。連結檢查按 Git 索引列出檔名，讀取工作目錄中的文件。另查外部網頁、Release 下載與頁內錨點。副本內的 `tests/delivery.py` 檢查本機交付，無法判定哪些檔案會出現在 GitHub。
 - 依改動執行相關測試。提交時說明變更目的，記下 `git rev-parse HEAD`。若只要求本機提交，在此停止。
 
-## 建立 PR 與驗證
+## 建立 PR 與啟用 Auto-merge
 
-1. 推送工作分支（`git push -u origin HEAD`），以 `main` 為目標建立或更新 PR，列出變更與測試。記下 PR 編號及網址。以下查詢在工作分支分別執行。若 `--watch` 回傳非零結束碼，先查明是檢查尚未出現、執行失敗或查詢出錯，勿繼續合併。
+儲存庫已開啟 **Allow auto-merge**（`allow_auto_merge`），仍須對每個 PR 個別啟用。**只受託建立 PR 時，不要啟用自動合併。** 交付 PR 網址與必要檢查結果，保留工作分支。
 
-   ```sh
-   gh pr checks --required --watch
-   gh pr checks --required --json name,event,state,link
-   gh pr view --json number,url,state,baseRefName,headRefName,headRefOid,isDraft,mergeStateStatus
-   ```
+1. 推送工作分支（`git push -u origin HEAD`）。記下來源分支 `branch` 與完整提交 `SHA`。執行 `git ls-remote --heads origin refs/heads/main "refs/heads/$branch"`，確認來源存在且指向該提交。若來自 fork，改查來源儲存庫。
+2. 建立或更新以 `main` 為目標的 PR，說明變更與測試，記下編號 `PR`。核對來源儲存庫、分支、`headRefOid`、目標及差異。受託合併時，確認 PR 為 `OPEN`、非草稿，且提交與本機驗證的 `SHA` 一致。
+3. **在必要檢查尚未完成時啟用。** 用 GitHub 的 Auto-merge 功能，或執行 `gh pr merge "$PR" --auto --merge --match-head-commit "$SHA"`。使用合併提交，勿加 `--admin` 或 `--delete-branch`。若已可合併，CLI 可能立即合併。要求實測自動合併時，先確認檢查仍在等待或執行，記錄 `autoMergeRequest.enabledAt` 或 PR 時間軸的 `AutoMergeEnabledEvent`。
 
-2. 核對 PR 的來源分支、目標 `main`、最新 `headRefOid` 與本機提交。查看[文件連結檢查](https://github.com/twlongzai/kh-in-1930s/actions/workflows/doc-links.yml)的 `push` 與 `pull_request` 兩筆 `doc-links`，兩者都須為 `SUCCESS`。檢查尚未出現或仍在執行時，等待並重查。失敗時讀取日誌，依檔名與行號修正，在同一分支重測、提交並推送，重新核對最新提交。
-3. 只受託建立 PR 時，交付 PR 與檢查連結，保留分支。若也受託合併，必須確認 PR 已開啟、非草稿、所有必要檢查通過且 `mergeStateStatus` 為 `CLEAN`。僅無合併衝突不足以判定可合併。
+## 追蹤必要檢查與合併結果
 
-## 合併與清理
+以 PR 編號查詢，即使來源分支已刪除也能追查。若 `--watch` 回傳非零結束碼，分別查明檢查尚未出現、執行失敗或查詢出錯的原因。
 
-本儲存庫已啟用 **Automatically delete head branches**（`delete_branch_on_merge`）。GitHub 在 PR 合併後處理遠端來源分支。只關閉 PR 不會觸發自動刪除。
+```sh
+gh pr checks "$PR" --required --watch
+gh pr checks "$PR" --required --json name,event,state,link
+gh pr view "$PR" --json state,baseRefName,headRefName,headRefOid,autoMergeRequest,mergedAt,mergeCommit
+```
 
-1. **核對來源。** 記下 PR 編號 `PR`、來源分支 `branch`（`headRefName`）及已通過檢查的完整 `SHA`（`headRefOid`）。對本儲存庫的工作分支，在合併前後各查一次 `git ls-remote --heads origin refs/heads/main "refs/heads/$branch"`。合併前確認來源分支存在且指向該 SHA。若提交改變，重查差異與檢查結果。若來源是 fork，改查來源儲存庫的設定與分支，勿以 `origin` 的查詢結果推斷。
-2. **合併。** 執行 `gh pr merge "$PR" --merge --match-head-commit "$SHA"` 或以相同 SHA 限定合併請求。勿附加 `--delete-branch` 或手動刪除遠端分支。確認 PR 為 `MERGED` 並記下合併提交。未合併時保留分支。
-3. **驗證自動刪除。** 重查遠端。指令成功且只列出 `refs/heads/main` 表示來源分支已消失，可再查看 PR 時間軸的分支刪除紀錄。若稍候重查仍存在，核對來源儲存庫的自動刪除設定（本專案用 `gh api repos/twlongzai/kh-in-1930s --jq .delete_branch_on_merge`）、分支保護與儲存庫規則，保留分支並回報。查詢失敗時不能判定已刪除。
-4. **同步本機。** 執行 `git fetch --prune origin`、`git switch main`、`git merge --ff-only origin/main`，確認主版包含合併提交且與遠端一致。`--prune` 只清理失效的追蹤參照。清理本機分支前，確認它仍指向已合併的 SHA，再用 `git branch -d "$branch"`。若有額外提交則保留。回報 PR、必要檢查、合併提交、遠端自動刪除與本機同步結果。
+- 對照最新 `headRefOid` 與[文件連結檢查](https://github.com/twlongzai/kh-in-1930s/actions/workflows/doc-links.yml)。核對 `push` 和 `pull_request` 兩筆 `doc-links` 均為 `SUCCESS`。若只出現一筆，等另一筆出現並核對觸發事件。未觸發時檢查工作流程和合併衝突。
+- 失敗時讀取日誌，在同一分支修正、重測、提交並推送。更新 `SHA`，重新核對差異與檢查結果。若 PR 仍開啟且 Auto-merge 已停用，確認原因與合併授權後再啟用。
+- 等待 GitHub 完成合併，確認 `state` 為 `MERGED`，記錄合併提交與時間。驗證自動合併時，核對啟用紀錄、必要檢查完成時間與合併事件。單看 `MERGED` 無法判斷合併方式。尚未合併時保留分支。
+
+## 驗證自動刪除與同步本機
+
+本儲存庫已啟用 **Automatically delete head branches**（`delete_branch_on_merge`）。只關閉 PR 不會觸發自動刪除。驗證期間不要手動刪除遠端分支。
+
+1. **驗證自動刪除。** 重跑合併前的 `git ls-remote` 查詢。指令成功且只列出 `refs/heads/main` 表示來源分支已消失，可再查看 PR 時間軸的分支刪除紀錄。若稍候重查仍存在，核對來源儲存庫的自動刪除設定（本專案用 `gh api repos/twlongzai/kh-in-1930s --jq .delete_branch_on_merge`）、分支保護與儲存庫規則，保留分支並回報。查詢失敗時不能判定已刪除。
+2. **同步本機。** 執行 `git fetch --prune origin`、`git switch main`、`git merge --ff-only origin/main`，確認主版包含合併提交且與遠端一致。`--prune` 只清理失效的追蹤參照。清理本機分支前，確認它仍指向已合併的 SHA，再用 `git branch -d "$branch"`。若有額外提交則保留。回報 PR、必要檢查、自動合併與來源分支刪除紀錄、合併提交及本機同步結果。

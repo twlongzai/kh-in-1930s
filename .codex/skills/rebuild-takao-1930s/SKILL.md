@@ -19,7 +19,7 @@ description: 在 kh-in-1930s 逐鏡考證約 1930 年的高雄街景與港灣，
 | 從已封裝場景重渲整片 | 用 `packed`，通過場景、Metal 與代表格檢查後，依[正式製作](references/production.md)輸出 1,440 格。 |
 | 中斷續渲、重編碼或完整解碼驗證 | 先確認既有批次。續渲指定工作副本時可原地補格。保留正本、重編碼或執行會寫入紀錄的驗證時，先用 `batch` 複製，再從[既有影格檢查](references/production.md)開始。 |
 | 將完成的修訂版整合為主專案 | 依[整合與回復](references/integration.md)核對來源、備份、成套替換，再從主目錄和獨立副本驗收。 |
-| 提交專案變更、建立或合併 PR | 依 [Pull Request 流程](references/pull-request.md)操作。只要求提 PR 時，回報連結與檢查結果後停止。受託合併至 `main` 時，先確認最新提交的所有必要 `doc-links` 均通過。合併後驗證 GitHub 已自動刪除遠端來源分支，再同步本機。 |
+| 提交專案變更、建立或合併 PR | 依 [Pull Request 流程](references/pull-request.md)操作。只要求提 PR 時，不啟用 Auto-merge，回報連結與檢查結果後停止。受託合併至 `main` 時，在檢查期間為該 PR 啟用 Auto-merge。核對最新提交的兩筆 `doc-links`、合併結果與遠端來源分支自動刪除紀錄，再同步本機。 |
 
 若任務包含 Git 提交，先在主專案準備工作分支。只修改文件、Skill 或處理 PR 時，不必建立渲染副本、啟動 Blender 或替換本機成品。
 
