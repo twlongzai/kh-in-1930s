@@ -1,6 +1,6 @@
 ---
 name: rebuild-takao-1930s
-description: 在 kh-in-1930s 逐鏡考證約 1930 年的高雄街景與港灣，更新史實參考文獻，重建建築與人物動畫，使用 Blender Cycles + Metal 試渲、製作或驗收 4K 漫遊影片。適用於查進度、補格、重編碼、整合修訂版及追溯原 v1 的 Mac 漫遊流程。
+description: 在 kh-in-1930s 逐鏡考證約 1930 年的高雄街景與港灣，更新史實參考文獻，重建建築與人物動畫，使用 Blender Cycles + Metal 試渲、製作或驗收 4K 漫遊影片。適用於查進度、補格、重編碼、整合修訂版、追溯原 v1 的 Mac 漫遊流程，以及透過 Pull Request 提交本專案的變更並驗證 doc-links。
 ---
 
 # 重建 1930 年代高雄街景
@@ -19,6 +19,9 @@ description: 在 kh-in-1930s 逐鏡考證約 1930 年的高雄街景與港灣，
 | 從已封裝場景重渲整片 | 用 `packed`，通過場景、Metal 與代表格檢查後，依[正式製作](references/production.md)輸出 1,440 格。 |
 | 中斷續渲、重編碼或完整解碼驗證 | 先確認既有批次。續渲指定工作副本時可原地補格。保留正本、重編碼或執行會寫入紀錄的驗證時，先用 `batch` 複製，再從[既有影格檢查](references/production.md)開始。 |
 | 將完成的修訂版整合為主專案 | 依[整合與回復](references/integration.md)核對來源、備份、成套替換，再從主目錄和獨立副本驗收。 |
+| 提交專案變更、建立或合併 PR | 在主專案的 Git 工作分支依 [Pull Request 流程](references/pull-request.md)操作。合併至受保護的 `main` 前，確認最新提交的所有必要 `doc-links` 均通過。只要求提 PR 時，回報連結與檢查結果後停止。 |
+
+若任務包含 Git 提交，先在主專案準備工作分支。只修改文件、Skill 或處理 PR 時，不必建立渲染副本、啟動 Blender 或替換本機成品。
 
 ## 先定位專案與批次
 
@@ -61,7 +64,7 @@ uv pip check --python .venv/bin/python --offline
 
 記下腳本印出的絕對路徑。套件已快取時可在 uv venv 與 uv pip install 加 `--offline`。專案 Python 用 NumPy 與 Pillow，含 `bpy` 的腳本交給 Blender。執行前以 `pwd` 確認所在批次。
 
-`packed` 與 `rebuild` 的文件會標明來源版本，本專案的 Release 影片與場景下載連結改指副本的 `outputs/`，未帶入的產物先顯示為文字。成片後在副本執行 `python3 -B "$SKILL/scripts/refresh_links.py"`，只恢復已存在的目標。依[文獻流程](references/history.md)核對圖說、未產生項目與註記，再做交付檢查。準備把文件提交至 Git 時，依[整合流程](references/integration.md)核對公開連結。
+`packed` 與 `rebuild` 的文件會標明來源版本，本專案的 Release 影片與場景下載連結改指副本的 `outputs/`，未帶入的產物先顯示為文字。成片後在副本執行 `python3 -B "$SKILL/scripts/refresh_links.py"`，只恢復已存在的目標。依[文獻流程](references/history.md)核對圖說、未產生項目與註記，再做交付檢查。準備把文件提交至 Git 時，依 [Pull Request 流程](references/pull-request.md)核對公開連結。
 
 ## 渲染前確認 Metal
 
