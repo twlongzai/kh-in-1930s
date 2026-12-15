@@ -13,11 +13,12 @@
 /checks/
 /tests/cycles.png
 
-# 大型場景與成片另存，保留 README 圖片和製作筆記
+# 大型場景與成片另存，保留三張預覽、離線修訂對照和製作筆記
 /outputs/*
 !/outputs/九景預覽.jpg
 !/outputs/步行動作.jpg
 !/outputs/搬運動作.jpg
+!/outputs/九鏡修訂對照.html
 !/outputs/*.md
 
 # work 內的腳本和 MPFB 素材索引是重建輸入

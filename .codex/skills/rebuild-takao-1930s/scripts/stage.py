@@ -6,10 +6,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+from refresh_links import update
+
 PROJECT = Path(__file__).resolve().parents[4]
 COMMON = ("src", "assets", "tests", "refs", "README.md")
 PACKED = ("outputs/Takao-1930.blend", "logs/shots.txt", "logs/camera.txt",
-          "work/letters.png", "work/camera.txt")
+          "work/letters.png", "work/camera.txt", "work/signs.json")
 
 
 def main():
@@ -31,9 +33,11 @@ def main():
         files.extend(PACKED)
     elif args.mode == "batch":
         # Keep the original manifest and matching evidence, including render_source.
-        files.extend(("outputs", "logs", "frames", "work/letters.png", "work/camera.txt"))
-        if (root / "checks").is_dir():
-            files.append("checks")
+        files.extend(("outputs", "logs", "frames", "work/letters.png", "work/camera.txt", "work/signs.json"))
+        for item in ("checks", "previews", "work/labels.ffmeta", "work/scene.bin",
+                     "work/groups.json", "work/groups.txt"):
+            if (root / item).exists():
+                files.append(item)
         if not (root / "logs/production.json").is_file():
             parser.error("An existing batch needs logs/production.json")
     required = ["src/build.py", "src/production.py", "tests/packed.py", "tests/movie.py"]
@@ -42,7 +46,7 @@ def main():
     for item in files + required:
         if not (root / item).exists():
             parser.error(f"Missing project input: {root / item}")
-    for pattern in ("targets.py", "extract.py", "tree.json", "performers/*.py",
+    for pattern in ("targets.py", "extract.py", "tree.json", "performers/*.py", "performers/*.sh",
                     "facades/*.py", "freight/*.py"):
         files.extend(p.relative_to(root) for p in (root / "work").glob(pattern))
     # Do not let a writable snapshot contain links back to the source.
@@ -68,6 +72,8 @@ def main():
             shutil.copy2(src, target)
     for name in ("logs", "work", "outputs", "frames", "previews"):
         (dest / name).mkdir(exist_ok=True)
+    if args.mode != "batch":
+        update(dest, staging=True)
     print(dest)
 
 

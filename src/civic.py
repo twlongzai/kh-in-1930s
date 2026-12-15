@@ -190,9 +190,12 @@ def _gate(office):
                         ell((px,0,2.37),(.149,.149,.153),'eee8ce','glass',12)
                 mid=s*(x0+.931)
                 _b(mid,-.016,.558,1.289,.112,1.084,'c9bfa7','wood')
+                # NCPI state hall: panelled gates with a double row of lights.
                 for j in range(8):
                     xx=mid+(j-3.5)*.167
-                    _b(xx,-.044,.792,.036,.09,1.559,'e1d7ba','wood')
+                    _b(xx,-.064,1.306,.036,.09,.471,'e1d7ba','wood')
+                for j in (-1,0,1):
+                    _b(mid+j*.585,-.084,.613,.071,.062,.945,_WHITE,'wood')
                 for z in (.134,1.089,1.29,1.493):
                     _b(mid,-.062,z,1.261,.094,.061,_WHITE,'wood')
                 _b(s*11.85,0,.219,16.195,.286,.438,_STONE,'stone')
@@ -236,9 +239,13 @@ def _veranda():
     for side in (-1,1):
         for j in range(3):
             _b(side*(1.834+j*.501),-.246,9.492,.379,.062,.801 if j==1 else .579,'a69b82','stone')
-    _b(0,-.24,9.48,2.88,.071,.824,'807661','stone')
-    for i in range(13):
-        _b((i-6)*.198,-.294,9.48,.054,.058,.709,_WALL,'stone')
+    # The photograph shows a recessed rectangular field edged by two
+    # slim vertical recesses, without full-height bars or legible lettering.
+    _b(0,-.24,9.48,2.33,.071,.824,'938671','stone')
+    for side in (-1,1):
+        _b(side*1.397,-.246,9.48,.184,.062,.824,'90846f','stone')
+        _b(side*1.168,-.29,9.48,.072,.071,.917,_WHITE,'stone')
+        _b(0,-.29,9.48+side*.422,2.403,.071,.073,_WHITE,'stone')
     _b(0,-.078,10.134,6.723,.397,.081,_WHITE,'stone')
 
 def hall():
@@ -291,7 +298,7 @@ def office():
                 _b((i-n*.5)*step,-.057,2.256,.127,.211,3.451,_EAVE,'wood')
     # The printed photographs show a rough, dark, rendered brick centre block.
     _b(0,6.449,.292,5.623,13.149,.588,_STONE,'stone')
-    _b(0,6.44,4.289,5.357,12.874,7.495,'938778','plaster')
+    _b(0,6.44,4.289,5.357,12.874,7.495,'827769','plaster')
     with at((0,6.462,7.883),pi/2):
         _hip(0,0,0,13.233,5.555,1.729)
     for y,ang in ((0,0),(12.859,pi)):
@@ -303,7 +310,18 @@ def office():
                 _window(j*1.385,0,6.432,.981,2.408,'bcae92',rng,2,True)
             for side in (-1,1):
                 _b(side*2.636,-.013,4.298,.142,.191,7.42,_SILL,'stone')
-    _door(0,2.14,.446,2.79,'745941')
+    # NCPI first city office: a dark open entrance below a glazed transom.
+    # Only the forepart is reconstructed. The dark recess masks the shell.
+    _b(0,-.028,1.842,2.14,.046,2.79,'211f1d','dark')
+    for s in (-1,1):
+        _b(s*1.012,-.147,1.842,.123,.289,2.79,'735941','wood')
+        _b(s*.944,-.131,1.59,.043,.213,2.283,'4d3c2d','wood')
+    _b(0,-.135,.443,1.916,.293,.041,_SILL,'stone')
+    _b(0,-.123,2.975,1.94,.033,.459,'403d36','glass')
+    for j in range(-4,5):
+        _b(j*.225,-.163,2.975,.052 if j==0 else .027,.074,.472,_WOOD,'wood')
+    for z in (2.739,2.974,3.212):
+        _b(0,-.173,z,1.955,.081,.029 if z==2.974 else .068,_WOOD,'wood')
     for i in range(3):
         _b(0,-.234-(2-i)*.32,.105+i*.14,2.18,.395,.154,_SILL,'stone')
     # Shallow gabled timber hood braced directly back to the wall.

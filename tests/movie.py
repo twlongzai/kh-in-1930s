@@ -54,7 +54,12 @@ vui=json.loads(sp.check_output(['ffprobe','-v','error','-f','hevc','-show_stream
 for k in ('color_primaries','color_space','color_transfer','color_range'):assert s[k]==vui[k]
 print('PNG sRGB, MP4 + HEVC VUI agree:',s['color_primaries'],s['color_space'],s['color_transfer'],s['color_range'])
 chapters=info['chapters'];cuts=[192,384,552,744,864,984,1128,1272]
-assert len(chapters)==9
+expected = [
+    '高雄港與市街', '堀江町與鹽埕町', '亭仔腳・騎樓商店', '山下町通', '原打狗公館・高雄州廳',
+    '湊町・第一代高雄市役所', '碼頭鐵道・合力搬運', '榮町・肥料工場', '泊地・小船與蒸汽貨輪',
+]
+assert [c['tags']['title'] for c in chapters] == [f'{i:02}　{label}' for i,label in enumerate(expected,1)]
+assert '3D 推想復原' in info['format']['tags']['comment']
 for entry,start,end in zip(chapters,[0]+cuts,cuts+[1440]):
     assert abs(float(entry['start_time'])-start/24)<.001 and abs(float(entry['end_time'])-end/24)<.001
     print(entry['start_time'],entry['tags']['title'])

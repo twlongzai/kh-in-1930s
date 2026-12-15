@@ -8,7 +8,7 @@ sys.path.insert(0, str(here.parents[1]/'src'))
 from common import gpu
 
 s = bpy.context.scene
-assert '臨港線・抬運' in bpy.data.collections, 'Open outputs/Takao-1930.blend first'
+assert '碼頭鐵道・抬運' in bpy.data.collections, 'Open outputs/Takao-1930.blend first'
 gpu(s)
 s.cycles.samples = 5
 s.render.resolution_percentage = 25

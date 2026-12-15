@@ -106,7 +106,17 @@ def adapt(o,seed,female):
     skin[vids[codes==10]]=True;fabric[vids[codes==8]]=True
     x,y,z=((orig-chin)@rot).T
     brow=fabric&(y<-.059)&(z<.134)&(z>.115)&(abs(x)<.059)
-    hide=ids[(skin|brow)[ids]]
+    replace=skin|brow
+    # The 1941 portrait records one individual's spectacles, not an issue
+    # accessory. Hide the old metal rims with the source face; the visor's
+    # hardware is above 0.15 m. Keep the bound head mesh intact.
+    if original.shape_keys and original.shape_keys.name.split()[-1]=='police':
+        metal=np.zeros(len(orig),bool)
+        metal[vids[codes==6]]=True
+        rims=metal&(z>.075)&(z<.14)
+        assert rims[ids].any(), o.name
+        replace |= rims
+    hide=ids[replace[ids]]
     assert len(hide)>80, (o.name,len(hide))
     vg=o.vertex_groups.new(name='Replaced skin');vg.add(hide.tolist(),1.,'REPLACE')
     mask=o.modifiers.new('Keep headwear and spectacles','MASK');mask.vertex_group=vg.name;mask.invert_vertex_group=True

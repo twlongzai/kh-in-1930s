@@ -48,7 +48,7 @@ def animate(s):
             fc.update()
     s.frame_set(1)
     s.render.filepath='//../frames/####'
-    s['edition']='初版 • 1930 高雄市街與港灣 • Cycles Metal'
+    s['edition']='初版考證修訂 • 約 1930 年高雄街景・3D 推想復原 • Cycles Metal'
     s['motion']='24 fps, 1440 time samples. No external cache or driver.'
 
 def save(s,out):

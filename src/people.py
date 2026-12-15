@@ -134,6 +134,14 @@ def _face(role,rng,skin,hat,coat):
             for i in range(12):
                 t=TAU*i/12
                 rod((.221*cos(t),.221*sin(t),.003),(.023*cos(t),.023*sin(t),.118),.002,'af8448',B,4)
+        elif hat=='quay':
+            # Takao bean-cake postcard, second man from left. Retain the field
+            # hat's six rings and woven binding; flare the brim and taper the crown.
+            cloth=rng.choice(['dbcdad','d1b781','bb9c60'])
+            # Fold the first two rings into the hollow underside of the crown.
+            loft([(.070,.073,.089,0,0),(.020,.095,.110,0,0),(-.004,.201,.207,0,0),
+                  (.029,.105,.118,0,0),(.083,.083,.095,0,0),(.108,.047,.054,0,0)],cloth,B,18,.009)
+            loft([(.084,.084,.096,0,0),(.091,.074,.084,0,0)],tint(cloth,.88),B,18)
         elif hat in ('panama','field','cloche'):
             w={'panama':.139,'field':.175,'cloche':.115}[hat]
             cloth=rng.choice(['dbcdad','d1b781','bb9c60']) if hat!='cloche' else tint(coat,.89)
@@ -259,13 +267,19 @@ def person(seed=0,role='worker'):
                 for j in range(3):
                     rod((-.025,-.076+j*.012,.088+j*.005),(.025,-.076+j*.012,.088+j*.005),.0025,'54473b',F,4)
         if manual or skirt or boots:
-            tube(ankle,knee,[(-.07,.034),(.06,.038),(.35,.046),(.64,.061),(.86,.054),(1.14,.052)],
-                 shoes if boots else skin,F if boots else S,10)
             if boots:
-                tube(ankle,knee,[(.84,.062),(.89,.065),(.94,.063)],DARK,F)
+                # Plate 9 of the 1920 uniform chart shows full-length light
+                # trousers over dark footwear. Keep all three shin sections
+                # and their counts for the existing limb and pose bindings.
+                tube(ankle,knee,[(-.07,.038),(-.01,.041),(.02,.045),(.05,.047),(.09,.048),(.12,.047)],shoes,F,10)
+                tube(ankle,knee,[(-.041,.077),(-.023,.079),(.010,.077)],tint(slacks,.95),F,10,.018)
+            else:
+                tube(ankle,knee,[(-.07,.034),(.06,.038),(.35,.046),(.64,.061),(.86,.054),(1.14,.052)],skin,S,10)
         if not skirt:
-            cut=.87 if boots else rng.uniform(.52,.88) if manual else 0
-            if manual or boots:
+            if boots:
+                tube(ankle,knee,[(-.018,.076),(.087,.079),(.20,.071),(.87,.075),(1.085,.077)],slacks,F,12,.028)
+            elif manual:
+                cut=rng.uniform(.52,.88)
                 tube(ankle,knee,[(cut,.08),(cut+.042,.085),(cut+.06,.078),(1.02,.085),(1.12,.077)],slacks,F,12,.045)
             else:
                 tube(ankle,knee,[(-.035,.077),(.037,.076),(.071,.068),(.13,.080),(.48,.075),(.86,.072),(.92,.077),(1.06,.072)],slacks,F,12,.034)

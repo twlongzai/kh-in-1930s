@@ -5,7 +5,7 @@ import bpy
 
 assert bpy.app.background, 'This test resets the Blender scene. Run with -b.'
 scene = bpy.context.scene
-group = bpy.data.collections.get('臨港線・抬運')
+group = bpy.data.collections.get('碼頭鐵道・抬運')
 assert group is not None, 'Open outputs/Takao-1930.blend first'
 porter = next(o for o in scene.objects if o.get('group_index', -1) == 235)
 if porter.name not in group.objects:

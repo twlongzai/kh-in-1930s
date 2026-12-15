@@ -73,7 +73,7 @@ def district():
         tree(-55.1,y,162+i,r.uniform(6,9),False)
     for i,y in enumerate([-20,-13,-7,3,7,12,20,24,36,45,53,62,74,85]):
         human(-69.45 if i%3 else -60.1,y,['lady','worker','teacher','merchant','gentry','clerk','police','student','doctor','farmer','merchant','lawyer','clerk','police'][i],pi*(i%2)+.28)
-    put('自轉車',-69.8,-2,0,1.675,street.bike,3)
+    put('自轉車',-73.28,-2,.13,1.58,street.bike,3)
     put('荷車',-69.1,15,0,1.64,people.cart,2)
     if Path('src/civic.py').exists():
         import civic
@@ -88,13 +88,13 @@ def docks():
     for i in range(-8,9):
         put('碼頭・貨棧 '+str(i),25*i,-65,0,0,port.quay,[0,1,2,3,4,6,1,3,0,1,2,7,4,0,1,2,3][i+8]+12*(i+8))
     for i,x in enumerate([-190,-158,-125,-93,-45,-15,18,49,80,173,204]):
-        put('煉瓦倉庫 '+str(i),x,-52.2,0,0,port.warehouse,i)
+        put('岸壁上屋 '+str(i),x,-52.2,0,0,port.warehouse,i)
     put('榮町・肥料工場',124,-52,0,0,port.factory,0)
     for i,x in enumerate([-137.5,12.5,162.5]):
         with group('繫泊貨輪 '+str(i),(x,-72,-1.65)):
             port.steamer(i);port.moor(7,-12.5)
     for i,(x,y,a) in enumerate([(-84,-69,.05),(-65,-68,-.15),(-43,-75,.36),(58,-68,-.07),(75,-72,.32),(89,-76,-.84),(-22,-98,-.62),(-62,-125,.2),(107,-109,-.5),(134,-160,-.23),(-148,-212,.31),(-176,-119,1)]):
-        put('漁船 '+str(i),x,y,-1.65,a,port.fishing,i)
+        put('小船 '+str(i),x,y,-1.65,a,port.fishing,i)
     for j in range(5):put('錨地',-290+j*148,-230-j%3*74,-1.65,.34-j*.13,port.steamer,j+2)
     for i,x in enumerate([-81,-75,-53,-40,-33,-19,-16,-10,-4,3,7,12,22,28,31,37,44,51,59,71,86,92,98,106,112,118,131,139,144]):
         human(-20 if x==-19 else x,(-58.25 if x==-19 else -61.30 if x in (-10,92,106,118) else -61.93 if i%2 else -58.59),['worker','porter','rail','sugar','worker','clerk','merchant','builder'][i%8],(-1)**i*1.57,.01)

@@ -73,7 +73,7 @@ def age(ocean):
     return m
 
 def apply(s):
-    freight._legacy('貨輪 • 鉚釘、舷窗與盤索',hardware,bpy.data.collections['臨港線・抬運'])
+    freight._legacy('貨輪 • 鉚釘、舷窗與盤索',hardware,bpy.data.collections['碼頭鐵道・抬運'])
     old=bpy.data.materials['06  Metal'];m=age(old)
     for o in list(s.objects):
         if o.get('source_name','').startswith('繫泊貨輪'):
@@ -89,7 +89,7 @@ def apply(s):
             o.material_slots[0].material=mat
     # A tiny wave-driven pitch about each fishing boat's long axis.
     for o in s.objects:
-        if not o.get('source_name','').startswith('漁船 '):continue
+        if not o.get('source_name','').startswith('小船 '):continue
         i=int(o['group_index'])
         z=o.location.z
         for frame in range(-6,1460,10):

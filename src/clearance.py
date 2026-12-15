@@ -17,7 +17,7 @@ def category(label):
     if key=='人物':return '人物'
     if key in ('棧橋荷車','荷車','自轉車'):return '車輛'
     if key=='碼頭':return '碼頭貨物、軌道與機具'
-    if key in ('漁船','繫泊貨輪','錨地'):return '船舶及纜繩'
+    if key in ('小船','繫泊貨輪','錨地'):return '船舶及纜繩'
     if key in ('配電','椰樹','行道樹'):return '配電及樹木'
     if key in ('岸線','雨溝與石緣','山海'):return '地面及地形'
     return '建築與附屬物'

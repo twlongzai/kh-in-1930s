@@ -1,67 +1,121 @@
-# 場景製作與驗證
+# 考證修訂版的場景製作與驗證
 
-[返回專案首頁](../README.md)　 ·　[編輯完整場景](../outputs/Takao-1930.blend)　 ·　[播放影片](../outputs/Takao-1930-4K.mp4)
+[返回專案首頁](../README.md)　 ·　[編輯完整場景](../outputs/Takao-1930.blend)　 ·　[播放影片](../outputs/Takao-1930-4K.mp4)　 ·　[逐鏡史實與推論](../refs/史實參考文獻.md)
 
-專案只有一套 Blender 場景。相機、日光、店面、地面、人物、搬運及漁船動畫都儲存在同一檔案中。開啟後可直接拖曳時間軸，或以 Blender 的相機視角播放。第 274 格適合看行人，第 1052 格可看兩名搬運工。
+主專案只有一套正式場景。相機、日光、店面、地面、人物、搬運及小船動畫都在同一個 Blender 檔案中。開啟後可直接拖曳時間軸。第 274 格看行人，第 627 格看右起「金物店」與直書「細工製造」，第 1052 格看兩名搬運工。
 
-## 本機環境
+## 從主目錄檢查現有成果
 
-本機主要專案目錄為 `~/projects/confludata/kh-in-1930s`。以下指令皆從該目錄執行。製作環境為 Apple Silicon、Blender 5.3.1、Python 3.13，以及含 VideoToolbox 的 FFmpeg 和 ffprobe。重建招牌需要 macOS 的宋體字型。已附的虛擬環境與素材可直接使用。
+本機使用 Apple Silicon、Blender 5.3.1、Python 3.13、支援 VideoToolbox 的 FFmpeg 和 ffprobe。重建招牌需要 macOS 的宋體字型。以下各節沿用同一個 zsh 環境。先在主專案或工作副本的根目錄開啟終端機。下方指令使用目前目錄作為來源，不會切往另一份場景。
 
 ```zsh
-cd ~/projects/confludata/kh-in-1930s
+set -eo pipefail
+PROJECT="$HOME/projects/confludata/kh-in-1930s"
+SKILL="$PROJECT/.codex/skills/rebuild-takao-1930s"
+SOURCE="$PWD"
 export BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
-source .venv/bin/activate
+export PYTHONDONTWRITEBYTECODE=1
+takao_scene() {
+  "$BLENDER" -b --factory-startup --disable-autoexec outputs/Takao-1930.blend --python-exit-code 1 -P "$@"
+}
+test -f "$SOURCE/src/production.py"
+pwd
+uv pip check --python .venv/bin/python --offline
+.venv/bin/python -B "$SKILL/scripts/status.py" --movie
+python3 -B "$SKILL/scripts/check_history.py" --final
+.venv/bin/python -B tests/delivery.py
+```
+
+這組指令只讀現有成品。若只有 Git 版本中的原始碼和素材，請跳過末四行，依下一節建立 `rebuild` 副本。若要逐張驗證全部 PNG 和 Metal 輸出紀錄，另執行 `.venv/bin/python -B "$SKILL/scripts/status.py" --ready`，會讀取約 35.9 GB。
+
+## 選擇副本
+
+| 模式 | 副本用途 | 隨附資料 |
+|---|---|---|
+| `packed` | 試渲或原樣重渲 | 已封裝場景、招牌字圖與字樣清單、相機和鏡頭表。正式影格目錄為空。 |
+| `rebuild` | 改模型、人物、動作或從素材重建 | 原始碼、素材、測試、製作工具和文獻。需先建立場景。 |
+| `batch` | 續渲、重新編碼或完整驗收 | 既有場景、成片、影格、渲染清單、日誌、預覽及驗收資料。 |
+
+新副本放在主專案外。依需要改第一行。接續已存在的副本時，直接進入其目錄，不需重做這一步。
+
+```zsh
+mode=packed
+BATCH="$(mktemp -d "$PROJECT/../takao-run.XXXXXXXX")/scene"
+python3 -B "$SKILL/scripts/stage.py" "$mode" "$BATCH" --source "$SOURCE"
+cd "$BATCH"
+uv venv --python 3.13 .venv
+uv pip install --python .venv/bin/python -r src/requirements.txt
 uv pip check --python .venv/bin/python --offline
 ```
 
-換機後若需建立 Python 環境，可執行 `uv venv --python 3.13 .venv` 與 `uv pip install -r src/requirements.txt`。一般 Python 負責網格生成、影格檢查和編碼，含有 `bpy` 的腳本由 Blender 執行。
+一般 Python 負責網格生成、影格檢查和編碼，含有 `bpy` 的腳本交給 Blender。資料夾不含主專案的虛擬環境或 Skill。以下產生檔案的步驟都在新副本執行。
 
-## 先確認場景與 Metal
+## 測試 Metal 與從素材重建
+
+需要建模或渲染時先測試 Metal。Swift 應讀回綠色三角形，Blender 應顯示 `METAL True`、`CPU False` 並通過測試圖檢查。
 
 ```zsh
-"$BLENDER" -b --factory-startup --disable-autoexec outputs/Takao-1930.blend --python-exit-code 1 -P tests/packed.py
-"$BLENDER" -b --factory-startup --disable-autoexec outputs/Takao-1930.blend --python-exit-code 1 -P src/render.py -- preview 50 16 274 627 1052
+xcrun swift tests/MetalProbe.swift 2>&1 | tee logs/metal-probe.log
+"$BLENDER" -b --factory-startup --disable-autoexec --python-exit-code 1 -P tests/cycles.py 2>&1 | tee logs/blender-metal.log
 ```
 
-試渲參數依序為解析度百分比、每像素取樣數和格號。檔案會放進 [previews](../previews/)，不會改動正式影格。渲染腳本只啟用 Metal 裝置。測試如需單獨檢查 Metal，可執行 `xcrun swift tests/MetalProbe.swift` 或以空白啟動參數執行 `"$BLENDER" -b --factory-startup --python-exit-code 1 -P tests/cycles.py`。
-
-## 從素材重建場景
-
-[場景生成](takao.py)和[幾何工具](geo.py)建立基本街廓、港灣、行人與招牌。尺度為公尺，X 正向朝東、Y 正向朝北，Z 軸向上。[相機路線](camera.py)在第七段直接讀取[搬運動作](freight.py)的跟拍軌跡。
+**以下兩行只在 `rebuild` 副本執行。** 先把 `refs/史實參考文獻.md` 存一份獨立快照。每次修改或重建都要更新同批文獻，逐鏡核對史料、推論、場景設計及未確定之處。
 
 ```zsh
 src/make.sh
-src/build.sh --out work/rebuilt/Takao-1930.blend
+src/build.sh
 ```
 
-第一行在 [work](../work/) 產生網格、分組、字圖和相機資料，並更新 [logs](../logs/) 的鏡頭表。第二行讓 Blender 從空白場景開始，透過 [blend.py](blend.py) 建立模型與光線，再由 [build.py](build.py) 一次加入街屋細節、車轍、人物表演和碼頭貨運，最後封裝 50 張影像。此例將重建結果另存到工作目錄。若省略 `--out`，便會覆寫正式場景 [outputs/Takao-1930.blend](../outputs/Takao-1930.blend)。
+[場景生成](takao.py)與[幾何工具](geo.py)建立街廓、港灣、人物和招牌。尺度為公尺，X 正向朝東，Y 正向朝北，Z 軸向上。[相機路線](camera.py)在第七段讀取[搬運動作](freight.py)的跟拍軌跡。第一行在 [work](../work/) 產生網格、分組、字圖和相機資料，並更新 [logs](../logs/) 的鏡頭表。現行值為 572 組、3,459,864 個三角形及 61 筆招牌資料。
 
-表面素材在 [assets](../assets/)，臉型與膚色資料在 [assets/head](../assets/head/)，來源見[材質表](../refs/材質表.md)。新建工作目錄只需複製 `src`、`assets`、`tests` 並備妥 Python 環境，即可執行上述建模流程。
+第二行從空白場景開始，透過 [blend.py](blend.py) 建立模型與光線，再由 [build.py](build.py) 加入立面、車轍、人物表演和碼頭貨運，封裝 50 張影像並寫入 `outputs/Takao-1930.blend`。表面素材在 [assets](../assets/)，臉型與膚色在 [assets/head](../assets/head/)，來源見[材質表](../refs/材質表.md)。只想另存模型可指定 `src/build.sh --out work/rebuilt/Takao-1930.blend`，下節驗收仍以副本的正式場景為準。
 
-## 正式影格、影片與預覽
+## 重開模型與試渲
+
+在 `packed` 或已建好的 `rebuild` 副本執行。最後一行將原生 4K 代表格存入新的 `checks/sample/`。若名稱已使用，請另取名稱。只驗證場景時可省略最後一行。
 
 ```zsh
-.venv/bin/python src/production.py 3 16
-.venv/bin/python src/finish.py
-.venv/bin/python src/proofs.py
+takao_scene tests/packed.py 2>&1 | tee logs/reopen.log
+takao_scene tests/edition.py 2>&1 | tee logs/edition.log
+takao_scene tests/packed_people.py 2>&1 | tee logs/packed-people.log
+takao_scene tests/quay_clearance.py 2>&1 | tee logs/quay-clearance.log
+takao_scene tests/gait.py 2>&1 | tee logs/gait.log
+takao_scene tests/gait_final.py 2>&1 | tee logs/gait-final.log
+takao_scene "$SKILL/scripts/review.py" -- sample 274 627 1052
 ```
 
-[production.py](production.py) 以三個 Blender 程序分批渲染，每像素 16 次取樣。正式輸出共 1,440 張 4K PNG，約占 35.9 GB。若所有影格都已就緒，續渲會顯示 `0 pending`。若場景或取樣數有變，請另用工作目錄，或先把既有 `frames` 和對應的 `logs` 留存，再為新場景生成鏡頭表與影格，避免混用不同批次。
+- [封裝檢查](../tests/packed.py)核對貼圖、臉部綁定、相機與貨箱位置。[修訂內容](../tests/edition.py)檢查上屋、小船、招牌、官署材質和碼頭集合。
+- [步態](../tests/gait.py)與[最終網格](../tests/gait_final.py)檢查腳掌接地和行人碰撞。[巡查與草帽](../tests/packed_people.py)及[軌道淨空](../tests/quay_clearance.py)涵蓋巡查的帽簷、眼鏡和兩名抬工在 144 個整格的相交測試。
+- 低解析度試看可用 `takao_scene src/render.py -- preview 50 16 274 627 1052`，依序指定解析度百分比、每像素取樣數和格號。輸出在 [previews](../previews/)，同格會覆寫。要檢查握把可執行 `takao_scene "$SKILL/scripts/review.py" -- dock 1007 1024 1112 --grips`。
 
-[finish.py](finish.py) 用第 1 至 1,440 格建立 HEVC 影片與九個章節。[proofs.py](proofs.py) 從成片擷取九景、步態和搬運預覽。兩個步驟都會更新 [outputs](../outputs/) 中的同名檔案。
+## 正式渲染與驗收
 
-## 驗證方式
+新製作先通過試渲及文獻檢查。中斷的 `batch` 副本先執行 `.venv/bin/python -B "$SKILL/scripts/status.py" --check-resume`，查明影格來源和完整性。**只有新渲染或確有缺格時**才執行下一行。場景、取樣、渲染程式或設定有變時請另開空批次。
 
 ```zsh
-"$BLENDER" -b --factory-startup --disable-autoexec outputs/Takao-1930.blend --python-exit-code 1 -P tests/gait_final.py
-.venv/bin/python tests/movie.py | tee logs/movie.log
-.venv/bin/python tests/delivery.py
+.venv/bin/python -u src/production.py 3 16 2>&1 | tee -a logs/production.log
 ```
 
-- [場景檢查](../tests/packed.py)核對相對路徑、50 張內嵌貼圖、臉部動畫、相機與貨箱位置。
-- [步態檢查](../tests/gait_final.py)依正式場景的網格檢查腳掌接地，以及行人與周圍人物、建築和樹木的交叉情形。
-- [成片檢查](../tests/movie.py)逐格讀取 PNG 的 Cycles 資料，完整解碼影片，核對時間、章節、切點、亮度與色彩。
-- [交付檢查](../tests/delivery.py)核對文件連結、預覽、場景雜湊與正式影格目錄。[重建比對](../logs/rebuild-check.log)記載獨立重建後的街道及碼頭畫面差異。
+[production.py](production.py) 使用三個 Blender 程序、每像素 16 次取樣。已有完整影格時直接從以下步驟開始。[finish.py](finish.py) 寫入 HEVC 影片與九章，[proofs.py](proofs.py) 擷取九景、步態和搬運預覽。完整[影片測試](../tests/movie.py)會更新影格 CSV 和 ffprobe 資訊。
 
-正式 PNG 保留渲染時的原始檔名與時間資訊。[渲染設定](../logs/production.json) 的 `scene` 與 `sha256` 對應目前可編輯的場景，`render_source` 保留這批影格輸出當時的來源檔名和雜湊。渲染時的紀錄只供查考，執行程式不需依照當時的絕對路徑尋找檔案。
+```zsh
+.venv/bin/python -B "$SKILL/scripts/status.py" --ready
+.venv/bin/python src/finish.py 2>&1 | tee logs/encode.log
+.venv/bin/python src/proofs.py 2>&1 | tee logs/proofs.log
+.venv/bin/python tests/movie.py 2>&1 | tee logs/movie.log
+python3 -B "$SKILL/scripts/refresh_links.py"
+```
+
+恢復連結後逐鏡對照本批次畫面，核對圖說、文獻與兩份 README，移除未製作項目的暫存標記。副本若另有九鏡離線對照頁，可執行 [tests/viewer.zsh](../tests/viewer.zsh) 用 Chrome 測試桌面與窄螢幕。最後執行[交付檢查](../tests/delivery.py)。
+
+```zsh
+python3 -B "$SKILL/scripts/check_history.py" --final
+.venv/bin/python -B "$SKILL/scripts/status.py" --movie
+.venv/bin/python -B tests/delivery.py
+```
+
+## 版本與查驗紀錄
+
+[十輪修改紀錄](../outputs/十輪修改紀錄.md)和[九鏡差異](../logs/rebuild-check.log)對照整合前的初版和目前的考證修訂版。`checks/history/` 保留當時文獻原稿，快照中的相對連結以 `refs/` 為起點。整合後另存[主目錄九鏡試渲](../logs/integration/pixels.log)與[獨立重建結果](../logs/integration/rebuild.log)。
+
+場景沿用產製時的 `初版考證修訂` 標記。[渲染設定](../logs/production.json) 的 `scene` 與 `sha256` 對應這個封裝檔。全部正式 PNG 由它直接渲染，沒有轉封裝用的 `render_source` 欄位。原始 PNG 與製作日誌中的絕對路徑記載當時位置，程式從目前專案讀取檔案。請勿為改名重存已驗收的 Blender 場景，否則會改變雜湊。

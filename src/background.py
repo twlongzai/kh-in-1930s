@@ -133,17 +133,20 @@ def _house(x,y,z,rng):
 
 def _lighthouse():
     white='e1ddd0'
-    for z,h,r,rr,c,n in [(0,4.2,3.07,2.91,white,8),(4.2,5.87,2.38,1.84,white,8),
-                          (10.07,.54,1.91,2.69,white,16),(10.61,.36,2.69,2.69,white,16),
-                          (10.97,.66,1.74,1.72,white,16),(11.63,2.31,1.65,1.65,'768487',16),
-                          (13.94,.18,1.85,1.85,'373633',16),(14.12,.92,1.76,.43,'292b2c',16),
-                          (15.04,.17,.44,.24,'28282a',12)]:
+    # Before the reported post-war extension. Keep the adjoining service
+    # building intact. Dimensions between the octagon and cap are estimates.
+    pale='d5d1c3'
+    for z,h,r,rr,c,n in [(0,4.2,3.07,2.91,white,8),(4.2,2.92,2.32,1.87,white,8),
+                         (7.12,.45,1.91,2.55,white,16),(7.57,.28,2.55,2.55,white,16),
+                         (7.85,.44,1.64,1.57,white,16),(8.29,1.72,1.51,1.51,'768487',16),
+                         (10.01,.15,1.68,1.68,pale,16),(10.16,.69,1.62,.41,pale,16),
+                         (10.85,.15,.42,.23,pale,12)]:
         rod((0,0,z),(0,0,z+h),r,c,'plaster' if c==white else 'metal',n,rr)
     for i in range(12):
         t=i*pi/6;u=(i+1)*pi/6
-        rod((1.65*cos(t),1.65*sin(t),11.6),(1.65*cos(t),1.65*sin(t),13.97),.049,'373b39','metal',5)
-        rod((2.61*cos(t),2.61*sin(t),10.93),(2.61*cos(t),2.61*sin(t),11.94),.049,'373b39','metal',5)
-        rod((2.61*cos(t),2.61*sin(t),11.94),(2.61*cos(u),2.61*sin(u),11.94),.062,'373b39','metal',5)
+        rod((1.51*cos(t),1.51*sin(t),8.28),(1.51*cos(t),1.51*sin(t),10.03),.049,pale,'metal',5)
+        rod((2.46*cos(t),2.46*sin(t),7.83),(2.46*cos(t),2.46*sin(t),8.81),.049,pale,'metal',5)
+        rod((2.46*cos(t),2.46*sin(t),8.81),(2.46*cos(u),2.46*sin(u),8.81),.062,pale,'metal',5)
     box((0,4.82,2.05),(12.41,6.33,4.22),white,'plaster')
     box((0,4.82,4.21),(12.71,6.55,.36),'c1b6a0','stone')
     for i in (-2,-1,0,1,2):

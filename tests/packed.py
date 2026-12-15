@@ -17,7 +17,7 @@ for face in a:
         assert face.data.shape_keys.animation_data.action_slot==face.parent.data.shape_keys.animation_data.action_slot
 assert len([i for i in bpy.data.images if i.packed_file])==50
 assert not [i.name for i in bpy.data.images if i.source=='FILE' and not i.packed_file]
-assert s.get('edition','').startswith('初版')
+assert '考證修訂' in s.get('edition','') and '3D 推想復原' in s['edition']
 assert len(s.objects)==787
 for im in bpy.data.images:
     if im.source!='FILE':continue

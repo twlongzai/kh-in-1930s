@@ -17,7 +17,8 @@ def sha256(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 out = root / 'outputs'
-docs = [root / 'README.md', root / 'src/README.md', *sorted((root / 'refs').glob('*.md'))]
+docs = [root / 'README.md', root / 'src/README.md', *sorted((root / 'refs').glob('*.md')),
+        *sorted(out.glob('*.md'))]
 count = 0
 for doc in docs:
     for url in re.findall(r'\]\(([^)]+)\)', doc.read_text()):
@@ -32,7 +33,7 @@ meta = json.loads((logs / 'production.json').read_text())
 assert meta['scene'] == scene.name and meta['sha256'] == sha256(scene)
 assert meta['resolution']==[3840,2160] and meta['frame_count']==1440 and meta['fps']==24
 movie = out / 'Takao-1930-4K.mp4'
-assert sha256(movie) in (logs / 'movie.log').read_text()
+assert (logs / 'movie.log').read_text().strip().splitlines()[-2:] == ['sha256 ' + sha256(movie), 'PASS']
 assert not missing() and len(list(frames.glob('*.png'))) == 1440
 with (logs / 'frame-data.csv').open() as stream:
     assert [int(row['frame']) for row in csv.DictReader(stream)] == list(range(1,1441))

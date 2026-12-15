@@ -12,12 +12,11 @@ _CLOTH = ('81503d','48565e','7c4134','977441','475750','54423c','354359')
 _IRON = '4a4841'
 _STONE = '82786b'
 _WHITE = 'e8dfc7'
-# Store names are illustrative, except for the two documented postcard signs.
+# Use trades only. No directories establish proprietors at these model addresses.
 _NAMES = ('海陸運送','米穀商','時計店','御菓子司','製茶舗','乾物商','履物店','洋服店',
           '果物問屋','旅館','呉服店','文房具','寫眞館','藥房','理髮店','洋品店',
           '鮮魚商','自轉車店','食堂','酒店','珈琲店','青果店','書店','回漕店',
           '陶器店','綿布商','旅人宿','旅客案内','竹細工','製材所','金物店','食料品')
-_FAMILIES = ('山田','林','丸山','松本','大和','和泉','安田','森','三和','朝日','南興','永昌','吉田','東洋','山本','高砂')
 
 def _b(x,y,z,w,d,h,c,m='wood',a=0):
     box((x,y,z),(w,d,h),c,m,a)
@@ -91,8 +90,14 @@ def _window(x,w,h,z,y,wood,cut,arched,rng,guard):
     _b(x,y+.036,z,w-.07,.021,h-.095,c,'glass')
     for side in (-1,1):
         _b(x+side*(w*.5-.031),y-.013,z,.068,.112,h,wood)
-    for zz in (b,t,z+.035):
+    # 1929 Xinle St. record: vertically sliding timber sashes.
+    # The two meeting rails overlap in depth instead of a single fixed grid.
+    for zz in (b,t):
         _b(x,y-.021,zz,w,.114,.06,wood)
+    _b(x,y-.024,z+.043,w-.082,.048,.067,wood)
+    _b(x,y-.082,z+.008,w-.082,.06,.071,wood)
+    for s in (-1,1):
+        _b(x+s*(w*.5-.089),y-.082,(b+z)/2,.052,.061,h*.5,wood)
     bars=rng.choice((1,1,2))
     for j in range(bars):
         _b(x+w*((j+1)/(bars+1)-.5),y-.016,z,.029,.059,h,wood)
@@ -200,12 +205,8 @@ def _upper(w,z,f,style,wall,mat,cut,wood,rng):
             for k in range(4):
                 a=k*pi/4
                 beam((-.189*cos(a),-.294,z+p+.16-.189*sin(a)),(.189*cos(a),-.294,z+p+.16+.189*sin(a)),.023,.024,cut,'stone')
-        else:
-            for j in (-1,0,1):
-                x=j*.412
-                for d in (-1,1):
-                    for e in (-1,1):
-                        beam((x+d*.163,-.249,z+p+.16),(x,-.249,z+p+.16+e*.134),.039,.039,cut,'stone')
+        # Leave the flat recessed panel plain. The comparison row with
+        # geometric friezes in Shinhamacho dates to 1933.
 
 def _arcade(w,f,style,wall,mat,cut,wood,rng):
     """Two square half-piers per lot, leaving a covered walkway across boundaries."""
@@ -222,6 +223,12 @@ def _arcade(w,f,style,wall,mat,cut,wood,rng):
     # Store shell and visible rear partition, leaving a genuine open passage.
     for s in (-1,1):
         _b(s*(w*.5-.089),6.815,f/2,.171,8.71,f,wall,mat)
+        # Bring the party-wall returns up to the shopfront, clear of the
+        # public passage. Where the upper wall is fair-faced, expose its brick.
+        if mat=='brick' and style!=5:
+            x=s*(w*.5-.122)
+            _b(x,2.411,f*.5,.239,.27,f-.047,wall,mat)
+            _b(x,2.389,.321,.244,.319,.382,_STONE,'stone')
     _b(0,11.073,f/2,w-.35,.19,f,wall,mat)
     _b(0,7.64,1.72,w-.312,.084,3.42,'bb9b76','plaster')
     for i in (-1,1):
@@ -333,13 +340,14 @@ def _goods(w,rng,theme,trade):
     """Street display below the porch. Bags, a produce stand, ceramic stock or boxes."""
     s=rng.choice((-1,1))
     x=s*(w*.5-1.16)
-    y=1.856
+    # Keep a continuous path alongside the goods, including paired sacks.
+    y=2.037 if theme==0 else 1.97
     if theme==0:
         for k in range(4):
             xx=x+.50*(k%2)-.25
-            yy=y-(k//2)*.503
+            yy=y-(k//2)*.446
             h=rng.uniform(.49,.71)
-            ell((xx,yy,.125+h*.48),(.255,.268,h*.57),'b29b6c','straw',9)
+            ell((xx,yy,.125+h*.48),(.248,.22,h*.57),'b29b6c','straw',9)
             rod((xx,yy,.13+h*.79),(xx+.023,yy,.134+h*1.09),.119,'c2ac7a','straw',8,.066)
             rod((xx,yy,.132+h),(xx,yy,.16+h),.092,'775733','wood',7)
         return
@@ -424,14 +432,14 @@ def _awning(w,f,rng):
     drop=rng.uniform(.42,.646)
     c=rng.choice(_CLOTH)
     trim=rng.choice(('ddcda4','c5af87',c))
-    striped=rng.random()<.32
+    rng.random()  # Preserve the draw used for the unverified stripe pattern.
     n=19
     def v(i,t):
         u=i/n
         return (span*(u-.5),-.27-depth*t,mount-drop*t-.073*sin(pi*t)-.034*sin(u*pi))
     for i in range(n):
         a,b=v(i,1),v(i+1,1)
-        col=trim if striped and i%2 else c
+        col=c
         for j in range(4):
             t=j*.25
             quad(v(i,t),v(i+1,t),v(i+1,t+.25),v(i,t+.25),col,'fabric')
@@ -467,13 +475,11 @@ def _lettering(w,f,rng,title,side,blade,facade):
             _b(x,-.195,1.78+dz,.197,.155,.057,'534433','metal')
         _b(x,-.266,1.78,.322,.054,h+.084,'72523a')
         sign((x,-.299,1.78),.285,h,title,fg,bg,vertical=True)
-    if facade or not blade:
-        span=min(w-1.05,(.481 if facade else .383)*len(title)+.386)
-        h=.482 if facade else .42
-        z=f-.265 if facade else 2.829
-        y=-.355 if facade else 2.218
-        _b(0,y,z,span+.109,.097,h+.091,'674830')
-        sign((0,y-.054,z),span,h,title[::-1],fg,bg)
+    else:
+        # One public-facing trade board, including under the shaded arcade.
+        span=min(w-1.05,.481*len(title)+.386)
+        _b(0,-.355,f-.265,span+.109,.097,.573,'674830')
+        sign((0,-.409,f-.265),span,.482,title[::-1],fg,bg)
 
 def _yamashita(seed,w,f,z,wall,cut,title,rng):
     """Postcard 2001.008.0567, half-bay rhythm of tall sashes and brick parapet piers."""
@@ -513,11 +519,15 @@ def _yamashita(seed,w,f,z,wall,cut,title,rng):
         for k in range(13):
             _b(x+(k-6)*w*.034,-.147,z+.28,.029,.037,.226,'383b36','metal')
         _b(x+w*.25,-.106,z+.195,.237,.264,.593,wall,'brick')
-    _b(0,-.341,f-.31,2.546,.078,.473,'664a32')
-    sign((0,-.388,f-.31),2.462,.393,title[::-1],'e4ce85','362f26')
-    if seed in (0,1,15,24):
+    # NMTH 2001.008.0567: hardware on the beam and a projecting
+    # craft board. Preserve their orientations, not conjectural duplicates.
+    if seed not in (1,24):
+        span=.453*len(title)+.176
+        _b(0,-.341,f-.31,span+.084,.078,.473,'664a32')
+        sign((0,-.388,f-.31),span,.393,title[::-1],'e4ce85','362f26')
+    else:
         x=w*.5-.374
-        h=2.42 if seed in (0,1) else 2.059
+        h=.472*len(title)+.165
         y=-.79
         for zz in (f+.044,f+h-.36):
             _b(x,-.461,zz,.081,.708,.079,_IRON,'metal')
@@ -546,10 +556,14 @@ def shop(seed,width,district):
         f,z,wall,cut,mat=3.739,7.217,'a65440','d0c9b7','brick'
     index=int(seed)%len(_NAMES)
     trade=_NAMES[index]
-    name=_FAMILIES[(int(seed)*7+int(seed)//len(_NAMES))%len(_FAMILIES)]
-    title=name+trade if len(trade)<4 and rng.random()<.61 else trade
+    # Consume the former name draw to keep the same roofs, wares and colours.
+    if len(trade)<4:
+        rng.random()
+    title=trade
     if not south and seed in (0,1):
-        title=('日新金物店','籐細工製造')[seed]
+        # The branch is attested in 1931. Use only the trade and the
+        # clearly legible characters on the nearby vertical sign.
+        title=('金物店','細工製造')[seed]
         trade='金物店' if seed==0 else '籐細工'
     theme=0 if trade in ('米穀商','乾物商','製茶舗') else 1 if trade in ('陶器店','酒店','食堂') else 2 if trade in ('果物問屋','青果店') else 3
     pipe=_arcade(w,f,style,wall,mat,cut,wood,rng)

@@ -128,12 +128,12 @@ def _crate():
                 rod((s*.507,y,GRIP),(s*.605,y,GRIP),.0118,iron,'metal',12)
                 for h in [-.027,.027]:rod((s*.508,y,GRIP+h),(s*.521,y,GRIP+h),.006,'82735c','metal',6)
             rod((s*.605,u*.09,GRIP),(s*.605,u*.285,GRIP),.017,dark,'wood',16)
-        # Stencilled shipping mark. A diamond contains three ink strokes.
-        P=[(-.185,.226),(0,.351),(.185,.226),(0,.10)]
-        for k in range(4):
-            x,z=P[k];xx,zz=P[(k+1)%4]
-            geo.beam((x,s*.3004,z),(xx,s*.3004,zz),.002,.012,'4b3827','plain')
-        for j,w in enumerate((.144,.109,.123)):b((0,s*.3005,.182+.04*j),(w,.0018,.009),'4b3827','plain')
+        # No documented consignee or shipping mark. Reuse these seven
+        # prisms for short, irregular streaks along the plank grain.
+        for x,xx,z in ((-.25,-.074,.073),(.083,.291,.152),(-.23,.114,.212),(-.083,.243,.407)):
+            geo.beam((x,s*.3002,z),(xx,s*.3002,z+.002),.0009,.0023,'896338','wood')
+        for x,z,w in ((.19,.104,.085),(-.125,.314,.184),(.048,.35,.115)):
+            b((x,s*.3002,z),(w,.0009,.002),'91673d','wood')
         for x in (-.328,.328):
             b((x,s*.326,.238),(.027,.007,.465),iron,'metal')
             b((x,0,.477),(.027,.656,.006),iron,'metal')
@@ -393,7 +393,7 @@ def _man(sign,coll):
             o['source_name']='碼頭・'+label
             def face():
                 role='builder' if sign==1 else 'worker'
-                porters._face(role,Random(223+sign),skin,'towel' if sign==1 else 'field',coat)
+                porters._face(role,Random(223+sign),skin,'towel' if sign==1 else 'quay',coat)
             h=_legacy(label+'・頭',face,coll)
             h['freight_head']=1;h['chin']=(0.,0.,0.);h['heading']=0.
             h['source_name']='碼頭・頭'
@@ -485,15 +485,15 @@ def _secondary(s):
 
 def apply(scene):
     _init()
-    if '臨港線・抬運' in bpy.data.collections:raise RuntimeError('Freight actors already installed')
-    coll=bpy.data.collections.new('臨港線・抬運')
+    if '碼頭鐵道・抬運' in bpy.data.collections:raise RuntimeError('Freight actors already installed')
+    coll=bpy.data.collections.new('碼頭鐵道・抬運')
     scene.collection.children.link(coll)
     # Diffuse light bounced from the open quay in front of the warehouse.
-    fill=bpy.data.lights.new('白牆反射・碼頭',type='AREA')
+    fill=bpy.data.lights.new('岸邊反射・碼頭',type='AREA')
     fill.energy=470.
     fill.shape='DISK';fill.size=6.0
     fill.color=(1.,.93,.85)
-    bounce=bpy.data.objects.new('白牆反射・碼頭',fill)
+    bounce=bpy.data.objects.new('岸邊反射・碼頭',fill)
     coll.objects.link(bounce)
     bounce.location=(-1.8,-56.5,4.3)
     bounce.rotation_euler=(V((-2.,-60.,1.))-bounce.location).to_track_quat('-Z','Y').to_euler()

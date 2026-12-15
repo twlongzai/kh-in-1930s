@@ -6,7 +6,7 @@ from mathutils import Vector
 from random import Random
 
 LOTS=('堀江町・','山下町・商店')
-SHEDS='煉瓦倉庫 '
+SHEDS='岸壁上屋 '
 CIVIC=('湊町・市役所','原打狗公館・高雄州廳')
 TARGET=LOTS+CIVIC+(SHEDS,'榮町・肥料工場','市街・遠景')
 
@@ -103,7 +103,32 @@ def resurface(ob,mats,rng,near):
     for i,k in enumerate(slots):
         if k not in (*RECIPES,7,19):continue
         if k not in mats:mats[k]=finish(me.materials[i],k)
-        me.materials[i]=mats[k]
+        # NCPI first city office: roughcast on the brick core alone.
+        # Keep all other public and commercial plaster on the shared shader.
+        if k==1 and ob.get('source_name')==CIVIC[0]:
+            plaster=mats[k].copy()
+            plaster.name='湊町市役所・粗面壁'
+            nt=plaster.node_tree
+            normal=nt.nodes.get('Principled BSDF').inputs['Normal']
+            texture=nt.nodes.new('ShaderNodeTexNoise')
+            texture.location=(-730,-800)
+            texture.label='Roughcast aggregate'
+            texture.inputs['Scale'].default_value=29.
+            texture.inputs['Detail'].default_value=2.
+            texture.inputs['Roughness'].default_value=.68
+            metres=next(n for n in nt.nodes if n.label=='Metres')
+            nt.links.new(metres.outputs['Object'],texture.inputs['Vector'])
+            relief=nt.nodes.new('ShaderNodeBump')
+            relief.location=(-390,-800)
+            relief.inputs['Distance'].default_value=.018
+            relief.inputs['Strength'].default_value=.78
+            nt.links.new(texture.outputs['Fac'],relief.inputs['Height'])
+            if normal.is_linked:
+                nt.links.new(normal.links[0].from_socket,relief.inputs['Normal'])
+            nt.links.new(relief.outputs['Normal'],normal)
+            me.materials[i]=plaster
+        else:
+            me.materials[i]=mats[k]
         mask=tag==k
         if k in RECIPES:
             coords[mask]=coords[mask]*RECIPES[k][-1]+(rng.random(),rng.random())
@@ -498,9 +523,12 @@ def gardens(scene,coll):
         root[2]=pts[:,2].min()+.03
         models.append((src.data,Vector(root),float(np.ptp(pts[:,2]))))
     points=[(-87,52,8),(-83,55,5.6),(-95,51,9),(-91,54,6.1),
-            (-97,67,10),(-99,74,11),(-98,80,9),(-94,87,8),(-88,89,8.8),
+            # The state hall plate shows broadleaf crowns between the palms.
+            # Reuse two rear trees in the forecourt, clear of the arch and gate.
+            (-97,67,10),(-75.39,60.79,7.7),(-98,80,9),(-75.22,74.95,6.8),(-88,89,8.8),
             (-80,87,7),(-83,84.8,4.7),(-86,94,7.4),(-77,95,5.6),(-80,102,8),
-            (-158,16,9),(-121,16,9),(-156,12,5.3),(-121,9,7.4),
+            # A taller crown at left and one behind the right wall.
+            (-158,16,9),(-143.5,5.39,8.2),(-134.33,5.37,5.8),(-121,9,7.4),
             (-96,90,4.2),(-51,73,5),(-49,88,5),(-56,104,8),
             (-38,19.8,3.1),(-31,19.8,2.9),(-19,19.7,3.1),(22,19.6,2.9),
             (42,19.6,2.9),(76,25,6),(83,24,7),(96,22,7),

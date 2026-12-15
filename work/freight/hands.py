@@ -4,7 +4,7 @@ from pathlib import Path
 
 here = Path(__file__).resolve().parent
 s = bpy.context.scene
-assert '臨港線・抬運' in bpy.data.collections, 'Open outputs/Takao-1930.blend first'
+assert '碼頭鐵道・抬運' in bpy.data.collections, 'Open outputs/Takao-1930.blend first'
 s.render.engine = 'CYCLES'
 s.cycles.device = 'CPU'
 s.cycles.samples = 3

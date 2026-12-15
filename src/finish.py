@@ -5,11 +5,11 @@ import subprocess as sp, json
 out=root/'outputs';work=root/'work'
 name='Takao-1930-4K.mp4'
 marks=work/'labels.ffmeta'
-chapters=['高雄港與市街','堀江町與鹽埕町','亭仔腳・騎樓商店','山下町通','原打狗公館・高雄州廳','湊町・第一代高雄市役所','臨港線・合力搬運','榮町・肥料工場','漁船與蒸汽貨輪']
+chapters=['高雄港與市街','堀江町與鹽埕町','亭仔腳・騎樓商店','山下町通','原打狗公館・高雄州廳','湊町・第一代高雄市役所','碼頭鐵道・合力搬運','榮町・肥料工場','泊地・小船與蒸汽貨輪']
 cuts=(root/'logs/shots.txt').read_text().splitlines()
 assert len(cuts)==len(chapters)==9
 assert not missing()
-meta=[';FFMETADATA1','title=高雄・一九三〇 | Takao, circa 1930','comment=Interpretive 3D reconstruction. Blender Cycles on Apple Metal. 3840x2160 / 24p.']
+meta=[';FFMETADATA1','title=高雄・一九三〇 | Takao, circa 1930','comment=約 1930 年高雄街景・3D 推想復原 | Interpretive 3D reconstruction. Blender Cycles on Apple Metal. 3840x2160 / 24p.']
 keys=[]
 for i,(title,line) in enumerate(zip(chapters,cuts),1):
     begin,end=map(int,line.split()[:2])
