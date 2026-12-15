@@ -76,11 +76,48 @@ GitHub Actions 會在每次 `push` 時執行 [`tests/doc_links.py`](tests/doc_li
 
 程式會檢查 Git 追蹤的 Markdown 和 HTML 文件，確認專案內的連結與圖片路徑指向已納入版本控制的檔案或目錄。若檢查失敗，請依日誌列出的檔名和行號修正路徑，或將漏掉的檔案加入 Git。外部網站、Release 附件與頁內錨點需另行核對。
 
-若要在提交前先檢查，請將新增的文件和圖片加入 Git 暫存區，再從專案根目錄執行以下指令。
+### `main` 分支保護與 Pull Request 流程
 
-```sh
-python3 -B tests/doc_links.py
-```
+本專案透過工作分支提出 Pull Request（PR），請勿直接推送到 `main`。**合併前必須通過 GitHub Actions 提供的 `doc-links` 檢查**，管理員也適用。`main` 禁止強制推送與刪除。目前沒有強制人工核准，也沒有要求每次合併前都先把分支更新到最新的 `main`。
+
+以下以修改首頁為例。請在有 Git 的主專案根目錄操作，依實際工作換用分支名稱、檔案與提交訊息。指令使用已登入 GitHub 的 `gh`。
+
+1. **建立工作分支。** 用 `git status` 確認工作目錄乾淨，再從遠端主版開始。
+
+   ```sh
+   git fetch origin
+   git switch --no-track -c docs/update-readme origin/main
+   ```
+
+2. **修改並檢查。** 只加入這次要提交的檔案，包含新增的圖片。查看暫存差異，確認沒有帶入本機產物。
+
+   ```sh
+   git add -- README.md
+   git diff --cached --check
+   git diff --cached
+   python3 -B tests/doc_links.py
+   ```
+
+3. **提交並建立 PR。** 本機檢查通過後，推送工作分支，以 `main` 為合併目標。
+
+   ```sh
+   git commit -m "更新首頁說明"
+   git push -u origin HEAD
+   gh pr create --base main --fill
+   gh pr checks --required --watch
+   ```
+
+4. **確認最新提交通過。** 在 PR 的 `Checks` 查看 `push` 和 `pull_request` 觸發的兩筆 `doc-links`。任一筆仍在執行或失敗時，GitHub 會阻擋合併。若失敗，在同一分支修正、重跑本機檢查、提交並 `git push`，原 PR 會自動更新。等兩筆都通過且 GitHub 顯示可合併，再按 **Merge pull request**。
+5. **同步與清理。** 確認 PR 顯示 `Merged` 後，在 GitHub 按 **Delete branch** 刪除遠端工作分支，再回到本機同步並刪除已合併的分支。
+
+   ```sh
+   git switch main
+   git pull --ff-only origin main
+   git fetch --prune origin
+   git branch -d docs/update-readme
+   ```
+
+> 請使用 `$rebuild-takao-1930s`，將這次變更整理到工作分支，執行本機檢查並建立 PR。確認最新提交的所有必要檢查通過後，合併至 `main`，同步本機並刪除工作分支。
 
 ### 改善場景時同步更新史實與推論
 
@@ -128,7 +165,7 @@ python3 -B tests/doc_links.py
 
 1. **提供可重現的案例。** 附上原指令、批次路徑、影格編號或錯誤訊息，說明預期結果及應該在哪一步停止。
 2. **找出要改的檔案。** 任務選擇與環境設定在 `SKILL.md`。史料查證、逐鏡撰寫與交付規則在 `references/history.md`，文獻檢查在 `scripts/check_history.py`。考證與十輪複查、人物與建築、製作與驗收、原 v1 清點分別寫在 `references/scene.md`、`animation.md`、`production.md`、`native-metal.md`。建立副本、檢查影格、製作對照圖分別由 `scripts/stage.py`、`status.py`、`review.py` 負責。恢復副本連結用 `scripts/refresh_links.py`，整合與回復流程在 `references/integration.md`。
-3. **驗證實際行為。** 用 `skill-creator` 的 `quick_validate.py` 檢查格式，再在副本重做原案例。比較相同格號的結果，也測一次輸入缺漏時能否正確停止。若指令或輸出位置有變，請同步修訂本節範例。
+3. **驗證實際行為。** 用 `skill-creator` 的 `quick_validate.py` 檢查格式。場景變更要在副本重做原案例，比較相同格號的結果，也測一次輸入缺漏時能否正確停止。Git 提交與合併流程見 `references/pull-request.md`，在主專案的工作分支驗證。若指令或輸出位置有變，請同步修訂本節範例。
 
 若改動文獻流程，請在副本測試首次建檔、局部修改、漏改指定鏡頭與整片重建。以下指令在主專案根目錄執行，唯讀檢查九鏡時間、取樣格、文獻內的本機連結及三張預覽圖連結。
 
