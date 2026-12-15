@@ -1,8 +1,12 @@
 # 考證修訂版的場景製作與驗證
 
-[返回專案首頁](../README.md)　 ·　[編輯完整場景](../outputs/Takao-1930.blend)　 ·　[播放影片](../outputs/Takao-1930-4K.mp4)　 ·　[逐鏡史實與推論](../refs/史實參考文獻.md)
+[返回專案首頁](../README.md)　 ·　[下載 Blender 場景檔](https://github.com/twlongzai/kh-in-1930s/releases/download/v1.0.0/Takao-1930.blend)　 ·　[下載 4K 漫遊影片](https://github.com/twlongzai/kh-in-1930s/releases/download/v1.0.0/Takao-1930-4K.mp4)　 ·　[逐鏡史實與推論](../refs/史實參考文獻.md)
 
 主專案只有一套正式場景。相機、日光、店面、地面、人物、搬運及小船動畫都在同一個 Blender 檔案中。開啟後可直接拖曳時間軸。第 274 格看行人，第 627 格看右起「金物店」與直書「細工製造」，第 1052 格看兩名搬運工。
+
+## 檢查文件連結
+
+在 Git 專案根目錄執行 `python3 -B tests/doc_links.py`。[連結檢查程式](../tests/doc_links.py)會按 Git 追蹤的檔名和目錄驗證相對連結及圖片。即使本機有檔案，只要 Git 未追蹤，檢查就會指出問題。新增公開文件或圖片時，先將檔案加入 Git 暫存區再檢查。外站、Release 附件和頁內定位另行核對。
 
 ## 從主目錄檢查現有成果
 
@@ -66,7 +70,7 @@ src/make.sh
 src/build.sh
 ```
 
-[場景生成](takao.py)與[幾何工具](geo.py)建立街廓、港灣、人物和招牌。尺度為公尺，X 正向朝東，Y 正向朝北，Z 軸向上。[相機路線](camera.py)在第七段讀取[搬運動作](freight.py)的跟拍軌跡。第一行在 [work](../work/) 產生網格、分組、字圖和相機資料，並更新 [logs](../logs/) 的鏡頭表。現行值為 572 組、3,459,864 個三角形及 61 筆招牌資料。
+[場景生成](takao.py)與[幾何工具](geo.py)建立街廓、港灣、人物和招牌。尺度為公尺，X 正向朝東，Y 正向朝北，Z 軸向上。[相機路線](camera.py)在第七段讀取[搬運動作](freight.py)的跟拍軌跡。第一行在 [work](../work/) 產生網格、分組、字圖和相機資料，並更新 `logs/` 的鏡頭表。現行值為 572 組、3,459,864 個三角形及 61 筆招牌資料。
 
 第二行從空白場景開始，透過 [blend.py](blend.py) 建立模型與光線，再由 [build.py](build.py) 加入立面、車轍、人物表演和碼頭貨運，封裝 50 張影像並寫入 `outputs/Takao-1930.blend`。表面素材在 [assets](../assets/)，臉型與膚色在 [assets/head](../assets/head/)，來源見[材質表](../refs/材質表.md)。只想另存模型可指定 `src/build.sh --out work/rebuilt/Takao-1930.blend`，下節驗收仍以副本的正式場景為準。
 
@@ -86,7 +90,7 @@ takao_scene "$SKILL/scripts/review.py" -- sample 274 627 1052
 
 - [封裝檢查](../tests/packed.py)核對貼圖、臉部綁定、相機與貨箱位置。[修訂內容](../tests/edition.py)檢查上屋、小船、招牌、官署材質和碼頭集合。
 - [步態](../tests/gait.py)與[最終網格](../tests/gait_final.py)檢查腳掌接地和行人碰撞。[巡查與草帽](../tests/packed_people.py)及[軌道淨空](../tests/quay_clearance.py)涵蓋巡查的帽簷、眼鏡和兩名抬工在 144 個整格的相交測試。
-- 低解析度試看可用 `takao_scene src/render.py -- preview 50 16 274 627 1052`，依序指定解析度百分比、每像素取樣數和格號。輸出在 [previews](../previews/)，同格會覆寫。要檢查握把可執行 `takao_scene "$SKILL/scripts/review.py" -- dock 1007 1024 1112 --grips`。
+- 低解析度試看可用 `takao_scene src/render.py -- preview 50 16 274 627 1052`，依序指定解析度百分比、每像素取樣數和格號。輸出在 `previews/`，同格會覆寫。要檢查握把可執行 `takao_scene "$SKILL/scripts/review.py" -- dock 1007 1024 1112 --grips`。
 
 ## 正式渲染與驗收
 
@@ -116,6 +120,6 @@ python3 -B "$SKILL/scripts/check_history.py" --final
 
 ## 版本與查驗紀錄
 
-[十輪修改紀錄](../outputs/十輪修改紀錄.md)和[九鏡差異](../logs/rebuild-check.log)對照整合前的初版和目前的考證修訂版。`checks/history/` 保留當時文獻原稿，快照中的相對連結以 `refs/` 為起點。整合後另存[主目錄九鏡試渲](../logs/integration/pixels.log)與[獨立重建結果](../logs/integration/rebuild.log)。
+[十輪修改紀錄](../outputs/十輪修改紀錄.md)和[九鏡修訂對照](../outputs/九鏡修訂對照.html)可用來比較整合前後的畫面。下載 HTML 後以瀏覽器開啟。完整製作目錄另有九鏡差異紀錄 `logs/rebuild-check.log`。`checks/history/` 保留當時文獻原稿，快照中的相對連結以 `refs/` 為起點。整合後的九鏡試渲與獨立重建結果分別存於 `logs/integration/pixels.log` 和 `logs/integration/rebuild.log`。
 
-場景沿用產製時的 `初版考證修訂` 標記。[渲染設定](../logs/production.json) 的 `scene` 與 `sha256` 對應這個封裝檔。全部正式 PNG 由它直接渲染，沒有轉封裝用的 `render_source` 欄位。原始 PNG 與製作日誌中的絕對路徑記載當時位置，程式從目前專案讀取檔案。請勿為改名重存已驗收的 Blender 場景，否則會改變雜湊。
+場景沿用產製時的 `初版考證修訂` 標記。本機渲染清單 `logs/production.json` 中的 `scene` 與 `sha256` 對應這個封裝檔。全部正式 PNG 由它直接渲染，沒有轉封裝用的 `render_source` 欄位。原始 PNG 與製作日誌中的絕對路徑記載當時位置，程式從目前專案讀取檔案。請勿為改名重存已驗收的 Blender 場景，否則會改變雜湊。

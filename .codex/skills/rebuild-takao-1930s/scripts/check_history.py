@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 from urllib.parse import unquote, urlsplit
 
+from refresh_links import RELEASES, local_downloads
+
 DOC = Path("refs/史實參考文獻.md")
 PROOFS = ("九景預覽.jpg", "步行動作.jpg", "搬運動作.jpg")
 LINK = re.compile(r"\]\(([^)]*)\)")
@@ -68,6 +70,8 @@ def local_files(text):
 def has_reference(source):
     # Production files can illustrate a decision but cannot be its sole historical source.
     for url in LINK.findall(source):
+        if url.startswith(RELEASES):
+            continue
         link = urlsplit(url)
         if link.scheme in ("http", "https") and link.hostname:
             return True
@@ -79,7 +83,8 @@ def has_reference(source):
 
 
 def notes(body):
-    # Updating a heading, whitespace or a preview link alone is not a review.
+    # Updating a heading, whitespace or an output link alone is not a review.
+    body = local_downloads(body, "../")
     lines = re.sub(r"<!--takao:!?[^>\n]+-->([^\n]*?)<!--/takao-->", r"\1", body)
     lines = re.sub(r"!?\[([^\]]*)\]\(\.\./(?:outputs|frames|logs|checks|work|previews)/[^)]+\)", r"\1", lines)
     return [(label, re.sub(r"\s+", "", value)) for label, value in NOTE.findall(lines)]

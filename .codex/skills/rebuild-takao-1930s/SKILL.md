@@ -61,7 +61,7 @@ uv pip check --python .venv/bin/python --offline
 
 記下腳本印出的絕對路徑。套件已快取時可在 uv venv 與 uv pip install 加 `--offline`。專案 Python 用 NumPy 與 Pillow，含 `bpy` 的腳本交給 Blender。執行前以 `pwd` 確認所在批次。
 
-`packed` 與 `rebuild` 的文件會標明來源版本，未帶入的產物連結先顯示為文字。成片後在副本執行 `python3 -B "$SKILL/scripts/refresh_links.py"`，只恢復已存在的目標。依[文獻流程](references/history.md)核對圖說、未產生項目與註記，再做交付檢查。
+`packed` 與 `rebuild` 的文件會標明來源版本，本專案的 Release 影片與場景下載連結改指副本的 `outputs/`，未帶入的產物先顯示為文字。成片後在副本執行 `python3 -B "$SKILL/scripts/refresh_links.py"`，只恢復已存在的目標。依[文獻流程](references/history.md)核對圖說、未產生項目與註記，再做交付檢查。準備把文件提交至 Git 時，依[整合流程](references/integration.md)核對公開連結。
 
 ## 渲染前確認 Metal
 

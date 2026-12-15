@@ -6,9 +6,17 @@ from urllib.parse import unquote, urlsplit
 
 LINK = re.compile(r"(!?)\[([^\]\n]+)\]\(([^)\n]+)\)")
 PENDING = re.compile(r"<!--takao:(!?)([^>\n]+)-->([^\n]*?)<!--/takao-->")
+RELEASES = "https://github.com/twlongzai/kh-in-1930s/releases/"
+DOWNLOAD = re.compile(r"\]\(" + re.escape(RELEASES)
+                      + r"download/[^/()\s]+/(Takao-1930-4K\.mp4|Takao-1930\.blend)\)")
 OUTPUTS = {"outputs", "frames", "checks", "logs", "previews", "work"}
 NOTICE = ("> **工作副本**　以下畫面和檢查紀錄描述來源版本。尚未產生的成果暫以文字標示，"
           "請以本副本實際產出為準。")
+
+
+def local_downloads(text, prefix):
+    """Point working copies at their own deliverables, never at a previous release."""
+    return DOWNLOAD.sub(r"](" + prefix + r"outputs/\1)", text)
 
 
 def update(root, staging=False):
@@ -46,6 +54,7 @@ def update(root, staging=False):
         original = doc.read_text(encoding="utf-8")
         text = PENDING.sub(restore, original)
         if staging:
+            text = local_downloads(text, "" if doc.parent == root else "../")
             text = LINK.sub(hold, text).replace("｜圖中第 ", "｜取樣第 ")
             if doc.name in {"README.md", "史實參考文獻.md"} and NOTICE not in text:
                 title, _, body = text.partition("\n")

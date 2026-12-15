@@ -34,7 +34,7 @@ takao_scene src/render.py -- preview 50 16 274 627
 
 需要保存前後差異時，使用 [review.py](../scripts/review.py)。下列為兩個獨立範例。按需求選一個，先查 ffmpeg 可用。改成新的編號或名稱就能保留上次成果。每個格號只能列一次，允許非連續與自訂順序。
 
-**九景或單輪複查**　使用十輪流程時每輪挑九個代表格，先複查前一輪問題，再記錄新觀察。對照圖存在 `checks/01/all.jpg`，同目錄保留 frames.txt 和九張 4K PNG。把日誌留在 logs 並在輪次紀錄中連回。`batch` 副本可能已有 `01` 至 `10` 及 `dock`，請改用新目錄與新日誌名稱。
+**九景或單輪複查**　使用十輪流程時每輪挑九個代表格，先複查前一輪問題，再記錄新觀察。對照圖存在 `checks/01/all.jpg`，同目錄保留 frames.txt 和九張 4K PNG。把日誌留在 `logs/`，在輪次紀錄中用行內程式碼標註本機檔名。`batch` 副本可能已有 `01` 至 `10` 及 `dock`，請改用新目錄與新日誌名稱。
 
 ```zsh
 takao_scene "$SKILL/scripts/review.py" -- 01 97 274 435 627 804 922 1052 1205 1377 2>&1 | tee -a logs/round-01.log
