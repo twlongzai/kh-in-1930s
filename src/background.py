@@ -31,11 +31,21 @@ def _shou(x,y):
     base=_sat((y+316+89*_n(x,y,253))/322)
     ridge=(99+211*exp(-((y-1180)/940)**2)+32*exp(-((y-243)/198)**2))
     rough=30*_n(x,y,224)+19*_n(x+60,y,104)+9.2*_n(x,y,47)+4.7*_n(x,y,19)+2.5*_n(x,y,9)
+    # Small ridges and a patchy canopy break the silhouette between the
+    # gullies. Keep relief in metres so the shore remains passable.
+    rough+=1.93*_n(x,y,4.67)+1.18*_n(x,y,2.39)
+    vegetation=(1.33+.96*_n(x,y,49))*(1+_n(x,y,5.1))
     slope=(ridge*bevel+rough*sqrt(bevel))*base
     prom=59*exp(-((x+652)/181)**2-((y+105)/111)**2)
-    land=max(slope,prom)
-    if y<-63 or x<axis:
-        return land-4.5
+    land=max(slope,prom+rough*.18*_sat(prom*.18))
+    land+=vegetation*_sat(land*.059)
+    if x<axis or y<-63:
+        # A rough toe under the southern headland masks the otherwise
+        # ruler-straight corner of the underlying ground plane.
+        shore=-94-29*_n(x,y,79)-11*_n(x,y,21)-6*_n(x,y,4.72)
+        toe=_sat((-x-290)/88)*_sat((y-shore+6)/11)
+        bluff=toe*(5.28+1.74*_n(x,y,16)+1.36*_n(x,y,4.33))
+        return max(land,bluff)-4.5
     return max(-.84,land-2.14)
 
 def _qline(x):
@@ -69,55 +79,66 @@ def _terrain(xs,ys,fn,rng,southern=False):
                 z=(a[2]+b[2]+c[2]+d[2])/4
                 if z<-2.3 and max(a[2],b[2],c[2],d[2])<-1.9: continue
                 grade=max(abs(b[2]-a[2])/max(.1,b[0]-a[0]),abs(d[2]-a[2])/(d[1]-a[1]))
-                tint=11*_n(xx,yy,47)+10*_n(xx,yy,110)+rng.uniform(-3,3)
+                tint=11*_n(xx,yy,47)+13*_n(xx,yy,110)+9*_n(xx,yy,8.6)+rng.uniform(-4,4)
                 if z<.22 and southern:
                     col=(157+tint,142+tint,110+tint)
                     mat='sand'
-                elif grade>.96 or (grade>.57 and _n(xx,yy,46)>.36):
-                    col=(86+tint,96+tint,71+tint)
+                elif grade>1.38 or (grade>.64 and _n(xx,yy,46)>.36):
+                    col=(79+tint,84+tint,68+tint)
                     mat='stone'
-                    if rng.random()<(.19 if southern else .075):
+                    if rng.random()<(.19 if southern else .026):
                         stone.append((xx,yy,z))
                 else:
-                    arid=19*_n(xx,yy,100)
-                    col=(64+tint+arid,78+tint+.33*arid,53+.61*tint)
+                    arid=14*_n(xx,yy,100)+8*_n(xx,yy,21)
+                    col=(53+tint+arid,70+tint+.33*arid,45+.74*tint)
                     mat='grass'
-                    if (z>1.2 and rng.random()<(.19 if southern else .141) and
-                        (not southern or ((xx+492)**2+(yy+620)**2)>310)):
-                        foliage.append((xx,yy,z))
+                    density=.20 if southern else (.048+.051*_n(xx,yy,47)+.038*_n(xx,yy,14))
+                    if z>1.2 and rng.random()<density and (not southern or ((xx+492)**2+(yy+620)**2)>310):
+                        # Offset the stems from the terrain grid and resample
+                        # the local slope to avoid floating above steep banks.
+                        u=xx+rng.uniform(-.34,.34)*(b[0]-a[0])
+                        v=yy+rng.uniform(-.34,.34)*(d[1]-a[1])
+                        foliage.append((u,v,min(z,fn(u,v))))
                 if rng.randrange(2):
                     quad(a,b,c,d,col,mat)
                 else:
                     quad(b,c,d,a,col,mat)
         prev=row
     rng.shuffle(foliage)
-    for x,y,z in foliage[:(580 if southern else 1190)]:
-        k=rng.uniform(1.32,4.11) if southern else rng.uniform(2.46,7.68)
+    for x,y,z in foliage[:(1200 if southern else 18500)]:
+        k=rng.uniform(.87,2.31)
         _crown(x,y,z,k,rng)
-        if rng.random()<.63:
+        if rng.random()<.51:
             a=rng.uniform(0,2*pi)
-            u,v=x+k*cos(a),y+.92*k*sin(a)
-            _crown(u,v,fn(u,v)-.32,.61*k,rng)
-    for x,y,z in stone[:140]:
-        k=rng.uniform(1.86,4.23) if southern else rng.uniform(3.41,7.9)
-        ell((x,y,z-.66),(k*1.66,k,k*.68),rng.choice(['7e735c','8e816e','767166']),
-            'stone',5,rng.random()*pi)
+            u,v=x+.81*k*cos(a),y+.74*k*sin(a)
+            _crown(u,v,fn(u,v)-.41,.62*k,rng)
+    rng.shuffle(stone)
+    for x,y,z in stone[:330]:
+        k=rng.uniform(.73,1.83)
+        ell((x,y,z-.36),(k*1.44,k*.73,k*.265),rng.choice(['606153','686450','626458']),
+            'stone',8,rng.random()*pi)
+
 
 def _crown(x,y,z,k,rng):
-    # Irregular axes and a sloping crown keep scattered coastal scrub from
-    # reading as regularly spaced cones against the open sky.
-    c=rng.choice(['4c5f38','54603c','57663b','425434','6e7745','4a5e33','696f3f'])
-    base=[]; rim=[]
+    # Low overlapping shrubs with ragged tips. The broken shoulder and
+    # sloping top are shared by adjacent faces and shade continuously.
+    c=rng.choice(('36462d','415231','425234','33472b','4d5932','344932','485634'))
     q=rng.uniform(0,2*pi)
-    for j in range(6):
-        a=q+j*pi/3
-        r=rng.uniform(.81,1.19)*k
-        base.append((x+r*cos(a),y+.91*r*sin(a),z-.58*k))
-        rim.append((x+.79*r*cos(a+.25),y+.78*r*sin(a+.25),z+rng.uniform(.31,.76)*k))
-    cap=(x+.23*k*cos(q),y+.23*k*sin(q),z+rng.uniform(.74,1.09)*k)
-    for j in range(6):
-        quad(base[j-1],base[j],rim[j],rim[j-1],c,'leaf')
-        tri(rim[j-1],rim[j],cap,c,'leaf')
+    dx,dy=rng.uniform(-.24,.24),rng.uniform(-.18,.21)
+    top=rng.uniform(.38,.779)
+    for i,(h,w) in enumerate(((-.86,.67),(.19,1.),(.54,.67))):
+        ring=[]
+        for j in range(7):
+            a=q+2*pi*j/7+.14*h
+            r=k*w*rng.uniform(.67,1.27)
+            z1=z+k*(top*h+rng.uniform(-.21,.21)+.21*(j%2))
+            ring.append((x+r*cos(a)+dx*h*k,y+.83*r*sin(a)+dy*h*k,z1))
+        if i:
+            for j in range(7):quad(last[j-1],last[j],ring[j],ring[j-1],c,'leaf')
+        last=ring
+    cap=(x+dx*k,y+dy*k,z+k*top)
+    for j in range(7):tri(ring[j-1],ring[j],cap,c,'leaf')
+
 
 def _house(x,y,z,rng):
     w,l,h=rng.uniform(5.1,9.67),rng.uniform(4.4,7.24),rng.uniform(2.84,4.38)
@@ -156,27 +177,45 @@ def _lighthouse():
     box((0,0,-.43),(23.45,21.52,.86),'a29c83','stone')
 
 def _east():
-    # Successive ridges use relatively cool albedos to preserve the humid horizon.
-    for layer,(cx,col) in enumerate(((1470,(93,110,98)),(2090,(110,125,124)),(2750,(127,140,143)))):
+    # Layers farther inland have cooler values. Folds are in the terrain
+    # itself, so the apertures behind shoreline buildings change with travel.
+    for layer,(cx,col) in enumerate(((1470,(72,92,80)),(2090,(92,108,107)),(2750,(112,129,136)))):
         old=None
-        for k in range(13):
-            x=cx+(k-6)*67
+        for k in range(35):
+            x=cx+(k-17)*24
             row=[]
-            for j in range(147):
-                y=(j-72)*45
+            for y in range(-3240,3320,10):
                 profile=.86+.31*_n(y,cx,327)+.19*_n(y,cx,136)+.08*_n(y,cx,61)
-                d=abs((k-6+1.79*_n(y,x,259))/6)
+                d=abs((k-17+4.93*_n(y,x,259))/17)
                 z=(-5+(96+layer*101)*profile*max(0,1-d**1.41)+15*_n(y,x,117)+6*_n(y,x,54)
-                    +17*_n(y,x,66)+7*_n(y,x,24)-18*abs(_n(y,x,114)))
-                row.append((x,y,z if 0<k<12 else -5))
+                    +17*_n(y,x,66)+7*_n(y,x,24)-18*abs(_n(y,x,114))+3.9*_n(x,y,12))
+                row.append((x,y,z if 0<k<34 else -5))
             if old:
                 for a,b,c,d in zip(old,row,row[1:],old[1:]):
-                    quad(a,b,c,d,col,'plain')
+                    if max(a[2],b[2],c[2],d[2])<-2:continue
+                    f=13*_n(a[0],a[1],109)+9*_n(a[0],a[1],28)
+                    quad(a,b,c,d,tuple(v+f for v in col),'grass')
             old=row
+
+
+def _bank_cover():
+    """Patchy ground cover by the low western bank below Shoushan."""
+    rng=Random(133962)
+    for centre in (-320.,-309.,-294.,-291.,-284.,-275.):
+        for _ in range(rng.randrange(7,23)):
+            x=centre+rng.uniform(-4.81,4.21)
+            y=rng.uniform(-64.25,-61.07)
+            z=max(-.017,_shou(x,y)) if x< -292. else -.021
+            k=rng.uniform(.33,1.33)
+            _crown(x,y,z+.044,k,rng)
+
 
 def hills():
     rng=Random(192905)
-    _terrain(range(-1544,-288,13),range(-392,2253,16),_shou,rng)
+    xs=(*range(-1544,-1034,5),*range(-1034,-288,2))
+    ys=(*range(-392,-272,4),*range(-272,1008,2),*range(1008,2253,5))
+    _terrain(xs,ys,_shou,rng)
+    _bank_cover()
     _terrain([*range(-728,-198,7),*range(-195,2077,20)],range(-331,26,7),_qihou,rng,True)
     with at((-492,-620,43.31)):
         _lighthouse()
@@ -195,18 +234,24 @@ def hills():
     # Low fields and wooded rises close the far edge of the aerial shot.
     # A low relief leaves the distant skyline visible above the plain.
     prev=None
-    for j in range(22):
-        yy=293+45*j
+    bushes=[]
+    for yy in range(293,1244,7):
         row=[]
-        for i in range(65):
-            xx=-398+31*i
+        for xx in range(-398,1588,5):
             rise=_sat((yy-302)/390)
-            z=(-.62+rise*(23+17*_n(xx,yy,178)+12*_n(xx,yy,104)+4*_n(xx,yy,46)))
-            if j==21:z=-4.5
+            z=(-.62+rise*(21+17*_n(xx,yy,178)+12*_n(xx,yy,104)+5*_n(xx,yy,46)
+                              +2.21*_n(xx,yy,17)+1.49*_n(xx,yy,7.6)))
+            if yy>1235:z=-4.5
             row.append((xx,yy,z))
+            if z>1.9 and rng.random()<.146+.09*_n(xx,yy,83):
+                bushes.append((xx,yy,z))
         if prev:
             for a,b,c,d in zip(prev,row,row[1:],prev[1:]):
-                f=12*_n(a[0],a[1],106)
-                quad(a,b,c,d,(90+f,100+f,70+f),'grass')
+                f=14*_n(a[0],a[1],106)+9*_n(a[0],a[1],19)+rng.uniform(-4,4)
+                quad(a,b,c,d,(66+f,86+f,56+f),'grass')
         prev=row
+    for x,y,z in bushes:
+        _crown(x,y,z,rng.uniform(1.36,2.74),rng)
     _east()
+    from avenue import beyond_town
+    beyond_town()

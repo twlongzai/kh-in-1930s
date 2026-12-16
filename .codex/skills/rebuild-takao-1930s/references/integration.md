@@ -18,15 +18,15 @@ python3 -B "$SKILL/scripts/check_history.py" --final
 
 ## 成套替換
 
-- 在同一磁碟的全新暫存目錄組合 `src/`、`tests/`、`work/`、`assets/`、`refs/`、首頁、`outputs/`、`frames/`、`logs/`、`previews/` 和 `checks/`。相同素材可沿用。比較差異後補回仍有效的共用工具，例如 `work/performers/test.sh`。遷移可重用的測試到 `tests/`，更新相對路徑。保留對照、修訂差異、日誌及文獻快照。留在原批次的一次性改稿或產製腳本不得在主目錄重播。
+- 在同一磁碟的全新暫存目錄組合 `src/`、`tests/`、`work/`、`assets/`、`refs/`、首頁、`outputs/`、`frames/`、`logs/`、`previews/` 和 `checks/`。相同素材可沿用。比較差異後補回仍有效的共用工具，例如 `work/performers/test.sh`。遷移可重用的測試到 `tests/`，更新相對路徑。僅保留每項最新定稿與相符的紀錄，退修試片、差異檔和跨版對照留在主專案之外。留在原批次的一次性改稿或產製腳本不得在主目錄重播。
 - 將整組舊目錄移到主專案外，再依對應位置換入新目錄。避免以逐檔覆蓋留下舊產物。保留主專案的 Git、虛擬環境與其他 Skills，合併指定 Skill 的改動。中途失敗依相反順序還原，驗收不符時先隔離有問題的資料再從同一回復點還原。
-- 同步首頁、製作說明、史實與專題筆記、Skill 使用方式和測試。沿用考證成果時保留史料原意，交代對照圖中各版本的身分。歷史日誌與 PNG 的 File 欄可保留產製時路徑。新程式依當前專案相對位置尋檔，新檢查另寫到 `logs/integration/`。
+- 同步首頁、製作說明、史實與專題筆記、Skill 使用方式和測試。保留史料原意，明列成片取樣、檢查機位與獨立重繪的用途。歷史日誌與 PNG 的 File 欄可保留產製時路徑。新程式依當前專案相對位置尋檔，新檢查另寫到 `logs/integration/`。
 
 ## 從主目錄驗收
 
 1. `cd "$PROJECT"`，確認 Python 環境，逐檔比對來源與主目錄的成片、封裝場景、1,440 張 PNG 及預覽。執行 `.venv/bin/python -B "$SKILL/scripts/status.py" --movie --ready`，核對所有 Metal 紀錄及影格。
 2. 依[製作與驗收](production.md)跑 Metal、封裝場景、修訂內容、步態、軌道及人物測試。每鏡選一張原格試渲至全新檢查目錄，比對正式影格。不要覆蓋 frames。另建 rebuild 副本從素材生成並核對網格、字圖、鏡頭和試渲。
-3. 保存舊的影片檢查報告後，完整解碼並核對九章和切點。若有本專案的九鏡對照頁，執行 `tests/viewer.zsh` 測試桌面與窄螢幕。執行文獻 `--final` 與 `tests/delivery.py`，檢查三種副本和 Skill 連結。交付時註明回復點、保留的來源、實測範圍與限制。
+3. 保存舊的影片檢查報告後，完整解碼並核對九章和切點。執行 `tests/gallery.py` 檢查圖集與同批次影像，並以瀏覽器試看。執行文獻 `--final` 與 `tests/delivery.py`，檢查三種副本和 Skill 連結。交付時註明回復點、保留的來源、實測範圍與限制。
 
 ## 將整合結果提交至 GitHub
 

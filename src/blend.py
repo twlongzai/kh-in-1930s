@@ -290,16 +290,29 @@ def import_geometry(s):
         if index%80==0: print('Mesh',index+1,'/',len(groups),name,flush=True)
     water_id=MATS.index('water')
     if water_id not in matlib:
-        # Metal evaluates the harbour analytically at z = -1.65. In Cycles use
-        # a true reflecting surface and two independently animated ripple scales.
+        # The fast Metal sketch uses the datum. Cycles adds bounded moving
+        # waves under the animated capillary normals and reflected light.
+        import swell,wavelets
+        pos,quads=swell.grid()
         mesh=bpy.data.meshes.new('高雄港水面')
-        mesh.from_pydata([(-7600,-7600,0),(7600,-7600,0),(7600,7600,0),(-7600,7600,0)],[],[(0,1,2,3)])
-        mesh.update()
+        mesh.vertices.add(len(pos))
+        mesh.vertices.foreach_set('co',pos.ravel())
+        mesh.loops.add(len(quads))
+        mesh.loops.foreach_set('vertex_index',quads)
+        mesh.polygons.add(len(quads)//4)
+        mesh.polygons.foreach_set('loop_start',np.arange(0,len(quads),4,dtype='i'))
+        mesh.update(calc_edges=True)
+        mesh.shade_smooth()
         attr=mesh.color_attributes.new(name='Tint',type='BYTE_COLOR',domain='CORNER')
-        for row in attr.data:row.color_srgb=(.167,.296,.285,1.)
+        rgba=np.empty((len(quads),4),'f')
+        rgba[:]=(.147,.268,.251,1.)
+        attr.data.foreach_set('color_srgb',rgba.ravel())
         matlib[water_id]=setup_material(water_id)
         mesh.materials.append(matlib[water_id])
-        link_object(mesh,'高雄港  •  Sea level',geometry).location.z=-1.65
+        water=link_object(mesh,'高雄港  •  Sea level',geometry)
+        water.location.z=swell.DATUM
+        sides=wavelets.field(s,water,pos)
+        swell.keyframes(s,water,pos,sides)
     print('Imported',len(groups),'objects,',len(vertex)//3,'triangles,',len(matlib),'materials.',flush=True)
 
 def lighting(s,coll):

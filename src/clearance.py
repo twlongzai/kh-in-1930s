@@ -10,6 +10,7 @@ from pathlib import Path
 import argparse
 import json
 import numpy as np
+from swell import DATUM, LIMIT
 
 def category(label):
     key=label.split('・')[0].split()[0]
@@ -120,9 +121,12 @@ def main():
             rows.append((np.sqrt(d),start+frame+1,cat,name,index))
         over_water=np.where(frames[start:end,1]<-65)[0]
         if len(over_water):
-            dist=np.abs(frames[start:end,2]+1.65)
+            dist=np.abs(frames[start:end,2]-DATUM)
             i=over_water[np.argmin(dist[over_water])]
             rows.append((dist[i],start+i+1,'水面','港區解析水面','—'))
+            # The displaced mesh lies inside this slab even between keys.
+            # This is a lower bound, not a sampled point-to-mesh distance.
+            rows.append((max(0.,dist[i]-LIMIT),start+i+1,'波面下限','波峰包絡保守距離','—'))
         for distance,frame,cat,name,index in sorted(rows):
             print(label,f'{start+1}–{end}',cat,f'{distance:.4f}',frame,name,index,sep='\t',flush=True)
 

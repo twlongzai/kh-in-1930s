@@ -10,25 +10,43 @@ def curves(block):
     a=block.animation_data
     return a.action.layers[0].strips[0].channelbag(a.action_slot).fcurves
 a=[o for o in s.objects if o.get('base','').startswith('MakeHuman')]
-assert len(a)==53
+assert len(a)==81
 for face in a:
     if not face.parent.get('freight_head'):
         assert face.data.shape_keys.animation_data.action==face.parent.data.shape_keys.animation_data.action
         assert face.data.shape_keys.animation_data.action_slot==face.parent.data.shape_keys.animation_data.action_slot
-assert len([i for i in bpy.data.images if i.packed_file])==50
+assert len([i for i in bpy.data.images if i.packed_file])==54
 assert not [i.name for i in bpy.data.images if i.source=='FILE' and not i.packed_file]
 assert '考證修訂' in s.get('edition','') and '3D 推想復原' in s['edition']
-assert len(s.objects)==787
+fibres=[o for o in s.objects if o.get('scalp_binding')]
+assert len(fibres)==81 and {o.parent for o in fibres}==set(a)
+reflected=[o for o in s.objects if o.name.startswith('店面反光・')]
+assert len(reflected)==2 and all(o.type=='LIGHT' and o.data.type=='AREA' for o in reflected)
+edge_groups={'郊外・低屋':1,'郊外・果林':1,'近郊行道樹':15}
+for label,number in edge_groups.items():
+    blocks=[o for o in s.objects if o.get('source_name')==label]
+    assert len(blocks)==number and all(o.type=='MESH' and len(o.data.polygons)>100 for o in blocks),label
+assert len(s.objects)==814+28+len(fibres)+len(reflected)+sum(edge_groups.values()),len(s.objects)
+assert '港區與市街考證修訂' in s['edition']
+assert len(s.objects['岸壁・錯縫與潮痕'].data.polygons)>12000
+assert s.objects['貨輪・繫泊舷側']['vessel_detail']
+assert len(s.objects['米糖麻袋與豆餅・候運'].data.polygons)>20000
 for im in bpy.data.images:
     if im.source!='FILE':continue
     assert im.filepath.startswith('//') and im.packed_files[0].filepath==im.filepath,im.name
     path=Path(bpy.path.abspath(im.filepath)).resolve()
     assert path.is_relative_to(root) and path.read_bytes()==im.packed_file.data,(im.name,im.filepath)
-print('All 50 packed images match their project-relative source files.')
+print('All 54 packed images match their project-relative source files.')
 assert not [m for m in bpy.data.libraries]
 assert s.render.engine=='CYCLES' and s.cycles.device=='GPU'
 assert (s.frame_start,s.frame_end,s.render.fps,s.render.resolution_x,s.render.resolution_y)==(1,1440,24,3840,2160)
-print('Blender',bpy.app.version_string, 'Packed images 50. Animated face bindings',len(a))
+print('Blender',bpy.app.version_string, 'Packed images 54. Animated face bindings',len(a))
+assert s.render.use_motion_blur and abs(s.render.motion_blur_shutter-.20)<1e-6
+for f,target in [(244,2.96),(274,9.63),(307,5.07),(515,5.57),(627,8.03),(646,5.43)]:
+    s.frame_set(f)
+    dof=s.camera.data.dof
+    assert dof.use_dof and abs(dof.aperture_fstop-4.5)<.01 and abs(dof.focus_distance-target)<.01
+s.frame_set(1)
 c=s.camera;rows=np.loadtxt(root/'logs/camera.txt')
 print('Camera curves',[(fc.data_path,len(fc.keyframe_points),fc.keyframe_points[5].interpolation) for fc in curves(c)])
 def position(obj):

@@ -20,6 +20,9 @@ s.frame_set(1)
 actors={int(o['actor_id']):o for o in s.objects if 'actor_id' in o}
 D=P.parts_data()
 assert len(actors)==51 and len(P.routes)==34
+# These walkers are seen beyond the wires before the cut to the hall.
+for i in (145,146,147,148,175,176):
+    assert actors[i]['first_frame']<553 and actors[i]['last_frame']>=864
 fmax=984
 frames=np.arange(fmax+1)
 static={}
@@ -86,9 +89,16 @@ for i,o in actors.items():
             verts=xyz[:,parts['foot'+side]]
             phase=((frames-start)/duration+d['seed']*.637+lag)%1
             flat=(phase>.145)&(phase<.38)&(frames>=start)&(frames<=end)
-            plant=weights@verts.mean(axis=1)+loc
-            step=np.diff(plant,axis=0)[flat[:-1]&flat[1:]]
-            slips.append(np.linalg.norm(step,axis=1).max())
+            # The boot opening follows the shin as the tibia pivots.
+            # Track every point on the outsole that comes within 12 mm
+            # of the street during support, including heel and toe.
+            contact=flat[:-1]&flat[1:]
+            sole=(weights[flat]@verts[:,:,2]+loc[flat,2,None]).min(axis=0)<.012
+            assert sole.sum()>=8,(i,side,int(sole.sum()))
+            delta_w=np.diff(weights,axis=0)[contact]
+            step=(delta_w@verts[:,sole].reshape((len(verts),-1))).reshape(len(delta_w),-1,3)
+            step+=np.diff(loc,axis=0)[contact,None,:]
+            slips.append(np.linalg.norm(step,axis=2).max())
             floor=(weights@verts[:,:,2]).min(axis=1)+loc[:,2]
             feet.append(floor)
         both=np.minimum(*feet)[start:end+1]
@@ -96,7 +106,16 @@ for i,o in actors.items():
     prepared[i]=(xyz,weights,loc,polys.tolist())
 print('Baked F-curves OK. Walkers:',len(P.routes),'idle:',len(actors)-len(P.routes),
       'max flat-foot slip/frame %.3f mm, support height abs maximum %.3f mm'%(1000*max(slips),1000*max(heights)),flush=True)
-assert max(slips)<.0002 and max(heights)<.004
+assert max(slips)<.0002 and max(heights)<.004, (max(slips),max(heights))
+# Avoid scanning all the distant mountain triangles for every actor in
+# every frame. A triangle can only overlap if its enclosing block does.
+# Keep exact original triangle bounds for the second (narrower) test.
+blocks={}
+for j,(tri,_,_,mins,maxs) in static.items():
+    starts=np.arange(0,len(tri),512)
+    blocks[j]=(starts,np.minimum.reduceat(mins,starts,axis=0),
+                      np.maximum.reduceat(maxs,starts,axis=0))
+
 collision={}
 def report(i,j,f,pairs):
     if pairs:collision.setdefault((i,j),[]).append((f,len(pairs)))
@@ -119,10 +138,16 @@ for f in range(1,fmax+1):
             report(i,j,f,trees[i].overlap(trees[j]))
         for j in ids[(highs>=lo).all(axis=1)&(lows<=hi).all(axis=1)]:
             tri,_,_,mins,maxs=static[j]
-            idx=(maxs>=lo).all(axis=1)&(mins<=hi).all(axis=1)
-            if not idx.any():continue
+            starts,lower,upper=blocks[j]
+            candidates=starts[(upper>=lo).all(axis=1)&(lower<=hi).all(axis=1)]
+            pieces=[]
+            for offset in candidates:
+                part=slice(offset,offset+512)
+                idx=(maxs[part]>=lo).all(axis=1)&(mins[part]<=hi).all(axis=1)
+                if idx.any():pieces.append(tri[part][idx])
+            if not pieces:continue
             if i not in trees:trees[i]=mesh(p,polys)
-            small=tri[idx].reshape(-1,3)
+            small=np.concatenate(pieces).reshape(-1,3)
             tree=mesh(small,np.arange(len(small)).reshape(-1,3).tolist())
             report(i,j,f,trees[i].overlap(tree))
 for (a,b),detail in collision.items():

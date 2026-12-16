@@ -1,51 +1,92 @@
 """Salt, ropework, rivet rows, rolled plate and work clothes for the quay close shot."""
-import freight, bpy, math, random
+import freight, bpy, math
+from hawser import INSHORE, painter_bake
 from math import pi,sin,cos
 import numpy as np
 
 def hardware():
     g=freight.geo
-    rng=random.Random(7641)
-    def hull(x,z):
-        taper=1.-max(0,abs(x)-10.125)*(.002/7.125)
-        if x< -17.25:taper=.998-(abs(x)-17.25)*.0065
-        return 5.5*(.967+.033*(z-.28)/3.16)*taper+.019
-    def pt(x,z,off=0):return (x+12.5,-72+hull(x,z)+off,z-1.65)
-    def rivet(x,z):
-        g.rod(pt(x,z,-.014),pt(x,z,.012),.019,rng.choice(['585349','595c56','403f3b','4d4943']),'metal',7,.011)
-    for j in range(4):
-        z=.42+.795*j
-        for k in range(7):
-            x=-18.7+3.05*k+(j%2)*.55
-            g.rod(pt(x,z),pt(x,z+.795),.011,'4c4540','metal',6)
-            for n in range(6):rivet(x+.04,z+.067+.13*n)
-        for k in range(19):
-            x=-19.+k
-            g.rod(pt(x,z),pt(x+1,z),.009,'50493c','metal',6)
-            for n in range(7):rivet(x+n/7,z+.042)
+    # Scuttle rings and their dogs share the cable assembly. The plate
+    # fasteners are integrated into each strake in the parent hull.
     for j in range(-11,0):
         x=j*1.5
         y=5.417-max(0,abs(x)-10)*.002
-        def port(r,h):return (x+12.5+r*cos(t),-72+y+h,1.03+r*sin(t))
+        def port(r,h):return (x+12.5+r*cos(t),-72+y+h,.795+r*sin(t))
         for i in range(32):
             t=i*pi/16
             p=port(.153,.102)
             if i%4==0:g.rod(port(.153,.114),port(.153,.132),.011,'796b51','metal',8)
             t+=pi/16
             g.rod(p,port(.153,.102),.029,'776b58','metal',8)
-        g.rod((x+12.5,-72+y+.105,1.03),(x+12.5,-72+y+.116,1.03),.128,'2c3a39','glass',28)
-    for x,y in [(-5.02,-62.32),(1.11,-63.33)]:
-        last=None
-        for i in range(238):
-            t=2*pi*i/36
-            r=.236+.049*i/36+.007*sin(t*3.7)
-            p=(x+1.17*r*cos(t),y+.84*r*sin(t),.022+.007*cos(t*3))
-            if last:g.rod(last,p,.0235,'887046','straw',7)
-            last=p
-        for j in range(1,16):
-            p=(last[0]+.077,last[1]+.072*sin(.47*j),.021)
-            g.rod(last,p,.0235,'826343','straw',7)
-            last=p
+        g.rod((x+12.5,-72+y+.105,.795),(x+12.5,-72+y+.116,.795),.128,'2c3a39','glass',28)
+    for x,y in [(-5.02,-62.87),(1.46,-63.33)]:
+        laid_cable(g,x,y)
+
+
+def laid_cable(g,x,y):
+    """Continuous three-strand manila cable. The pitch runs through bends.
+
+    Sweep a single twisted cross-section along the rope rather than using
+    capped straight pieces. Keep the two free tails out of the load path.
+    """
+    left=x<0
+    steps=154 if left else 188
+    turns=4.56 if left else 5.69
+    count=round(steps*turns)
+    # Each turn settles into a slightly wider ellipse. A small transverse
+    # drift and lifted end separate the wrap from the outer turns.
+    points=[]
+    for i in range(count+1):
+        q=i/steps
+        t=2*pi*(q-.32 if left else q+.10)
+        r=.137+q*.066+.022*sin(3*t+x)+.014*cos(2*t+y)
+        u=(1.26 if left else .934)*r*cos(t)+.025*sin(1.1*q)
+        v=.914*r*sin(t)+.023*cos(1.79*q)+.097*u
+        z=.0169+.011*max(0,cos(2*t+x))**5+.035*max(0.,1.-q*.74)
+        points.append((x+u,y+v,z))
+    cx,cy,cz=points[-1]
+    sign=-1 if left else 1
+    for j in range(1,95):
+        t=j/94
+        points.append((cx+t*sign*1.257,cy+sign*(.061*sin(7.1*t)+.061*t),
+                       .0169+max(0,cz-.0169)*(1-t)+.0057*sin(t*11)**2))
+    length=0.
+    previous=None
+    colours=('836240','886942','7d5d3d')
+    for k,p in enumerate(points):
+        if k:length+=math.dist(p,points[k-1])
+        axis,up,_=g.axes(points[max(0,k-1)],points[min(len(points)-1,k+1)])
+        phase=length*2*pi/.183
+        ring=[]
+        for i in range(18):
+            angle=i*2*pi/18
+            twist=3*(angle-phase)
+            r=.0223+.00354*cos(twist)-.00114*cos(2*twist)
+            r*=1+.028*sin(24*length+angle)
+            q=g.add(g.mul(axis,cos(angle)*r),g.mul(up,sin(angle)*r))
+            ring.append(g.add(p,q))
+        if previous:
+            for j in range(len(ring)):
+                strand=(j/18-(length-.004)/.183)%1.
+                tone=colours[int(strand*3)]
+                g.quad(previous[j-1],previous[j],ring[j],ring[j-1],tone,'straw')
+        if k==0 or k==len(points)-1:
+            g.poly(ring if k else ring[::-1],'604932','straw')
+        previous=ring
+    # Whip the end to keep the lay from opening. A few fibres run past it.
+    for idx,step in ((0,1),(-1,-1)):
+        start=points[idx]
+        a,b,c=g.axes(start,points[idx+step])
+        for j in range(9):
+            t=.0068*j+.007
+            q=g.add(start,g.mul(c,t))
+            g.rod(q,g.add(q,g.mul(c,.0068)),.0262,'695236','straw',15,.0253)
+        for j in range(10):
+            theta=2*pi*j/10
+            d=g.add(g.mul(a,.013*cos(theta)),g.mul(b,.013*sin(theta)))
+            q=g.add(start,d)
+            end=g.add(g.add(start,g.mul(d,1.28)),g.mul(c,-.016-.009*cos(theta*3.63)))
+            g.rod(q,end,.0039,'876c45','straw',6,.0014)
 
 def age(ocean):
     m=ocean.copy()
@@ -91,8 +132,10 @@ def apply(s):
     for o in s.objects:
         if not o.get('source_name','').startswith('小船 '):continue
         i=int(o['group_index'])
+        seed=int(o['source_name'].split()[-1])
+        update=painter_bake(o) if seed in INSHORE else None
         z=o.location.z
-        for frame in range(-6,1460,10):
+        for frame in range(-6,1460,2 if update else 10):
             phase=frame/(14.+i%6)+i*1.302
             o.location.z=z+.032*sin(phase)
             o.rotation_euler.y=.007*cos(phase-.6)
@@ -100,3 +143,4 @@ def apply(s):
             o.keyframe_insert('location',index=2,frame=frame)
             o.keyframe_insert('rotation_euler',index=0,frame=frame)
             o.keyframe_insert('rotation_euler',index=1,frame=frame)
+            if update:update(frame)

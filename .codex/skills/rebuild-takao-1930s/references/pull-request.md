@@ -11,7 +11,7 @@
 
 ## 提交前檢查
 
-- 從各文件所在位置連到 Git 追蹤的檔案或目錄，包含三張正式預覽。僅存於本機的 `frames/`、`checks/`、`logs/`、`previews/` 等資料以行內程式碼記錄路徑，不建立超連結。
+- 從各文件所在位置連到 Git 追蹤的檔案或目錄，包含四張正式預覽和離線圖集。僅存於本機的 `frames/`、`checks/`、`logs/`、`previews/` 等資料以行內程式碼記錄路徑，不建立超連結。
 - 工作副本的影片和場景可能連到本機 `outputs/`。公開文件改用對應版本的 GitHub Release 附件下載網址，核對檔名、版本與檔案雜湊。未發布的成果先寫明狀態，避免連到上一版。
 - 用 `git add --` 逐一指定本次檔案，檢視 `git diff --cached` 並執行 `git diff --cached --check` 和 `python3 -B tests/doc_links.py`。連結檢查按 Git 索引列出檔名，讀取工作目錄中的文件。另查外部網頁、Release 下載與頁內錨點。副本內的 `tests/delivery.py` 檢查本機交付，無法判定哪些檔案會出現在 GitHub。
 - 依改動執行相關測試。提交時說明變更目的，記下 `git rev-parse HEAD`。若只要求本機提交，在此停止。
