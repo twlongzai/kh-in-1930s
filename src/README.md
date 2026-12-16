@@ -9,9 +9,9 @@
 在主專案根目錄設定下列變數，再切換到工作副本。每個執行 Blender 的 shell 都要保留這組設定。自訂 Blender 路徑請設定 `TAKAO_BLENDER_BIN`。只查進度、整理文獻或看現成圖片時不必啟動佇列。
 
 ```zsh
-export TAKAO_BLENDER_BIN="${TAKAO_BLENDER_BIN:-/Applications/Blender.app/Contents/MacOS/Blender}"
+export TAKAO_BLENDER_BIN="${TAKAO_BLENDER_BIN:-${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}}"
 export BLENDER="$PWD/src/queued_blender.py"
-export TAKAO_PRODUCTION_LIMIT=3
+export TAKAO_PRODUCTION_LIMIT=1
 ```
 
 [佇列](queued_blender.py)只管理經此入口啟動的工作。[負載監測](blender_load.py)約每 5 秒取樣一次，只讀系統總量和顯示器狀態，不讀網頁或影音內容。以下門檻是保守的初始設定。
@@ -37,10 +37,10 @@ export TAKAO_PRODUCTION_LIMIT=3
 在主專案根目錄執行。需 Apple Silicon、Blender 5.3.1、Metal、Xcode 命令列工具、宋體、uv，以及支援 VideoToolbox 的 ffmpeg 和 ffprobe。腳本用 uv 建立 Python 3.13 環境並安裝 [鎖定的依賴](requirements.txt)。預設輸出至專案外的全新資料夾，不覆寫既有成果。程式會將重建 Skill 和素材一併複製，改從新目錄執行後續步驟。新目錄可獨立重建。
 
 ```zsh
-python3 -B .codex/skills/rebuild-takao-1930s/scripts/rebuild.py --workers 3
+python3 -B .codex/skills/rebuild-takao-1930s/scripts/rebuild.py --workers 1
 ```
 
-一鍵重建會用 `--workers` 指定的並行上限覆蓋 `TAKAO_PRODUCTION_LIMIT`，可設為 1、2 或 3，省略時使用 3。若要全程單工，請用 `--workers 1`。手動執行 `src/production.py` 時，則取第一個參數與 `TAKAO_PRODUCTION_LIMIT` 中較低的值。
+一鍵重建會用 `--workers` 指定的並行上限覆蓋 `TAKAO_PRODUCTION_LIMIT`，可設為 1、2 或 3，省略時使用 1。實測資源穩定後再逐步提高上限。手動執行 `src/production.py` 時，則取第一個參數與 `TAKAO_PRODUCTION_LIMIT` 中較低的值。
 
 可選 `--output /絕對路徑/新目錄` 指定目的地，或加 `--preview` 只製作場景、代表格、握把特寫與街廓，略過整片。舊影片與任何差異檔都不參與製作。人物使用[四張原圖](../refs/材質表.md)，另有[獨立生成圖](../assets/illustrations/README.md)供比對。修改模型、鏡位或材質時先留存文獻原稿，再按受影響的鏡號更新來源與推論。
 
@@ -65,9 +65,9 @@ python3 -B .codex/skills/rebuild-takao-1930s/scripts/rebuild.py --workers 3
 ```zsh
 set -eo pipefail
 SKILL="$PWD/.codex/skills/rebuild-takao-1930s"
-export TAKAO_BLENDER_BIN="${TAKAO_BLENDER_BIN:-/Applications/Blender.app/Contents/MacOS/Blender}"
+export TAKAO_BLENDER_BIN="${TAKAO_BLENDER_BIN:-${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}}"
 export BLENDER="$PWD/src/queued_blender.py"
-export TAKAO_PRODUCTION_LIMIT=3
+export TAKAO_PRODUCTION_LIMIT=1
 takao_scene() {
   "$BLENDER" -b --factory-startup --disable-autoexec outputs/Takao-1930.blend --python-exit-code 1 -P "$@"
 }
@@ -103,7 +103,7 @@ takao_scene src/portrait_views.py -- faces05 715 728 737 744 --add 143:737,744 1
 
 ```zsh
 python3 -B "$SKILL/scripts/check_history.py" --before "$BEFORE"
-.venv/bin/python -u src/production.py 3 36 2>&1 | tee -a logs/production.log
+.venv/bin/python -u src/production.py 1 36 2>&1 | tee -a logs/production.log
 .venv/bin/python -u src/film_repeat.py 2>&1 | tee -a logs/film-repeat.log
 .venv/bin/python -B "$SKILL/scripts/status.py" --ready
 .venv/bin/python src/continuity.py

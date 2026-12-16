@@ -21,12 +21,12 @@ description: 從 kh-in-1930s 的現行素材一次重建約 1930 年高雄街景
 要求從素材重建現行內容時，在根目錄執行以下一條命令。需要 Apple Silicon、Metal、Blender 5.3.1、Xcode 命令列工具、宋體、uv、ffmpeg 及 ffprobe。腳本會建立獨立目錄和 Python 3.13 環境，將本 Skill 與製作素材一起複製進去。之後的試渲、驗收及圖集製作都由副本內的程式執行，完成後可從該目錄用同一行命令再次重建。
 
 ```zsh
-python3 -B .codex/skills/rebuild-takao-1930s/scripts/rebuild.py --workers 3
+python3 -B .codex/skills/rebuild-takao-1930s/scripts/rebuild.py --workers 1
 ```
 
 [rebuild.py](scripts/rebuild.py) 從乾淨副本核對圖檔和文獻、探測 Metal、編譯網格、封裝場景、重開測試、試渲與檢查。接著產生 1,440 格、60 秒 4K HEVC、九章、四張成片取樣、連續動作及放大圖、[全片索引](../../../src/screening.py)和離線圖集。查看列印的目錄，逐步紀錄在 `logs/steps.jsonl`，影像在 `outputs/` 和 `checks/`。若只做場景與試渲用 `--preview`。可用 `--output` 指定在專案外且尚不存在的目錄。
 
-一鍵重建以 `--workers` 設定正式渲染的並行上限，可選 1、2 或 3，省略時使用 3。這個值會覆蓋環境中的 `TAKAO_PRODUCTION_LIMIT`。要求全程單工時，明確傳入 `--workers 1`。
+一鍵重建以 `--workers` 設定正式渲染的並行上限，可選 1、2 或 3，省略時使用 1。這個值會覆蓋環境中的 `TAKAO_PRODUCTION_LIMIT`。實測資源穩定後再逐步提高上限。
 
 每次先渲 46 張市街與港區的 4K 原鏡位、6 個搬運時點與 12 張 1,408 × 480 的握把近照，再另設機位拍 59 張人物近照及 11 張港口、搬運與街廓檢查圖。完整重建後從 `outputs/看圖.html` 輸入格號，或從 32 張特寫選「同格原景」。圖集直接讀取 `frames/`，按左右鍵逐格看，按 `1`、`2` 切到原尺寸和兩倍放大。`--preview` 只顯示已有的圖。技術機位的無模糊畫面與成片取樣分欄顯示。模型和動畫來自 `src/`，無須取回任何外部腳本或不同批次的成果。
 
@@ -60,9 +60,9 @@ set -eo pipefail
 PROJECT="$(pwd -P)"
 SKILL="$PROJECT/.codex/skills/rebuild-takao-1930s"
 SOURCE="$PROJECT"
-export TAKAO_BLENDER_BIN="${TAKAO_BLENDER_BIN:-/Applications/Blender.app/Contents/MacOS/Blender}"
+export TAKAO_BLENDER_BIN="${TAKAO_BLENDER_BIN:-${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}}"
 export BLENDER="$PROJECT/src/queued_blender.py"
-export TAKAO_PRODUCTION_LIMIT=3
+export TAKAO_PRODUCTION_LIMIT=1
 export PYTHONDONTWRITEBYTECODE=1
 takao_scene() {
   "$BLENDER" -b --factory-startup --disable-autoexec outputs/Takao-1930.blend --python-exit-code 1 -P "$@"

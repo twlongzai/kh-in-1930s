@@ -38,7 +38,7 @@ def work(worker,frame_ids):
                                             'TAKAO_SOURCE_STAMP':original})
     return result.returncode
 if __name__=='__main__':
-    workers=int(sys.argv[1]) if len(sys.argv)>1 else 3
+    workers=int(sys.argv[1]) if len(sys.argv)>1 else 1
     if not 1 <= workers <= 3:
         raise SystemExit("Production workers must be 1, 2 or 3")
     configured=os.environ.get('BLENDER')

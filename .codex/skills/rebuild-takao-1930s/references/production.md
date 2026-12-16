@@ -126,11 +126,11 @@ ffprobe -v error -select_streams v -show_entries stream=width,height,nb_frames,a
 **新渲染或補格才執行**。新渲染使用空的 frames，續渲先通過第 3 節的 --check-resume。核對 Blender 版本、`src/common.py` 與 `src/render.py`，它們未列入 production.json 的六欄比對。這些設定或場景有變就另開新批次。依 [Blender 排程與中斷恢復](../SKILL.md#blender-排程與中斷恢復)確認前一批控制程序與子程序都已退出，同一批只啟動一個控制程序。重啟時交叉核對 `logs/blender-queue.jsonl`、`logs/production.json` 及 `logs/cycles-*.log`。排程紀錄的 `closed_frames` 只列這次取樣新發現的已寫完格號。缺少舊版排程紀錄時仍按第 3 節驗證，不能從最大格號推斷中間各格都完整。
 
 ```zsh
-.venv/bin/python -u src/production.py 3 36 2>&1 | tee -a logs/production.log
+.venv/bin/python -u src/production.py 1 36 2>&1 | tee -a logs/production.log
 ```
 
 - `src/common.py` 使用 Cycles Metal、36 spp、OpenImageDenoise（RGB、反照率、法線）、0.20 格快門。固定種子、關閉自適應取樣、啟用持續資料快取。輸出 RGB 8-bit、sRGB PNG。
-- 第一個參數與 `TAKAO_PRODUCTION_LIMIT` 取較低值作為上限，兩者都只允許 1、2、3。第二個參數固定 36。每 48 個待補格分配一次，同一個 Blender 程序可持有多段，但每格開始前都會檢查是否該讓出資源。控制程序最多自動跑兩輪。查看每輪 Processes 返回碼及 cycles 日誌，找出非零原因，核對重試結果。控制程序可能在子程序報錯後仍印 COMPLETE。不要用重跑 production 的方式查進度。
+- 第一個參數與 `TAKAO_PRODUCTION_LIMIT` 取較低值作為上限，兩者都只允許 1、2、3。從 1 開始，實測吞吐量、記憶體壓力與交換空間後再同步提高兩個上限。壓力升高後先以單工恢復。第二個參數固定 36。每 48 個待補格分配一次，同一個 Blender 程序可持有多段，但每格開始前都會檢查是否該讓出資源。控制程序最多自動跑兩輪。查看每輪 Processes 返回碼及 cycles 日誌，找出非零原因，核對重試結果。控制程序可能在子程序報錯後仍印 COMPLETE。不要用重跑 production 的方式查進度。
 - `logs/blender-queue.jsonl` 的 `pause` 表示要求暫停，`run` 表示解除暫停，`retire` 表示要求程序完成當格後退出。用 `end` 確認實際退出。控制程序仍在時讓佇列自行恢復，勿另開一份補格。`logs/production.lock` 由系統鎖定，不能靠檔案是否存在判斷程序是否仍在。若看到 `blocked`，先查監測錯誤、來源異動或連續三次退讓都沒完成一格的原因。停止寫入後依第 3 節驗證，不要直接重試。舊批次缺乏逐格控制時，保留原件，勿將新版 `render.py` 覆蓋到已有影格的批次。
 
 **逐格複核**　新片或補格後，在同批次用[逐格比對程式](../../../../src/film_repeat.py)重新載入正式封裝。所有時點都用 36 spp 倒序重渲，複核程序依序排隊，每組最多 48 格。每組完成才寫入紀錄，移除該組比對用的暫存圖。中斷時先確認舊程序已停，核對批次與缺格，將未完成的 `checks/film-<識別碼>` 保留在批次外供查驗，再執行相同命令。已通過且檔案雜湊未變的格子會略過。

@@ -30,8 +30,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--output", type=Path, help="new directory outside the project")
     ap.add_argument("--preview", action="store_true", help="stop after tested scene, stills and details")
-    ap.add_argument("--workers", type=int, choices=(1, 2, 3), default=3,
-                    help="production ceiling (default: 3). Start with one, protect awake displays")
+    ap.add_argument("--workers", type=int, choices=(1, 2, 3), default=1,
+                    help="production ceiling (default: 1). Start with one, protect awake displays")
     args = ap.parse_args()
     if sys.flags.optimize or os.getenv("PYTHONOPTIMIZE"):
         ap.error("Assertions must be enabled for validation")
