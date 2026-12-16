@@ -38,7 +38,8 @@ def rgb(c):
 def code(c,m):
     r,g,b=rgb(c)
     return r|(g<<8)|(b<<16)|(mats.index(m)<<24)
-pack=struct.Struct('<9fI').pack
+triangle=struct.Struct('<9fI')
+pack=triangle.pack
 raw=bytearray()
 batch=[]
 labels={}
@@ -104,6 +105,14 @@ def atlas(folder):
     assert len(labels)<=256
     page.save(folder/'letters.png',compress_level=2)
     (folder/'signs.json').write_text(json.dumps(list(labels),ensure_ascii=False,indent=1))
+# Most faces use world projection. Reserve coordinates on the few
+# curved cloth sheets which have a real, uninterrupted grain direction.
+patterns={}
+def cloth_uv(layout):
+    patch=np.asarray(layout,dtype='f').reshape(-1,3,2)
+    patterns.setdefault(id(raw),[]).append((len(raw)//triangle.size,patch))
+
+
 def save(folder=Path('work')):
     out=open(folder/'scene.bin','wb');groups=[];start=0
     for name,arr in batch:
@@ -122,6 +131,14 @@ def save(folder=Path('work')):
         I=(idx==4)&(abs(n[:,0])>abs(n[:,1]))
         uv[I]=uv[I,:,::-1]
         uv/=np.asarray(scales,dtype='f')[idx,None,None]
+        if id(arr) in patterns:
+            # Degenerate faces are culled at export. Convert both ends
+            # of the original span into indices in the surviving list.
+            rank=np.r_[0,np.cumsum(ok)]
+            for lo,panel in patterns[id(arr)]:
+                hi=lo+len(panel)
+                assert np.all(idx[rank[lo]:rank[hi]]==mats.index('fabric'))
+                uv[rank[lo]:rank[hi]]=panel[ok[lo:hi]]
         pick=np.where(idx==19)[0]
         if len(pick):
             ids=(a['k'][pick]&65535).astype(int)

@@ -282,6 +282,7 @@ def profile(n):
     z=f+r.choice((3.02,3.19,3.23,3.392))
     if kind==3:z-=.296
     if kind==5:f,z=3.739,7.217
+    else:z+=Random(193100+seed).uniform(-.33,.41)
     return place,w,kind,f,z
 
 def curtain(d,x,y,z,w,h,cloth):
@@ -302,14 +303,48 @@ def curtain(d,x,y,z,w,h,cloth):
                     d.face(f if side<0 else f[::-1],col,5)
             last=pts
 
-def planter(d,x,y,s):
+def planter(d,x,y,s,lot):
+    """A turned rim, a recessed soil line and individual folded blades."""
     r=d.r
     z=.13
-    def pot(bottom,top,rb,rt,c):
-        d.rod((x,y,z+s*bottom),(x,y,z+s*top),s*rb,c,5,14,s*rt)
-    pot(0,.305,.104,.155,'904f35')
-    pot(.245,.306,.165,.164,'a6603f')
-    pot(.306,.308,.146,.146,'31271d')
+    # Give different shopkeepers a tall, a trailing or a broad-leaved
+    # plant. Keep the same samples for later shutters and rain pipes.
+    style=(lot*3+(1 if x<0 else 0))%7
+    local=Random(5879*lot+round(100*s))
+    if style==6:
+        # Leave a few bays free. Consume the same botanical samples.
+        for i in range(23):
+            for _ in range(5):r.random()
+            r.choice(range(6))
+        return
+    twirl=local.uniform(-pi,pi)
+    count=(13,21,10,17,23,15)[style]
+    width_scale=(1.17,.76,1.32,1.11,.89,1.08)[style]
+    rise=(1.21,.71,.84,1.02,.93,1.14)[style]
+    out_scale=(.62,1.14,.76,.9,.88,.72)[style]
+    base=(.86,.98,1.08,.91,.95,.84)[style]
+    s*=base
+    x+=.044*sin(twirl)
+    y+=.057*cos(twirl)
+    def tint(c,amount):
+        return bytes(min(255,round(v*amount)) for v in bytes.fromhex(c)).hex()
+    profile=[(.000,.097,'764128'),(.009,.104,'86492f'),(.029,.108,'904f35'),
+             (.219,.147,'945235'),(.246,.151,'81482c'),(.247,.158,'7d432c'),
+             (.252,.164,'a05b3c'),(.267,.165,'a45e3d'),(.296,.165,'a96340'),
+             (.304,.164,'a76241'),(.309,.159,'b26b49'),(.308,.153,'a96240'),
+             (.303,.147,'8b462e'),(.291,.146,'6c3825'),(.271,.144,'613421')]
+    def ring(h,rad):
+        return [(x+s*(1.06-.026*style)*(rad+.00062*sin(7*t+y))*cos(t),
+                 y+s*(1.06-.026*style)*(rad+.00062*sin(7*t+y))*sin(t),
+                 z+s*(h*(1.19-.064*style)+min(1.,h*7)*.00091*sin(4*t+x))) for t in np.arange(52)*(2*pi/52)]
+    prev=ring(*profile[0][:2])
+    for h,rad,c in profile[1:]:
+        cur=ring(h,rad)
+        for j in range(len(cur)):
+            age=.84+.056*(style%5)+.031*sin(j*.56+3*x)+.027*cos(j*1.92+4*h+y)
+            d.face([prev[j-1],prev[j],cur[j],cur[j-1]],tint(c,age),5)
+        prev=cur
+    d.face(prev,'38291a',5)
     for i in range(23):
         th=r.uniform(-.25,.25)+i*2.4
         out=r.uniform(.11,.34)
@@ -317,22 +352,38 @@ def planter(d,x,y,s):
         slope=r.uniform(.18,.38)
         width=r.uniform(.022,.044)
         c=r.choice(('5b672a','45552c','4e622a','44502a','646b38','6b7428'))
+        if i>=count:continue
+        th+=twirl
+        psi=th+x*1.833+y
+        out*=out_scale*(.86+.22*cos(psi*.7))
+        height*=rise
+        width*=width_scale
+        c=tint(c,.79+.05*style+.12*local.random())
         def pt(t,k):
-            radius=out*(t**1.44)
-            u=width*k*(.04+sin(t*pi))
-            return (x+s*(radius*cos(th)-u*sin(th)),y+s*(radius*sin(th)+u*cos(th)),
-                    z+s*(.3+height*t+slope*t*(1.-t)-radius*t**3*.49))
-        prev=[pt(0,k) for k in (-1,1)]
-        for j in range(1,6):
-            cur=[pt(j/5,k) for k in (-1,1)]
-            d.face([prev[0],cur[0],cur[1],prev[1]],c,5)
+            radius=.023+.012*sin(psi)+out*(t**1.44)+.007*t*t*sin(5.1*t+psi)
+            a=th+.21*t*sin(psi*.65)
+            spread=width*(.022+sin(t*pi)**.87)*(1.+.074*sin(15*t+psi)*k)
+            u=spread*k
+            ridge=spread*(.28*(1.-abs(k))+.47*k*sin(psi+2.78*t)+.047*cos(psi+23*t))
+            band=(.267*(1.19-.064*style)+height*t+slope*t*(1.-t)
+                  -radius*t**3*(.52+.17*cos(psi+.13*lot))+ridge)
+            return (x+s*(radius*cos(a)-u*sin(a)),y+s*(radius*sin(a)+u*cos(a)),z+s*band)
+        blade=(-1.,-.09,.09,1.)
+        prev=[pt(0,k) for k in blade]
+        for j in range(1,16):
+            cur=[pt(j/15,k) for k in blade]
+            for k in range(3):
+                value=(1.21 if k==1 else (.945 if k==0 else 1.03))*(.77+.32*j/15+.056*sin(.67*j+psi))
+                shade=tint('927846' if j==15 and i%4==2 else c,value)
+                d.face([prev[k],cur[k],cur[k+1],prev[k+1]],shade,5)
             prev=cur
 
 def drain(d,x,y,z,height,offset):
     c=d.r.choice(('75695a','625b4e','60594b','6e655e'))
-    d.rod((x,y,z),(x,y,height-.28),.052,c,6,10)
+    d.rod((x,y,z),(x,y,height-.28),.052,c,6,22)
     d.rod((x,y,height-.3),(x,y-offset,height),.051,c,6,10)
-    d.rod((x,y,z+.02),(x,y-.16,z-.12),.05,c)
+    from outlet import elbow
+    elbow(x,y,z+.02,-.16,-.14,.05,c,lambda face,shade:d.face(face,shade,6))
     for j in range(int((height-z)/1.5)+1):
         h=z+j*1.46+.08
         if h>=height-.3:continue
@@ -378,7 +429,7 @@ def shop(d,name):
         d.rod((-w/2,-.724,z-.07),(w/2,-.724,z-.07),.059,'5b5445')
     if r.random()<.58:
         # Pots rest against a pier inside the colonnade, clear of the walkway.
-        planter(d,r.choice((-1,1))*(w*.5-.48),.223,r.uniform(.77,1.29))
+        planter(d,r.choice((-1,1))*(w*.5-.48),.223,r.uniform(.77,1.29),int(name.split()[-1]))
     # Service entrance facing the quays. Add paired planked shutters, a
     # projecting timber-supported canopied loading platform, and drain.
     wood=r.choice(('624637','755340','543b2f','654e38','453931'))
@@ -397,19 +448,26 @@ def shop(d,name):
         d.box(-door+j*.229,11.343,1.698,.033,.056,1.314,wood)
     d.box(-door,11.32,.973,1.493,.336,.091,'896c55')
     length=r.uniform(.89,1.68)
+    lot=int(name.split()[-1])
+    if name.startswith('堀江町') and (34<=lot<=41 or 49<=lot<=57 or 83<=lot<=89):
+        # Rear wings now begin behind the narrower awning.
+        length=.68
     d.face([(-.478*w,11.12,3.105),(.478*w,11.12,3.105),(.478*w,11.12+length,2.756),(-.478*w,11.12+length,2.756)],roof,6)
     d.box(0,11.12+length,2.715,w*.959,.095,.105,wood)
     for x in (-.43*w,0,.43*w):
         d.rod((x,11.144,2.114),(x,11.12+length,2.696),.071,wood,3,4)
-    for j in (-1,1):
-        t=j*w*.24
-        h=f+(z-f)*.54
-        d.box(t,11.268,h,1.27,.066,.056,wood)
-        for dz in (-.749,.749):d.box(t,11.236,h+dz,1.55,.22,.088,wood)
+    if kind==5:
+        for side in (-1,1):
+            t=side*w*.242
+            h=f+1.527
+            d.box(t,11.268,h+.22,1.201,.062,.053,wood)
+            for dz in (-.887,.887):
+                d.box(t,11.212,h+dz,1.38,.218,.107,wood)
+            for k in (-.561,.561):
+                d.box(t+k,11.228,h,.072,.079,1.751,wood)
     if r.random()<.65:
         drain(d,-w*.472,11.302,.197,z-.034,-.078)
     # Bay ends facing an open cross street have shutters on the flank.
-    lot=int(name.split()[-1])
     if name.startswith(LOTS[1]):
         edge={0:-1,11:1}.get(lot)
     else:
@@ -451,21 +509,82 @@ def shed(d,i):
     # Standing seams on zinc roofs and canopies, water gutters and metal straps.
     r=d.r
     tone=r.choice(('66635b','6a6256','585956','7a705d','5c5950'))
+    from shed_sizes import OPEN_SIZE,SHED_SCALE
+    place=([-190,-158,-125,-93,-45,-15,18,49,80,173,204][i],-52.2,0)
+    if i in OPEN_SIZE:
+        # Open shelters have a lower eave, exposed gutters and no loading canopy.
+        width,depth,eave=OPEN_SIZE[i]
+        for face in (-1,1):
+            y=1.42+depth*.5+face*(depth*.5+.60)
+            d.rod((-width*.5-.21,y,eave-.206),(width*.5+.21,y,eave-.206),.071,tone,6,12)
+            for side in (-1,1):
+                x=side*(width*.5-.087)
+                d.rod((x,y,eave-.21),(x,y-.5*face,eave-.56),.056,tone,6,10)
+                d.rod((x,y-.5*face,eave-.56),(x,y-.5*face,.18),.056,tone,6,10)
+        return place
     for j in range(-18,19):
         x=j*.687
-        d.box(x,7,8.183,.028,13.443,.051,tone,6)
         d.box(x,-1.046,4.255,.024,1.842,.036,tone,6)
-    for j in range(-2,3):
-        d.box(0,7+j*2.74,8.172,25.468,.031,.023,'5d594e',6)
-    d.rod((-12.821,-2.118,4.12),(12.821,-2.118,4.12),.068,'615e54')
-    for j in range(-8,9):
-        x=j*1.544
-        d.box(x,-2.011,4.05,.05,.329,.027,'494539',6)
-        d.rod((x,-2.118,4.094),(x,-.084,4.721),.023,'4e5049')
+    d.rod((-12.853,-2.118,4.12),(12.853,-2.118,4.12),.068,'615e54',6,14)
+    # Tie back to a pair of narrow piers flanking each upper hatch.
+    # Each foot bears on a canopy beam, clear of the loading doors.
+    for j in (-1.5,-.5,.5,1.5):
+        for side in (-1,1):
+            x=j*6.425+side*2.39
+            d.box(x,-2.011,4.05,.074,.329,.027,'494539',6)
+            d.box(x,-1.845,4.248,.154,.178,.041,tone,6)
+            d.box(x,-.036,4.755,.147,.236,.22,tone,6)
+            for y,z in ((-1.845,4.32),(-.171,4.755)):
+                for sign in (-1,1):
+                    d.box(x+sign*.037,y+.023,z-.021,.026,.104,.111,'625742',6)
+                d.rod((x-.061,y,z),(x+.061,y,z),.022,'564c40',6,8)
+            d.rod((x,-1.845,4.32),(x,-.171,4.755),.018,'4e5049',6,9)
+    # The canopy gutter returns to the main downpipe. Form the bend as a
+    # sweep with shared rings so the sockets bear on a continuous tube.
+    def outlet(sign):
+        def p(x,y,z):return Vector((sign*x,y,z))
+        def elbow(a,b,c,e,n):
+            for j in range(1,n+1):
+                t=j/n
+                u=1.-t
+                path.append(a*u**3+3*b*(u*u*t)+3*c*(u*t*t)+e*t**3)
+        a=p(12.746,-2.118,3.996)
+        b=p(12.932,-1.844,3.809)
+        path=[p(12.746,-2.118,4.118),a]
+        elbow(a,p(12.746,-2.118,3.776),p(12.932,-2.036,3.822),b,14)
+        c=p(12.932,-.504,3.72)
+        e=p(12.932,-.249,3.613)
+        path.append(c)
+        elbow(c,p(12.932,-.369,3.711),p(12.932,-.313,3.653),e,7)
+        u=Vector((1.,0.,0.))
+        prior=None
+        for j,centre in enumerate(path):
+            back=centre-path[j-1] if j else path[1]-centre
+            ahead=path[j+1]-centre if j+1<len(path) else back
+            tangent=(back.normalized()+ahead.normalized()).normalized()
+            v=tangent.cross(u).normalized()
+            u=v.cross(tangent)
+            ring=[centre+.05*(cos(k*pi/9)*u+sin(k*pi/9)*v) for k in range(18)]
+            if j:
+                for k in range(18):
+                    d.face((prior[k-1],prior[k],ring[k],ring[k-1]),'615b50',6)
+            else:d.face(ring[::-1],'554e43',6)
+            prior=ring
+        d.face(prior,'554e43',6)
+        # Cast spigot at the gutter and two swaged sockets on the long run.
+        d.rod(path[0],a,.077,tone,6,18,.056)
+        d.rod(a+.014*Vector((0,0,1)),a,.063,'524c42',6,18)
+        axis=(c-b).normalized()
+        for base,way in ((b,axis),(c,-axis)):
+            d.rod(base,base+.057*way,.052,tone,6,18,.063)
+            d.rod(base+.055*way,base+.069*way,.066,'524e44',6,18)
+        d.rod(p(12.932,-.249,3.531),p(12.932,-.249,3.724),.092,tone,6,18,.084)
+    for sign in (-1,1):outlet(sign)
     for s in (-1,1):
         for j in (-2,-1,0,1,2):
             d.box(j*6.425,7+s*7.115,4.51,.424,.254,.152,'a69a82',5)
-    return ([-190,-158,-125,-93,-45,-15,18,49,80,173,204][i],-52.2,0)
+    d.v=(np.asarray(d.v)*SHED_SCALE[i]).tolist()
+    return place
 
 def town(d,ob):
     # Existing unrotated houses each have a rectangle on the ground. Detect
@@ -475,35 +594,58 @@ def town(d,ob):
     ob.data.vertices.foreach_get('co',pts.ravel())
     pts+=ob.location[:]
     base=pts[pts[:,2]<-.01]
-    for x in sorted(set(base[:,0]))[::2]:
-        xx=sorted(set(base[:,0]))
-        w=xx[xx.index(x)+1]-x
+    xx=sorted(set(base[:,0]))
+    assert len(xx)%2==0, 'Unpaired foundation limits'
+    for x,right in zip(xx[::2],xx[1::2]):
+        w=right-x
         y=min(base[base[:,0]==x,1])
         h=pts[(pts[:,0]==x)&(pts[:,1]==y),2].max()
         mid=x+w*.5
         wood=d.r.choice(('644b3e','564534','504334','604c40'))
-        d.box(mid,y-.395,h-.069,w+.52,.111,.146,wood)
+        d.box(mid,y-.137,h-.069,w+.155,.086,.146,wood)
         d.box(mid,y-.039,.31,w+.037,.107,.622,'796754',5)
-        if h>4:d.box(mid,y-.072,3.043,w+.134,.186,.159,wood)
-        for j in (-1,0,1):
-            cx=mid+j*w*.29
-            d.box(cx,y-.097,1.346 if j else 1.279,1.156,.12,1.592 if j else 2.493,'353532',7)
-            d.box(cx,y-.143,2.493,1.523,.33,.102,wood)
-            d.box(cx,y-.168,1.452,.073,.054,1.845,wood)
-            if h>4:
-                d.box(cx,y-.124,3.545,1.308,.296,.116,wood)
-                d.box(cx,y-.102,4.24,.071,.103,1.41,wood)
+        if h>5:d.box(mid,y-.072,3.043,w+.134,.186,.159,wood)
+        lot=Random(round(float(x)*413)+round(float(y)*106))
+        count=max(2,min(6,round(w/lot.uniform(1.58,2.55))))
+        shutter=lot.choice(('6c4d36','554536','53443c','715649','585346','635545'))
+        sill=lot.uniform(4.29,min(4.95,float(h)-1.))
+        upper=lot.uniform(1.23,1.74)
+        if lot.random()<.51:
+            drain(d,x+.1,y-.212,.31,h-.11,-.19)
+        pitch=(w-.38)/count
+        sash=min(pitch-.159,lot.uniform(1.14,1.69))
+        door=d.r.randrange(count)
+        for j in range(count):
+            cx=mid+(j-(count-1)/2)*pitch
+            ll=1.303 if j==door else 1.49
+            glass=lot.choice(('353532','393632','333834','46493c','484944','282822'))
+            d.box(cx,y-.082,ll,sash,.111,2.512 if j==door else 1.595,glass,7)
+            d.box(cx,y-.155,2.577,sash+.115,.271,.098,wood)
+            d.box(cx,y-.161,ll,.057,.056,2.40 if j==door else 1.618,wood)
+            if j!=door:
+                d.box(cx,y-.138,.683,sash+.078,.236,.094,wood)
+            if h>5:
+                d.box(cx,y-.083,sill,sash,.102,upper,glass,7)
+                d.box(cx,y-.124,sill-upper*.5-.013,sash+.137,.273,.115,wood)
+                d.box(cx,y-.152,sill,.057,.087,upper+.036,wood)
+                d.box(cx,y-.139,sill+upper*.116,sash,.082,.054,wood)
+                if lot.random()<.44:
+                    drop=lot.uniform(.19,.96)*upper
+                    for k in range(6):
+                        d.box(cx,y-.22,sill+upper*.5-drop*(k+.5)/6,
+                              sash+.014,.037,drop/6-.009,shutter)
+                    d.box(cx,y-.24,sill+upper*.5-drop,sash+.08,.067,.043,wood)
         if -130<x<-95 or -65<x<-47:
             xp=x+w
             end=max(base[base[:,0]==x,1])
             for side in (.23,.5,.77):
                 cy=y+(end-y)*side
-                for level in ([1.53,4.25] if h>4 else [1.53]):
+                for level in ([1.53,4.25] if h>5 else [1.53]):
                     d.box(xp+.043,cy,level,.153,1.271,1.511,wood)
                     d.box(xp+.117,cy,level,.061,1.16,1.361,'333735',7)
                     d.box(xp+.151,cy,level,.048,1.212,.066,wood)
                     d.box(xp+.151,cy,level,.048,.064,1.349,wood)
-                    d.box(xp+.091,cy,level-.773,.416,1.621,.121,wood)
+                    d.box(xp+.084,cy,level-.773,.291,1.621,.121,wood)
             d.box(xp+.042,(y+end)*.5,.345,.13,end-y,.701,'746a5b',5)
     return (0,0,0)
 
@@ -518,10 +660,15 @@ def gardens(scene,coll):
     for src in sources[:6]:
         pts=np.empty((len(src.data.vertices),3),'f')
         src.data.vertices.foreach_get('co',pts.ravel())
-        lower=pts[pts[:,2]<pts[:,2].min()+.31]
+        # The planting plane of every donor is world z=0. A continuous
+        # bole extends below it, so its lowest vertex no longer represents
+        # the plane where tapering lateral roots meet the ground.
+        ground=-src.location.z
+        lower=pts[(pts[:,2]>ground)&(pts[:,2]<ground+.19)]
+        assert len(lower)>3,src.name
         root=lower.mean(axis=0)
-        root[2]=pts[:,2].min()+.03
-        models.append((src.data,Vector(root),float(np.ptp(pts[:,2]))))
+        root[2]=ground
+        models.append((src.data,Vector(root),float(pts[:,2].max()-ground)))
     points=[(-87,52,8),(-83,55,5.6),(-95,51,9),(-91,54,6.1),
             # The state hall plate shows broadleaf crowns between the palms.
             # Reuse two rear trees in the forecourt, clear of the arch and gate.
@@ -539,4 +686,5 @@ def gardens(scene,coll):
         coll.objects.link(ob)
         ob.rotation_euler.z=r.random()*2*pi
         ob.scale=(h/height,)*3
-        ob.location=Vector((x,y,-.04))-ob.rotation_euler.to_matrix()@origin*(h/height)
+        ob.location=Vector((x,y,-.025))-ob.rotation_euler.to_matrix()@origin*(h/height)
+        ob['planting_plane']=float(origin.z)

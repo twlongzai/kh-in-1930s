@@ -1,4 +1,5 @@
 import bpy
+from production import SAMPLES
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 def gpu(s):
@@ -16,7 +17,7 @@ def gpu(s):
     s.cycles.denoising_use_gpu=True
     s.cycles.denoising_input_passes='RGB_ALBEDO_NORMAL'
     s.cycles.use_adaptive_sampling=False
-    s.cycles.samples=16
+    s.cycles.samples=SAMPLES
     s.cycles.max_bounces=4
     s.cycles.diffuse_bounces=2
     s.cycles.glossy_bounces=2
@@ -26,7 +27,7 @@ def gpu(s):
     s.render.resolution_percentage=100
     s.render.image_settings.file_format='PNG';s.render.image_settings.compression=1
     s.render.use_motion_blur=True
-    s.render.motion_blur_shutter=.32
+    s.render.motion_blur_shutter=.20
     s.render.film_transparent=False
     assert (s.render.resolution_x,s.render.resolution_y,s.render.fps,s.render.fps_base)==(3840,2160,24,1.)
     print('Cycles',s.cycles.device,s.render.resolution_x,s.render.resolution_y,'SPP',s.cycles.samples,'motion',s.render.motion_blur_shutter,flush=True)

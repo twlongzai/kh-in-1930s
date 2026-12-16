@@ -66,7 +66,7 @@ def tube(a,b,knots,c,mat=F,n=10,fold=0):
         rings.append(ring)
     _mesh(rings,c,mat)
 
-def _face(role,rng,skin,hat,coat):
+def _face(role,rng,skin,hat,coat,seed=0):
     # Origin at the base of the chin, cranium rises 219 mm.
     female=role in ('lady','kimono')
     hair=rng.choice(['241f1d','201f1c','302720','2c2823'])
@@ -145,15 +145,18 @@ def _face(role,rng,skin,hat,coat):
         elif hat in ('panama','field','cloche'):
             w={'panama':.139,'field':.175,'cloche':.115}[hat]
             cloth=rng.choice(['dbcdad','d1b781','bb9c60']) if hat!='cloche' else tint(coat,.89)
-            loft([(-.015,w,w+.009,0,0),(-.008,w,w+.009,0,0),(.003,.091,.104,0,0),
-                  (.059,.086,.099,0,0),(.084,.072,.084,0,0),(.088,.054,.061,0,0)],cloth,B,18,.009)
-            loft([(.006,.092,.106,0,0),(.028,.091,.105,0,0)],'514234',F,18)
+            if role in ('farmer','porter'):
+                # The carrying rig replaces this proxy with the woven hat.
+                loft([(-.015,w,w+.009,0,0),(-.008,w,w+.009,0,0),(.003,.091,.104,0,0),
+                      (.059,.086,.099,0,0),(.084,.072,.084,0,0),(.088,.054,.061,0,0)],cloth,B,18,.009)
+                loft([(.006,.092,.106,0,0),(.028,.091,.105,0,0)],'514234',F,18)
+            else:
+                from headwear import shaped
+                shaped(hat,cloth,seed)
         elif hat in ('visor','cloth'):
             cap=coat if hat=='visor' else rng.choice(['373637','575144','45504d'])
-            loft([(-.013,.082,.103,0,0),(.032,.108,.124,0,-.006),
-                (.052,.107,.123,0,-.008),(.061,.090,.105,0,-.006)],cap,F,16)
-            loft([(-.014,.085,.104,0,0),(.019,.099,.122,0,-.004)],DARK,F,16)
-            ell((0,-.087,-.015),(.079,.067,.009),INK,F,10)
+            from headwear import peaked
+            peaked(cap,seed)
             if role=='police':
                 ell((0,-.122,.016),(.014,.006,.015),'c59b56',M,8)
                 rod((-.063,-.090,-.007),(.063,-.090,-.007),.003,'9f854e',M)
@@ -181,7 +184,7 @@ def _load(rng,shoulder,role):
     for s in (-1,1):
         pts=[(x,y+s*.195*i,z-.082*(i/5)**2) for i in range(6)]
         for a,b in zip(pts,pts[1:]):
-            beam(a,b,.055,.022,'ae8448',W)
+            beam(a,b,.055,.022,'725232' if role=='porter' else 'ae8448',W)
         with at((x,y+s*.876,z-.97)):
             loft([(0,.150,.149,0,0),(.034,.174,.173,0,0),(.176,.221,.220,0,0),
                   (.207,.219,.218,0,0)],rng.choice(['b78d58','be9f66','bd935a']),B,16)
@@ -247,11 +250,24 @@ def person(seed=0,role='worker'):
     shift=rng.uniform(-.025,.025)
     boots=role=='police'
     shoes=INK if uniform or suit or skirt else '5a4230'
+    # Record the same joints that cut this garment. Triangle offsets
+    # refer to this group before the Blender tailoring and mask pass.
+    import geo
+    from math import atan2
+    def index():
+        return len(geo.raw)//40
+    regions=[]
+    def mark_part(label):
+        regions.append((label,index()))
+    actor=dict(seed=seed,role=role,stride=stride,lean=lean,hip=hip,sh=sh,waist=waist,
+               span=span,shift=shift,manual=manual,carrier=carrier,skirt=skirt,regions=regions)
     # Feet, fitted calf, varying crease profiles and rolled cuffs.
     for s in (-1,1):
         ankle=(s*(.078 if skirt else .108)+.19*shift,s*stride,.091)
         knee=(s*.091+shift*.6,ankle[1]*.52-.035,.442+dh*.25)
         pelvis=(s*.076+shift,0,hip)
+        mark_part('foot'+str(s))
+        actor['foot'+str(s)]=dict(ankle=ankle,knee=knee,pelvis=pelvis)
         with at((ankle[0],ankle[1],0),s*rng.uniform(.03,.22)):
             if manual or role=='kimono':
                 box((0,-.05,.012),(.088,.222,.024),'785130',W)
@@ -266,6 +282,7 @@ def person(seed=0,role='worker'):
                 ell((0,.001,.081),(.05,.069,.063),shoes,F,10)
                 for j in range(3):
                     rod((-.025,-.076+j*.012,.088+j*.005),(.025,-.076+j*.012,.088+j*.005),.0025,'54473b',F,4)
+        mark_part('shin'+str(s))
         if manual or skirt or boots:
             if boots:
                 # Plate 9 of the 1920 uniform chart shows full-length light
@@ -283,7 +300,9 @@ def person(seed=0,role='worker'):
                 tube(ankle,knee,[(cut,.08),(cut+.042,.085),(cut+.06,.078),(1.02,.085),(1.12,.077)],slacks,F,12,.045)
             else:
                 tube(ankle,knee,[(-.035,.077),(.037,.076),(.071,.068),(.13,.080),(.48,.075),(.86,.072),(.92,.077),(1.06,.072)],slacks,F,12,.034)
+            mark_part('thigh'+str(s))
             tube(knee,pelvis,[(-.02,.073),(.035,.078),(.094,.075),(.16,.082),(.62,.092),(.97,.091),(1.09,.078),(1.21,.062)],slacks,F,12,.028)
+    mark_part('body')
     if skirt:
         kim=role=='kimono'
         r=.186 if kim else .227
@@ -370,12 +389,18 @@ def person(seed=0,role='worker'):
     if role=='merchant' and seed%2:
         quad(front(-.133,waist),front(.133,waist),(.173,-.126,.51),(-.173,-.129,.51),'394145',F)
 
+    mark_part('neck')
     # Shoulder and head yaw break bilateral symmetry even on standing figures.
     rod((0,lean,sh+.01),(0,lean-.021,sh+.153),.058,skin,S,12,.049)
+    mark_part('head')
     with at((0,lean-.034,sh+.102),rng.uniform(-.46,.46)):
-        _face(role,rng,skin,hat,coat)
+        actor['chin']=geo.T[:3]
+        actor['heading']=atan2(geo.T[4],geo.T[3])
+        _face(role,rng,skin,hat,coat,seed)
     bag=(suit or role in ('lady','student')) and (seed%3!=0 or role in ('doctor','lawyer'))
+    actor['bag']=bag
     if carrier:
+        mark_part('cargo')
         _load(rng,(.137,lean,sh+.046),role)
     for s in (-1,1):
         shoulder=(s*(span-.012),lean,sh-.044+.007*s*cos(seed))
@@ -394,11 +419,15 @@ def person(seed=0,role='worker'):
         elif role=='kimono' or (s==-1 and role=='lady') or (s==-1 and seed%4==1 and not carrier):
             elbow=(s*(span+.039),lean-.013,sh-.302)
             wrist=(s*.062,lean-.185,sh-.386+s*.013)
-        # Rounded shoulders, tapered sleeves; elbow folds and exposed forearms.
+        mark_part('arm'+str(s))
+        actor['arm'+str(s)]=dict(shoulder=shoulder,elbow=elbow,wrist=wrist,holding=holding)
+        # Cut separate upper sleeves, forearms and turned edges.
         ell(shoulder,(.067,.077,.065),coat,F,12)
         tube(shoulder,elbow,[(-.11,.057),(.06,.071),(.21,.069),(.72,.061),(.81,.066),(.9,.06),(1.09,.063)],coat,F,12,.032)
+        mark_part('fore'+str(s))
         if manual or role=='lady':
             tube(elbow,wrist,[(-.07,.046),(.23,.054),(.5,.047),(.86,.031),(1.05,.030)],skin,S)
+            mark_part('cuff'+str(s))
             tube(shoulder,elbow,[(.9,.060),(.91,.067),(1.04,.069),(1.07,.057)],tint(coat,1.07),F,12,.033)
         else:
             tube(elbow,wrist,[(-.11,.059),(.064,.064),(.116,.059),(.201,.064),(.75,.052),(.90,.049),(.98,.051)],coat,F,12,.034)
@@ -411,6 +440,8 @@ def person(seed=0,role='worker'):
         hand=mix(elbow,wrist,1.18)
         if holding:
             hand=(.137,lean-.337,sh+.041)
+        mark_part('hand'+str(s))
+        actor['hand'+str(s)]=hand
         tube(wrist,hand,[(-.22,.028),(.65,.037),(1.12,.035)],skin,S,8)
         ell(hand,(.032,.045,.040),skin,S,9)
         x,y,z=hand
@@ -430,31 +461,32 @@ def person(seed=0,role='worker'):
                     box((.005,-.024,.073+j*.009),(.084,.0014,.0017),'7a7160',F)
                 box((-.060,-.024,.059),(.013,.007,.183),'553b2c',F)
         if bag and s==1:
+            mark_part('bag')
             _bag((x,y,z-.012),suit or role=='student',rng.choice(['5b3b29','442e20','3b2a25']))
+
+    actor['tris']=index()
+    return actor
+
 
 def cart(seed=0):
     """Two-wheel wooden freight barrow with iron tyres, parked, +X."""
     rng=Random(43*seed)
     wood=rng.choice(['885d38','825637','775535'])
     tire='4d4940'
-    rod((0,-.614,.39),(0,.614,.39),.035,tire,M,10)
+    from rolling_stock import barrow_wheels
+    barrow_wheels(seed,wood)
     for s in (-1,1):
-        y=s*.527
-        def rim(t,r):
-            return (r*cos(t),y,.390+r*sin(t))
-        for i in range(36):
-            a=TAU*i/36
-            b=TAU*(i+1)/36
-            beam(rim(a,.361),rim(b,.361),.060,.038,wood,W)
-            beam(rim(a,.385),rim(b,.385),.064,.010,tire,M)
-            if i%3==0:
-                rod(rim(a,.05),rim(a,.351),.021,tint(wood,1.1),W,6,.014)
-        rod((0,y-.074,.39),(0,y+.074,.39),.078,wood,W,14)
-        rod((0,y+s*.055,.39),(0,y+s*.078,.39),.08,tire,M,14)
-        rod((0,y+s*.07,.39),(0,y+s*.101,.39),.028,INK,M)
         beam((-.709,s*.330,.457),(.637,s*.310,.457),.067,.086,wood,W)
         beam((.630,s*.310,.457),(1.337,s*.290,.693),.067,.086,wood,W)
-        rod((1.31,s*.29,.69),(1.523,s*.284,.715),.028,tint(wood,.86),W)
+        rod((1.31,s*.29,.69),(1.523,s*.284,.715),.029,tint(wood,.89),W,14,.024)
+        rod((1.278,s*.291,.674),(1.348,s*.29,.697),.052,'534332',M,14,.037)
+        rod((1.306,s*.291,.683),(1.32,s*.29,.688),.051,'867052',M,14,.048)
+        for i in range(4):
+            p=1.345+.018*i
+            rod((p,s*.289,.693+.002*i),(p+.017,s*.289,.695+.002*i),.031,
+                '795939' if i%2 else '65472f',B,12)
+        box((.556,s*.324,.014),(.072,.054,.028),'544535',M)
+        box((.502,s*.321,.428),(.072,.093,.072),'594938',M)
         beam((.489,s*.315,.457),(.554,s*.324,.004),.042,.051,wood,W)
         beam((.190,s*.32,.456),(.548,s*.324,.231),.028,.033,wood,W)
         for k in range(3):
@@ -477,27 +509,5 @@ def cart(seed=0):
                     for s in (-1,1):
                         box((s*.190,0,.155),(.043,.378,.332),'85704f',W)
     else:
-        for k in range(2):
-            for j in range(3-k):
-                with at((k*.205+j*.404-.417,.008,.681+.192*k),rng.uniform(-.08,.08)):
-                    cloth=rng.choice(['b59d73','c9b789','b5a381'])
-                    phase=rng.random()*6
-                    # Filled sacks flatten on the bed. Gathering toward the
-                    # single knotted end increases the depth of the folds.
-                    rings=[]
-                    for y,w,h,fold in [(-.373,.042,.031,.17),(-.325,.139,.082,.105),
-                                        (-.256,.184,.122,.051),(-.118,.213,.135,.037),
-                                        (.065,.215,.143,.043),(.239,.192,.122,.041),
-                                        (.304,.175,.106,.034),(.347,.149,.078,.061),
-                                        (.357,.119,.039,.092)]:
-                        ring=[]
-                        for i in range(16):
-                            t=TAU*i/16
-                            q=1+fold*(cos(5*t+phase+y)+.69*sin(7*t+1.4*y))
-                            ring.append((w*cos(t)*q,.89*y,-h*sin(t)*q+.015*cos(4*y+phase)))
-                        rings.append(ring)
-                    _mesh(rings,cloth,B)
-                    rod((0,-.329,.002),(0,-.341,.003),.039,'82613b',B,10,.032)
-                    rod((0,-.341,.003),(.009,-.367,.012),.025,cloth,B,10,.042)
-                    for side in (-1,1):
-                        curve([r[0 if side==1 else 8] for r in rings],.004,tint(cloth,.75),B,4)
+        from bundles import barrow_load
+        barrow_load(seed)

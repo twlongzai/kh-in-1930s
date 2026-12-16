@@ -1,13 +1,17 @@
 """Takao, ca.1930. Selected streets in a geographically compressed harbour district."""
 import os,sys,time,random,math,importlib
 from geo import *
-import street,shops,port,people,trees
+import street,shops,port,people,trees,roofscape,hull_lines
 from random import Random
 r=Random(1930)
 def put(name,x,y,z,rot,func,*args):
     with group(name,(x,y,z),rot):func(*args)
+cast={}
 def human(x,y,role,rot=0,z=0):
-    put('人物・'+role,x,y,z,rot,people.person,r.randrange(10000),role)
+    index=len(batch)
+    with group('人物・'+role,(x,y,z),rot):
+        d=people.person(r.randrange(10000),role)
+    cast[index]=dict(d,x=x,y=y,z=z,rot=rot)
 def tree(x,y,i,h,palm=False):
     put('椰樹' if palm else '行道樹',x,y,0,0,trees.palm if palm else trees.shade,i,h)
 def cable(x,y,rot,positions):
@@ -20,15 +24,31 @@ def row(name,start,y,count,w,seed):
         x=start+(i+.5)*w
         put(name+f' {seed+i:02d}',x,y,0,0 if y>0 else pi,shops.shop,seed+i,w,'horie')
 def kerb(x,y,length,rot=0):
+    from wayside import paving
     with group('雨溝與石緣',(x,y,0),rot):
         box((length*.5,.52,.034),(length,1.03,.068),'958876','concrete')
         box((length*.5,-.18,.002),(length,.375,.014),'524d3c','soil')
         for i in range(round(length)):
             l=length/round(length)
-            box(((i+.5)*l,.023,.052),(l-.012,.174,r.uniform(.093,.119)),r.choice(['968e80','888174','a29a87','9a9487']),'concrete')
-            if i%6 in (1,2):box(((i+.5)*l,-.206,.044),(l-.009,.42,.065),'82796b','stone')
+            height=.052+.5*r.uniform(.093,.119)
+            shade=r.choice(['968e80','888174','a29a87','9a9487'])
+            key=round(77*x+y*19)+i
+            paving((i+.5)*l,.023,l-.012,.174,height,shade,key)
+            if i%6 in (1,2):
+                patch=Random(key+3758)
+                sizes=[patch.uniform(.78,1.2) for _ in range(2 if i%2 else 3)]
+                u=i*l
+                for j,size in enumerate(sizes):
+                    span=l*size/sum(sizes)
+                    grey=patch.choice(('80796d','82796b','887f70','7f7468','8c8175'))
+                    paving(u+span/2,-.242,span-.007,.351,.0765+patch.uniform(-.0015,.0015),
+                           grey,key*51+j)
+                    u+=span
             elif i%7==0:
-                for j in range(13):box((i*l+j*.075,-.17,.028),(.038,.36,.054),'554f44','metal')
+                for y0 in (-.331,-.081):
+                    box(((i+.5)*l,y0,.009),(l-.016,.044,.049),'504840','metal')
+                for j in range(13):
+                    box((i*l+(j+.5)*l/13.,-.215,.035),(.038,.294,.041),'554f44','metal')
         # Small stones and dry leaves collect near the gutter.
         for j in range(int(16*length)):
             q=r.uniform(.018,.075)
@@ -43,9 +63,18 @@ def district():
         for x in (-700,700):box((x,-62,-1.9),(860,6,3.78),'756b56','sand')
         box((0,0,-.062),(410,13.7,.124),'b2a187','dirt')
         box((-65,49,-.064),(15,197,.126),'ad9a83','dirt')
-        box((2,15,-.069),(10,129,.13),'ac967e','dirt')
+        # The harbour cross street and the approach shared overlapping
+        # coplanar faces in the junction. Trim both approaches to its kerbs.
+        box((2,27,-.069),(10,105,.13),'a89478','dirt')
+        box((2,-44,-.069),(10,11,.13),'a89478','dirt')
         box((0,-32,-.052),(458,13,.096),'a89478','dirt')
-        for j in range(8):box((0,39+j*35,-.067),(690,10,.113),'a99981','dirt')
+        # Taper compacted sand down to the southern yard. At the city
+        # office it is a shallow, broken shoulder, without a raised kerb.
+        for j in range(48):
+            a=-193.+2*j
+            quad((a,-6.85,.002),(a,-7.662,-.012),(a+2,-7.662,-.012),
+                 (a+2,-6.85,.002),'b2a187','dirt')
+        roofscape.street_surfaces()
     row('堀江町・北',-52,6.9,8,6,18)
     row('堀江町・北',8,6.9,9,5.5,5)
     row('堀江町・南',-52,-6.9,8,6,34)
@@ -68,7 +97,7 @@ def district():
     kerb(-71.45,-28.35,68.4,pi/2)
     cable(-70.74,0,pi/2,[-44,-22,-.47,25,45,58,88,110,132])
     for i,y in enumerate([-39,-26,-14,-6,7,15,23,33,42,53,74,81,91,107,119]):
-        tree(-58.2+r.uniform(-.45,.45),y,110+i,r.uniform(8.0,12.6),i%3!=0)
+        tree((-59.97 if y==119 else -58.2)+r.uniform(-.45,.45),y,110+i,r.uniform(8.0,12.6),i%3!=0)
     for i,y in enumerate([-41,-21,-11,8,15,30,42,50,75,82,94]):
         tree(-55.1,y,162+i,r.uniform(6,9),False)
     for i,y in enumerate([-20,-13,-7,3,7,12,20,24,36,45,53,62,74,85]):
@@ -79,67 +108,64 @@ def district():
         import civic
         put('原打狗公館・高雄州廳',-78,70,0,pi/2,civic.hall)
         put('湊町・市役所',-139,8,0,0,civic.office)
-        for k,yy in enumerate([58,63.5,76.5,82]):tree(-75.6,yy,942+k,12+k%2,True)
+        for k,yy in enumerate([58,63.5,76.5,82]):tree(-74.48 if k==2 else -75.6,yy,942+k,12+k%2,True)
         for i in range(9):
-            tree(-74.3 if i<5 else [-145,-132,-151,-155][i-5],[47,53,86,93,98,6,5.6,5.8,6.5][i],203+i,10+i%3,True)
+            tree(-74.3 if i<5 else [-145,-132,-151,-155][i-5],[47,53,86,93,98,5.11,5.6,5.8,6.5][i],203+i,10+i%3,True)
         for x,y,role,a in [(-148,2,'teacher',1.42),(-146.75,1.94,'lawyer',-1.24),(-136.4,2.8,'police',-.65),(-132.1,.4,'lady',-1.04),(-130,2.4,'clerk',.9)]:human(x,y,role,a)
         for i in range(5):human([-72.05,-71.05,-72.085,-69.8,-72.29][i],[64,65,69,72,77][i],['gentry','clerk','police','kimono','merchant'][i],i*1.65)
 def docks():
     for i in range(-8,9):
         put('碼頭・貨棧 '+str(i),25*i,-65,0,0,port.quay,[0,1,2,3,4,6,1,3,0,1,2,7,4,0,1,2,3][i+8]+12*(i+8))
     for i,x in enumerate([-190,-158,-125,-93,-45,-15,18,49,80,173,204]):
+        # Separate bays share the seaward loading line. Short sheds leave
+        # working space behind them, without narrowing the parallel track.
         put('岸壁上屋 '+str(i),x,-52.2,0,0,port.warehouse,i)
+        if i in port.SHED_SCALE:
+            w,d,h=port.SHED_SCALE[i]
+            xyz=np.frombuffer(batch[-1][1],dtype=[('v','<f4',(3,3)),('c','<u4')])['v']
+            origin=np.array([x,-52.2,0.])
+            xyz[:]=origin+(xyz-origin)*np.array([w,d,h])
+            del xyz
     put('榮町・肥料工場',124,-52,0,0,port.factory,0)
-    for i,x in enumerate([-137.5,12.5,162.5]):
+    for i,x in enumerate(hull_lines.CENTRES):
         with group('繫泊貨輪 '+str(i),(x,-72,-1.65)):
-            port.steamer(i);port.moor(7,-12.5)
+            port.steamer(i);port.moor(7,-12.5,i)
     for i,(x,y,a) in enumerate([(-84,-69,.05),(-65,-68,-.15),(-43,-75,.36),(58,-68,-.07),(75,-72,.32),(89,-76,-.84),(-22,-98,-.62),(-62,-125,.2),(107,-109,-.5),(134,-160,-.23),(-148,-212,.31),(-176,-119,1)]):
         put('小船 '+str(i),x,y,-1.65,a,port.fishing,i)
-    for j in range(5):put('錨地',-290+j*148,-230-j%3*74,-1.65,.34-j*.13,port.steamer,j+2)
+    for j in range(5):put('錨地',-290+j*148,-230-j%3*74,-1.65,.34-j*.13,port.steamer,j+3)
     for i,x in enumerate([-81,-75,-53,-40,-33,-19,-16,-10,-4,3,7,12,22,28,31,37,44,51,59,71,86,92,98,106,112,118,131,139,144]):
-        human(-20 if x==-19 else x,(-58.25 if x==-19 else -61.30 if x in (-10,92,106,118) else -61.93 if i%2 else -58.59),['worker','porter','rail','sugar','worker','clerk','merchant','builder'][i%8],(-1)**i*1.57,.01)
-    for i,x in enumerate([-56,-32,1,41,72,101,157]):put('棧橋荷車',x,-59.92,.012,pi if i%2 else 0,people.cart,i)
+        # Keep a line of sight to the people behind the two freight
+        # wagons from the high opening camera and clear of the barrows.
+        y={-19:-57.50,-16:-57.35}.get(x,-61.30 if x in (-10,92,106,118)
+                                       else -61.93 if i%2 else -58.59)
+        role=['worker','porter','rail','sugar','worker','clerk','merchant','builder'][i%8]
+        human(-20 if x==-19 else x,y,role,(-1)**i*1.57,.01)
+    for i,(x,y,a) in enumerate(port.BARROWS):
+        put('棧橋荷車',x,y,-.006,a,people.cart,i)
     cable(0,-34,0,list(range(-190,216,26)))
-def filler(x,y):
-    w=r.uniform(5,8);d=r.uniform(7.4,11.8);h=r.choice([3.25,3.54,3.9,5.8,6.4,6.6])
-    c=r.choice(['866551','957261','ac9a80','ad694e','d2c3ac','bfb394','c5bca9','78624f'])
-    m=r.choice(['wood','plaster','brick'])
-    box((x,y,h/2-.02),(w,d,h),c,m)
-    c=r.choice(['5b514a','594f49','4d4842','66594a','6d6057','584e42','594e4c'])
-    H=h+r.uniform(1.25,2.4)
-    for k in [-1,1]:
-        e=y+k*(d*.5+.45);a=x-w/2-.25;b=x+w/2+.25
-        quad((a,e,h-.02),(b,e,h-.02),(b,y,H),(a,y,H),c,'roof')
-        tri((a,e,h-.02),(a,y,H),(a,y,h-.02),'776251','wood')
-        tri((b,e,h-.02),(b,y,H),(b,y,h-.02),'776251','wood')
-        for j in range(3):
-            box((x+(j-1)*w*.29,y+k*(d*.5+.016),1.57),(1.24,.07,1.75),'483c33','wood')
-            if h>4:box((x+(j-1)*w*.29,y+k*(d*.5+.016),4.24),(1.1,.07,1.34),'49413b','glass')
-    box((x,y,H),(w+.62,.21,.145),c,'roof')
 def town():
-    for j in range(-1,16):
-        for k in range(-5,9):
-            with group('市街・遠景'):
-                for l in range(6):
-                    x=k*54+l*8.15-17.5
-                    y=19+j*17.5+r.uniform(-.55,.55)
-                    if j==-1 or (j==0 and -177<x<117):continue
-                    if -99<x<-40 and y<107:continue
-                    if -120<x<-73 and 38<y<104:continue
-                    if -170<x<-110 and -8<y<51:continue
-                    if (-11<x<11 and y<150) or (58<x<68 and y<100):continue
-                    if abs(y-36.5)<1.2 and abs(x)<55:y=27
-                    if r.random()<.87:filler(x,y)
-    for i in range(48):
-        x=r.uniform(-194,202);y=r.uniform(43,130)
-        if -118<x<-51 and y<106:continue
-        tree(x,y,1120+i,r.uniform(8.6,13.6),i%4!=0)
+    for block in roofscape.blocks():
+        with group('市街・遠景'):
+            roofscape.build_block(block)
+    for i,(x,y,h,palm) in enumerate(roofscape.planted_verge()):
+        # Shift along the verge at lots with tall ridge lines, retaining
+        # a clear central lane at each crossing.
+        setback={19:.86,24:-.91,25:1.57,40:1.558,41:-1.13}
+        tree(x,y+setback.get(i,0.),1120+i,h,palm)
+    # Stagger vegetation beside the cross streets behind the shops.
+    # No added canopy over the two measured pedestrian corridors.
+    for j,(x,y,h) in enumerate([(-49,20.32,7.8),(-43,21.11,9.6),(-21,21.47,6.7),(-19,20.834,8.5),
+          (-7,21.676,7.4),(10,20.24,7.9),(16,22.743,9.8),(42,21.89,7.6),(50,21.818,7.5),
+          (66.44,21.37,9.4),(86,21.94,8.7),(95,22.017,7.2),(-54,-24.,8.6),(-46,-24.,7.2),
+          (-23,-24.6,8.9),(-12,-24.7,8.),(10,-24.,7.8),(29,-24.,9.3),(34,-24.5,7.1),
+          (54,-24.,9.1),(72,-24.,7.7),(91,-24.,7.7),(99,-24.,9.),(95.411,-24.471,8.2)]):
+        tree(x,y,1722+j,h,j%3==0)
     for i in range(18):
         tree(119+i*10,(-1)**i*(6.8+i%3),430+i,7.3+r.random()*4,i%3==0)
     for i in range(9):
-        tree(-99-i*7,[-7,26,22,24,27,26,26,25,25][i],635+i,8+i%4)
+        tree(-99-i*7,[-7,21.848,22,24,27,26,26,25,25][i],635+i,8+i%4)
     for i in range(10):
-        tree(-85-i*4,41+sin(i)*3,930+i,r.uniform(7,11),i%3==0)
+        tree(-85-i*4,43.108 if i==0 else 41+sin(i)*3,930+i,r.uniform(7,11),i%3==0)
     if Path('src/background.py').exists():
         import background
         with group('山海・遠景'):background.hills()
@@ -148,3 +174,4 @@ if __name__=='__main__':
     for fn in (district,docks,town,roadsides):
         t=time.time();fn();print(fn.__name__,len(batch),sum(len(b) for _,b in batch)//40,round(time.time()-t,2),flush=True)
     save()
+    Path('work/cast.json').write_text(json.dumps(cast,indent=1)+'\n')

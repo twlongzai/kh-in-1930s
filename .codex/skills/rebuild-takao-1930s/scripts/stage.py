@@ -11,9 +11,10 @@ from pathlib import Path
 from refresh_links import update
 
 PROJECT = Path(__file__).resolve().parents[4]
+SKILL = Path(__file__).resolve().parents[1].relative_to(PROJECT)
 COMMON = ("src", "assets", "tests", "refs", "README.md")
 PACKED = ("outputs/Takao-1930.blend", "logs/shots.txt", "logs/camera.txt",
-          "work/letters.png", "work/camera.txt", "work/signs.json")
+          "work/letters.png", "work/camera.txt", "work/signs.json", "work/cast.json")
 
 
 STAMP = "logs/packed-source.json"
@@ -21,7 +22,7 @@ ROOF_FILES = ("work/groups.json", "work/scene.bin")
 
 
 def roof_files(root):
-    """The v3 roof test works from compiled geometry, not rendered pixels."""
+    """The roof test works from compiled geometry, not rendered pixels."""
     if not (root / "tests/roof_blocks.py").is_file():
         return ()
     if all((root / f).is_file() for f in ROOF_FILES):
@@ -74,13 +75,17 @@ def main():
     if not dest.parent.is_dir() or dest.is_relative_to(root):
         parser.error("Choose a new directory outside the source under an existing parent.")
     files = list(COMMON)
+    # Every mode needs the project's own tools for the portrait tests,
+    # relative documentation links and resuming without the original checkout.
+    if (root / SKILL).is_dir():
+        files.append(SKILL)
     if args.mode == "packed":
         files.extend(PACKED + roof_files(root))
         if (root / "tests/roof_blocks.py").is_file() and not roof_files(root):
             print("缺少已編譯街廓，仍可試渲。幾何驗證須在完整 rebuild 批次執行。")
     elif args.mode == "batch":
         # Keep the original manifest and matching evidence, including render_source.
-        files.extend(("outputs", "logs", "frames", "work/letters.png", "work/camera.txt", "work/signs.json"))
+        files.extend(("outputs", "logs", "frames", "work/letters.png", "work/camera.txt", "work/signs.json", "work/cast.json"))
         for item in ("checks", "previews", "work/labels.ffmeta", "work/scene.bin",
                      "work/groups.json", "work/groups.txt"):
             if (root / item).exists():

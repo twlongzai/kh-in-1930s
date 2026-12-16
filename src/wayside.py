@@ -1,6 +1,7 @@
 """Peddlers' timber trays, mats, rattan, water jars, calabashes and a canvas shade."""
 from geo import *
 from random import Random
+import stall_goods
 def stall(seed,cover=True):
     r=Random(seed)
     wood='765332'
@@ -19,12 +20,13 @@ def stall(seed,cover=True):
                 f=r.uniform(.063,.083)
                 c=r.choice([['ad5427','c9882a','d19a36'],['69803d','a1a355','7c8c32'],['92532d','d5ae4b','9b9237']][(seed+j)%3])
                 p=(x+.134*(k-1.5)+.012*r.random(),(h-2)*.135,.804+f+r.random()*.023)
-                ell(p,(f,f*.94,f),c,'plain',7)
-                if h in (1,2,3) and k in (1,2):ell(add(p,(.05,.04,.108)),(f,f,f),c,'plain',7)
+                phase=seed*.73+j*2.74+k*.168+h*3.771
+                stall_goods.citrus(*p,f*.924,c,phase,sin(phase)>-.348)
+                if h in (1,2,3) and k in (1,2):
+                    delta=(.052+.009*cos(phase),.042+.013*sin(phase),.098+.012*cos(phase))
+                    stall_goods.citrus(*add(p,delta),f*.92,c,phase+.77,True)
     for i in range(2):
-        x=-.36+i*.75
-        rod((x,-.09,0),(x,-.09,.442),.179,wood,'straw',14,.23)
-        for j in range(6):rod((x,-.09,.08*j),(x,-.09,.08*j+.018),.189+j*.009,'ab834f','straw',16)
+        stall_goods.wicker(-.36+i*.75,-.09,.003,.179,.222,.425+.009*i,seed+i)
     if not cover:return
     for x in (-1.15,1.15):
         rod((x,.47,0),(x,.47,2.82),.03,'886139','wood',9,.022)
@@ -39,6 +41,32 @@ def stall(seed,cover=True):
         for k in range(6):quad(edge(t,k/6),edge(v,k/6),edge(v,(k+1)/6),edge(t,(k+1)/6),c,'fabric')
         a,b=edge(t,1),edge(v,1)
         quad(a,b,add(b,(0,-.018,-.143)),add(a,(0,-.018,-.143)),c,'fabric')
+def paving(x,y,w,d,height,base,seed):
+    """A supported cover with eased edges and a few chips at the arrises."""
+    r=Random(seed)
+    hw,hd=w/2,d/2
+    nick=[r.uniform(.004,.016) for j in range(4)]
+    lap=r.uniform(.005,.009)
+    def loop(inset):
+        a,b=hw-inset,hd-inset
+        q=[max(.002,c-inset*.536) for c in nick]
+        return [(-a+q[0],-b),(a-q[1],-b),(a,-b+q[1]),(a,b-q[2]),
+                (a-q[2],b),(-a+q[3],b),(-a,b-q[3]),(-a,-b+q[0])]
+    def ring(inset,h):
+        return [(x+a,y+b,h) for a,b in loop(inset)]
+    rows=[ring(0.,-.023),ring(.00041,height-lap),ring(.0031,height-.0018),ring(lap,height)]
+    tone=tuple(bytes.fromhex(base))
+    def colour(delta):
+        return tuple(max(0,min(255,c+delta)) for c in tone)
+    for k,(a,b) in enumerate(zip(rows,rows[1:])):
+        for j in range(8):
+            value=r.choice((-1,0,1))+(-7,1,3)[k]
+            quad(a[j-1],a[j],b[j],b[j-1],colour(value),'concrete')
+    for k in range(1,7):
+        tri(rows[-1][0],rows[-1][k],rows[-1][k+1],base,'concrete')
+        tri(rows[0][0],rows[0][k+1],rows[0][k],colour(-21),'concrete')
+
+
 def roadsides():
     r=Random(1942)
     for i,(x,y,a) in enumerate([(-45,4.98,0),(-30,4.91,0),(-15,-4.92,pi),(27,-4.92,pi),(38,4.9,0),(-69.69,29,pi/2)]):
@@ -46,16 +74,46 @@ def roadsides():
     for X,Y,z,rot,L in [(-74,46,0,pi/2,47),(-160,2.6,0,0,42)]:
         with group('官舍・道路側溝',(X,Y,z),rot):
             for j in range(L):
-                box((j,-1,.034),(.992,.24,.089),'9c927d','concrete')
-                box((j,-1.26,.016),(.99,.26,.038),'665e48','soil')
-                if L//2-2<=j<=L//2+2:box((j,-1.16,.066),(.985,.56,.104),'928575','concrete')
+                local=Random(2971*L+j)
+                if L//2-2<=j<=L//2+2:
+                    paving(j,-1.16,.993,.562,.117+local.uniform(-.001,.001),
+                           local.choice(('908372','8d816d','948773','968a7a')),2224+j)
+                else:
+                    paving(j,-1,.992,.24,.0785,'9c927d',8376+j)
+                    box((j,-1.26,.009),(.99,.26,.052),'665e48','soil')
             for j in range(2600):
                 x=r.uniform(-.5,L-.5);y=-1.43-r.random()**2*1.8
                 a=r.uniform(.009,.064)
                 tri((x,y,.004),(x+a,y-.36*a,.005),(x+1.3*a,y+a*.5,.012),r.choice(['766441','988c67','c59a61','746754']),'soil')
     with group('路旁・雜草'):
         for i in range(380):
-            x=r.choice([-1,1])*r.uniform(9,51);y=r.choice([-1,1])*r.uniform(5.32,5.64)
-            for j in range(9):
-                a=r.random()*6.28;v=r.uniform(.03,.146)
-                tri((x-.009,y,.001),(x+.007,y,.001),(x+v*cos(a),y+v*sin(a),v*r.uniform(.5,1.3)),r.choice(['6e6a34','5d6038','73723c','927b42']),'leaf')
+            x=r.choice([-1,1])*r.uniform(9,51)
+            y=r.choice([-1,1])*r.uniform(5.32,5.64)
+            # A few seedlings grow in a crack, others trail over the
+            # drain lip. Their tips taper and bend down independently.
+            local=Random(41341+i*1367)
+            vigour=local.uniform(.39,1.03)
+            length=local.randint(4,12)
+            heading=local.random()*2*pi
+            for j in range(length):
+                a=heading+j*2.39996+local.uniform(-.62,.62)
+                c,b=cos(a),sin(a)
+                h=vigour*local.uniform(.061,.174)
+                w=vigour*local.uniform(.0027,.0064)
+                x0=x+local.uniform(-.015,.017)
+                y0=y+local.uniform(-.013,.013)
+                reach=local.uniform(.29,.89)
+                droop=local.uniform(.1,.79)
+                bend=local.uniform(-.25,.19)
+                col=local.choice(['788048','64693a','868445','927c47','62703a'])
+                rows=[]
+                for t,width in ((0.,.63),(.31,1.),(.68,.59),(.891,.23),(1.,0.)):
+                    d=h*reach*t*(.31+.82*t)
+                    z=h*(t-droop*t**3)-.0025
+                    turn=h*bend*t*t
+                    rows.append([(x0+c*d-b*(turn+k*w*width),
+                                  y0+b*d+c*(turn+k*w*width),
+                                  z+.18*k*w*width) for k in (-1,1)])
+                for k,shade in enumerate((.61,.87,1.036)):
+                    quad(*rows[k],*rows[k+1][::-1],stall_goods.tint(col,shade),'leaf')
+                tri(*rows[-2],rows[-1][0],stall_goods.tint(col,1.17),'leaf')

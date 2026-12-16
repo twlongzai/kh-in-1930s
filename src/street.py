@@ -1,5 +1,5 @@
 """Street furniture for the Takao scene. Metres, positive X is vehicle front."""
-from geo import at, box, ell, beam, rod, quad, poly
+from geo import at, box, ell, beam, rod, quad, poly, norm, sub, mul, add, cross
 from math import pi, sin, cos, sqrt
 from random import Random
 
@@ -46,6 +46,128 @@ def _spokes(x,y,z,r,n,width,hub,lateral,c,wooden=False):
         else:
             rod(near,far,width,c,_M,4)
 
+def _bar(points,r,colour,n=12):
+    """A rolled tube round its bend, with shared normals at the elbows."""
+    for _ in range(3):
+        keys=[points[0]]
+        for a,b in zip(points,points[1:]):
+            keys.extend((add(mul(a,.76),mul(b,.24)),add(mul(a,.24),mul(b,.76))))
+        points=keys+[points[-1]]
+    u=(0.,0.,1.)
+    sections=[]
+    for j,point in enumerate(points):
+        d=norm(sub(points[min(j+1,len(points)-1)],points[max(j-1,0)]))
+        if j==0 and abs(d[2])>.81:
+            u=(0.,1.,0.)
+        v=norm(cross(d,u))
+        u=cross(v,d)
+        sections.append([add(point,add(mul(u,r*cos(k*_TAU/n)),mul(v,r*sin(k*_TAU/n)))) for k in range(n)])
+    _skin(sections,colour,_M,seam=True)
+    poly(sections[0][::-1],colour,_M)
+    poly(sections[-1],colour,_M)
+
+
+def _saddle():
+    # One leather cover narrows from the sprung cantle towards the nose.
+    rows=[]
+    for x,w,h in ((-.384,.013,.009),(-.376,.055,.017),(-.358,.081,.022),
+                   (-.328,.092,.026),(-.285,.093,.025),(-.25,.076,.024),
+                   (-.22,.051,.022),(-.193,.038,.019),(-.163,.032,.017),
+                   (-.112,.029,.016),(-.088,.024,.014),(-.078,.014,.011),
+                   (-.076,.006,.006)):
+        def section(t):
+            c,q=cos(t),sin(t)
+            sag=.011*((x+.190)/.19)**2+.006*(x+.24)
+            return (x,w*c,.908+sag+h*q-.007*c*c+.0017*cos(2*t))
+        rows.append([section(_TAU*k/20.) for k in range(20)])
+    _skin(rows,'5d3c2d',_F,seam=True)
+    poly(rows[0][::-1],'563326',_F)
+    poly(rows[-1],'674836',_F)
+    for s in (-1,1):
+        edge=[row[10 if s<0 else 0] for row in rows]
+        _path(edge,.0024,'875d43',_F,6)
+        for x,y,z in edge[1:5]:
+            ell((x,y,z+.004),(.0038,.0037,.004),'927554',_M,9)
+        _bar([(-.231,0.,.86),(-.30,s*.055,.837),(-.37,s*.062,.892)],.0056,_IRON)
+        wire=[(-.308+.0182*cos(j*_TAU/12.),s*.052+.0182*sin(j*_TAU/12.),
+               .846+.052*j/53.) for j in range(54)]
+        _path(wire,.0038,'5e564c',_M,6)
+    _bar([(-.24,0.,.874),(-.173,0.,.867),(-.11,0.,.894)],.0065,'38322a')
+
+
+def _headlamp(paint):
+    # Rounded pressed metal housing, a retaining ring and convex glass.
+    def section(x,r):
+        return [(x,r*cos(_TAU*i/36.),.877+r*sin(_TAU*i/36.)) for i in range(36)]
+    rows=[section(x,r) for x,r in ((.463,.004),(.465,.016),(.472,.029),(.485,.042),
+           (.504,.054),(.534,.061),(.567,.064),(.580,.064),(.583,.068),(.590,.067))]
+    _skin(rows,paint,_M,seam=True)
+    _skin([section(.586,.0675),section(.593,.068),section(.597,.065),section(.598,.058)],
+          'aca58e',_M,seam=True)
+    _skin([section(.595+.013*sin(i*pi/16.),.059*cos(i*pi/16.)) for i in range(9)],
+          'd0c8ac','glass',seam=True)
+    rod((.523,0.,.934),(.523,0.,.949),.009,_NICKEL,_M,12)
+    rod((.441,0.,.877),(.471,0.,.877),.013,paint,_M,14)
+    for s in (-1,1):
+        _bar([(.367,.015*s,.835),(.449,.038*s,.835),(.524,.062*s,.877)],.005,paint)
+        rod((.527,.060*s,.877),(.527,.064*s,.877),.008,'aba897',_M,8)
+
+
+def _chainset(bb,axle,height,paint):
+    # The two straight lengths follow the common external tangents of
+    # the chainring and sprocket. Inner and outer plates share each pin.
+    from math import atan2,acos
+    y=-.0607
+    wheels=[(-axle,height,.0401,20),(bb[0],bb[2],.1027,51)]
+    for x,z,r,count in wheels:
+        _ring(x,y,z,r-.009,.006,.0028,paint,_M,count,8)
+        for j in range(count):
+            a=(j+.5)*_TAU/count
+            p=lambda b:(x+b*cos(a),y,z+b*sin(a))
+            beam(p(r-.008),p(r+.0022),.0051,.0046,'665a47',_M)
+        for i in range(5):
+            a=i*_TAU/5+.21
+            p=lambda b,t=0.:(x+b*cos(a+t),y,z+b*sin(a+t))
+            beam(p(.021,-.083),p(.72*r),.013,.007,paint,_M)
+            for side in (-1,1):
+                beam(p(.69*r),p(r-.007,.191*side),.008,.0061,paint,_M)
+            pin=p(.67*r)
+            rod(add(pin,(0,-.005,0)),add(pin,(0,.005,0)),.0045,'a09278',_M,7)
+    (a,h,r,_),(b,k,R,_)=wheels
+    slope=atan2(k-h,b-a)
+    sweep=acos((r-R)/sqrt((b-a)**2+(k-h)**2))
+    def arc(x,z,r,start,end):
+        n=max(1,round((end-start)*r/.0127))
+        return [(x+r*cos(start+(end-start)*i/n),y,z+r*sin(start+(end-start)*i/n)) for i in range(n+1)]
+    first=arc(a,h,r,slope+sweep,slope+_TAU-sweep)
+    last=arc(b,k,R,slope-sweep,slope+sweep)
+    def length(p,q):
+        steps=round(sqrt(sum(t*t for t in sub(q,p)))/.0127)
+        return [add(p,mul(sub(q,p),i/steps)) for i in range(1,steps)]
+    chain=first+length(first[-1],last[0])+last+length(last[-1],first[0])
+    for i,p in enumerate(chain):
+        q=chain[(i+1)%len(chain)]
+        lateral=.0034+.0013*(i%2)
+        for side in (-1,1):
+            dx=(0,lateral*side,0)
+            beam(add(p,dx),add(q,dx),.0064,.0017,'42382d' if i%2 else '5f584a',_M)
+        rod(add(p,(0,-.0058,0)),add(p,(0,.0058,0)),.00271,'807b6d',_M,6)
+
+
+def _stirrup(axle,h,side):
+    # The support runs inside the fork and ends at the rim. The shoe
+    # follows the wheel instead of terminating at the mudguard.
+    theta=1.836
+    def point(off,y,r):
+        return (axle+r*cos(theta+off),side*y,h+r*sin(theta+off))
+    a=(.461,side*.042,.68)
+    _bar([a,(.456,.043*side,.658),point(.019,.032,.304),point(0,.025,.301)],.0041,_NICKEL,9)
+    _ring(axle,.026*side,h,.302,.005,.0045,'8c8069',_M,12,6,theta-.086,theta+.086)
+    _ring(axle,.0191*side,h,.302,.0049,.0029,_RUBBER,'plain',12,6,theta-.074,theta+.074)
+    rod(point(0,.023,.302),point(0,.033,.302),.0051,'8e8c7d',_M,6)
+    rod(a,(.461,side*.049,.68),.0062,'88796c',_M,9)
+
+
 def bike(seed=0):
     """1.82 x .56 m roadster with rear stand, brake links and parcel carrier."""
     paint=['25312d','252526','38372c','322925'][seed%4]
@@ -53,24 +175,35 @@ def bike(seed=0):
     h=.355
     for s in [-1,1]:
         x=s*axle
-        _ring(x,0,h,.334,.021,.022,_RUBBER,'plain',32,6)
-        _ring(x,0,h,.307,.011,.015,'8c8a7f',_M,32,4)
-        _spokes(x,0,h,.302,24,.0028,.016,.024,'9d978a')
+        _ring(x,0,h,.334,.021,.022,_RUBBER,'plain',88,14)
+        _ring(x,0,h,.307,.011,.015,'8c8a7f',_M,80,8)
+        _spokes(x,0,h,.302,32,.00168,.018,.024,'8c867b')
+        for side in (-1,1):
+            _ring(x,.0187*side,h,.329,.0018,.0017,'534739','plain',80,5)
+            _ring(x,.0139*side,h,.314,.00165,.0014,'aea490',_M,80,5)
+        for j in range(79):
+            a=_TAU*(j+.115*(s+1.))/79.
+            def p(d,t,r):
+                return (x+r*cos(a+t),d,h+r*sin(a+t))
+            rod(p(-.010,-.008,.352),p(.010,.008,.352),.00115,'37332d','plain',4)
+        rod((x-.202,.002,h+.207),(x-.184,.002,h+.188),.0038,'635841',_M,8)
         rod((x,-.065,h),(x,.065,h),.021,_IRON,_M,8)
         for t in (-1,1):
             rod((x,t*.025,h),(x,t*.032,h),.035,_NICKEL,_M)
         # Enamel mudguards
         start,end=((.91,3.34) if s<0 else (.56,2.53))
-        _ring(x,0,h,.38,.006,.033,paint,_M,15,4,start,end)
-        z1=.55 if s==1 else .33
-        x1=x+sqrt(.377**2-(z1-h)**2)*s
-        for t in (-1,1): rod((x,t*.045,h),(x1,t*.028,z1),.004,_IRON,_M,4)
+        _ring(x,0,h,.38,.006,.033,paint,_M,54,10,start,end)
+        seat_angle=start+.061 if s==1 else end-.124
+        x1,z1=x+.379*cos(seat_angle),h+.379*sin(seat_angle)
+        for t in (-1,1):
+            rod((x,t*.045,h),(x1,t*.023,z1),.0039,_IRON,_M,9)
+            rod((x1,t*.021,z1),(x1,t*.033,z1),.0059,'8a7c68',_M,11)
     bb=(-.102,0,.291)
     seat=(-.231,0,.813)
     stem=(.342,0,.869)
     neck=(.402,0,.704)
     for a,b,r in [(bb,seat,.018),(bb,neck,.018),(seat,stem,.016),(neck,stem,.024)]:
-        rod(a,b,r,paint,_M)
+        rod(a,b,r,paint,_M,14)
     for s in (-1,1):
         rear=(-axle,s*.054,h)
         rod(seat,rear,.011,paint,_M,6)
@@ -84,37 +217,58 @@ def bike(seed=0):
     for x in [-.697,-.562,-.445,-.335]:
         rod((x,-.075,.776),(x,.075,.776),.006,paint,_M,5)
     rod(seat,(-.25,0,.891),.015,_NICKEL,_M)
-    for y in (-.057,.057): rod((-.28,y,.84),(-.30,y,.908),.021,_IRON,_M)
-    ell((-.27,0,.91),(.119,.096,.034),'694534',_F,10)
-    ell((-.169,0,.909),(.092,.037,.025),'644330',_F,8)
-    _path([stem,(.304,0,1.012),(.425,0,1.035)],.015,_NICKEL)
+    _saddle()
+    _bar([stem,(.31,0,.972),(.306,0,1.016),(.399,0,1.035),(.425,0,1.035)],.015,_NICKEL,16)
+    rod((.425,-.022,1.035),(.425,.022,1.035),.0187,'8b877c',_M,16)
     for s in (-1,1):
         pts=[(.425,0,1.035),(.431,.145*s,1.04),(.391,.22*s,1.078),(.302,.242*s,1.084)]
-        _path(pts,.012,_NICKEL)
-        rod(pts[-1],(.182,.267*s,1.085),.016,'3c3027',_W)
-        _path([(.341,0,.919),(.39,s*.16,1.019),(.22,.235*s,1.034)],.005,_NICKEL)
-        _path([(.339,s*.022,.934),(.405,s*.041,.759),(.461,s*.042,.68)],.004,_NICKEL)
-    rod((.345,0,.88),(.504,0,.872),.008,_IRON,_M,6)
-    rod((.48,0,.877),(.59,0,.877),.044,paint,_M,10,.066)
-    rod((.59,0,.877),(.599,0,.877),.056,'f2e5bd','glass',10)
+        _bar(pts,.012,_NICKEL)
+        a,b=pts[-1],(.182,.267*s,1.085)
+        rod(a,b,.0155,'3c3027',_W,18,.0168)
+        for j in range(13):
+            q=add(a,mul(sub(b,a),.15+j*.061))
+            rod(q,add(q,mul(sub(b,a),.018)),.0168,'544337',_W,14)
+        rod(a,add(a,mul(sub(b,a),.084)),.0175,'8c8777',_M,16)
+        ell(b,(.011,.0167,.0167),'302521',_W,16)
+        _bar([(.341,0,.919),(.39,s*.16,1.019),(.313,.237*s,1.032),(.222,.252*s,1.029)],.005,_NICKEL)
+        _bar([(.339,s*.022,.934),(.405,s*.041,.759),(.461,s*.042,.68)],.004,_NICKEL)
+        _stirrup(axle,h,s)
+        rod((.316,s*.236,1.028),(.316,s*.236,1.09),.0061,'9f9a88',_M,12)
+        rod((.325,s*.236,1.085),(.301,s*.242,1.084),.0158,'887f6c',_M,15)
+        rod((.317,s*.228,1.033),(.317,s*.246,1.033),.0095,_NICKEL,_M,12)
+        ell((.222,.252*s,1.029),(.0062,.0061,.0065),'817967',_M,11)
+    _headlamp(paint)
     # Chain, crankset, pedals
-    _ring(bb[0],-.056,bb[2],.104,.009,.009,paint,_M,18,4)
-    _spokes(bb[0],-.056,bb[2],.102,5,.006,.0,.0,_IRON)
+    _chainset(bb,axle,h,paint)
     for s in (-1,1):
-        rod((-axle,-.056,h+s*.039),(bb[0],-.056,bb[2]+s*.104),.006,_DARK,_M,5)
         rod((bb[0],s*.071,bb[2]),(bb[0]-.091*s,s*.077,bb[2]+.142*s),.009,_NICKEL,_M,5)
-        box((bb[0]-.091*s,s*.129,bb[2]+.142*s),(.065,.111,.026),_IRON,_M)
-    rod((bb[0],-.085,bb[2]),(bb[0],.085,bb[2]),.025,_IRON,_M)
+        pivot=(bb[0]-.091*s,s*.129,bb[2]+.142*s)
+        rod(add(pivot,(0.,-.055,0.)),add(pivot,(0.,.055,0.)),.009,'857464',_M,10)
+        for x in (-.025,.025):
+            box(add(pivot,(x,0.,0.)),(.019,.092,.022),_RUBBER)
+        for y in (-.052,.052):
+            box(add(pivot,(0.,y,0.)),(.072,.009,.019),'7d7665',_M)
+    rod((bb[0],-.085,bb[2]),(bb[0],.085,bb[2]),.025,_IRON,_M,24)
+    for side in (-1,1):
+        rod((bb[0],.084*side,bb[2]),(bb[0],.088*side,bb[2]),.019,_NICKEL,_M,20)
+        rod((bb[0],.088*side,bb[2]),(bb[0],.093*side,bb[2]),.012,'685f52',_M,6)
 
 def pole(seed=0):
     """Crossarms from the Yamashita-cho street postcard, with projecting lamp."""
     c=['6e5138','66503d','74573b'][seed%3]
-    rod((0,0,-.025),(0,0,9.265),.145,c,_W,10,.094)
-    rod((0,0,0),(0,0,.31),.149,'474034',_W,10,.144)
-    rod((0,0,9.245),(0,0,9.30),.108,_IRON,_M,10,.105)
+    rod((0,0,-.025),(0,0,9.265),.145,c,_W,36,.094)
+    rod((0,0,0),(0,0,.31),.149,'474034',_W,36,.144)
+    rod((0,0,9.245),(0,0,9.30),.108,_IRON,_M,36,.105)
     for z in [.37,3.60,4.39,5.06]:
-        rr=.152-.0057*z
-        rod((0,0,z),(0,0,z+.036),rr,_IRON,_M,9)
+        rr=.145-.051*(z+.025)/9.29
+        rod((0,0,z),(0,0,z+.036),rr+.007,_IRON,_M,36,rr+.0068)
+        # The clip returns to the same tapered radius at both edges.
+        for h in (z-.002,z+.034):
+            rod((0,0,h),(0,0,h+.004),rr+.008,'61594c',_M,36)
+        theta=seed*.736+.29*z
+        with at((0,0,z+.017),theta):
+            box((0,-rr-.008,0),(.046,.027,.033),'504943',_M)
+            rod((0,-rr-.017,0),(0,-rr-.029,0),.013,'726759',_M,6)
     for j in range(5):
         z=6.05+.707*j
         box((0,0,z),(.10,1.66,.093),c,_W)

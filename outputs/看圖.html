@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23192f2c'/%3E%3Cpath d='M5 25h22M5 17h22l-5 6H10zM11 15V9h7v6m0-3h5v3' fill='%23f5f1e9' stroke='%23f5f1e9'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一九三〇年前後的高雄｜從市街到岸邊</title>
+<style>
+:root{color-scheme:light;--ink:#192f2c;--paper:#f5f1e9;--accent:#94422c;--line:#b6b09e}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}
+main,header{max-width:1640px;margin:auto;padding:0 clamp(18px,5vw,94px)}
+header{padding-block:clamp(40px,7vw,116px) 14px}
+.kicker{display:flex;gap:16px;align-items:center;color:var(--accent);font-weight:600;letter-spacing:.12em;font-size:14px}
+.kicker:before{display:block;content:"";width:36px;border-top:2px solid}
+h1,h2{font-family:"Songti TC","Noto Serif TC",serif;letter-spacing:.055em}
+h1{font-size:clamp(32px,5vw,75px);line-height:1.25;margin:20px 0}
+p{margin:6px 0;max-width:50em}section{margin:36px 0 72px}
+h2{border-top:1px solid var(--line);padding-top:20px;font-size:clamp(21px,2.3vw,31px);line-height:1.3;display:flex;align-items:baseline;gap:19px}
+h2 span{color:var(--accent);font:500 17px/1.7 ui-monospace,monospace;letter-spacing:.06em}
+.grid{display:grid;gap:26px 22px;grid-template-columns:repeat(auto-fit,minmax(min(304px,100%),1fr))}
+.grid:has(a:first-child.portrait){grid-template-columns:repeat(auto-fill,minmax(min(232px,100%),1fr))}
+a{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:baseline;color:inherit;font-weight:600;text-decoration:none;cursor:zoom-in}
+img{grid-column:1/-1;display:block;width:100%;height:auto;aspect-ratio:4/3;background:#212421;object-fit:contain}
+a.portrait img{aspect-ratio:5/6}small{font-size:13px;color:#665f51;font-weight:400}
+a:hover span,a:focus-visible span{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+a:focus-visible,button:focus-visible,.viewport:focus-visible{outline:3px solid #ba8448;outline-offset:3px}
+body:has(dialog[open]){overflow:hidden}
+dialog{color:white;background:#101613;border:0;max-width:none;max-height:none;width:100%;height:100%;height:100dvh;padding:0;overflow:hidden}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}dialog::backdrop{background:#101613}
+.bar,nav{display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap;background:#1d2523}
+.bar strong{margin-right:auto;font-size:16px}.bar span{font-size:13px;color:#d3cdbf;font-variant-numeric:tabular-nums}
+nav{justify-content:center;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+button{color:#faf7ee;font:inherit;border:1px solid #68726c;border-radius:4px;background:none;min-height:42px;padding:6px 14px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#e9e3d6;color:#182821;border-color:#e9e3d6}
+.viewport{overflow:auto;outline:none;overscroll-behavior:contain}.stage{display:flex;align-items:center;justify-content:center;width:max-content;height:max-content;min-width:100%;min-height:100%}
+.stage img{display:block;aspect-ratio:auto;background:transparent;flex:none;cursor:zoom-in;user-select:none}
+.stage.enlarged img{cursor:grab}.stage.drag img{cursor:grabbing}
+@media(max-width:560px){nav,.bar{gap:6px;padding-inline:9px}button{padding:5px 10px;font-size:14px;min-height:42px}.bar strong{font-size:14px}.grid{gap:22px}.bar span{font-size:12px}}
+[hidden]{display:none!important}
+#reel{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:21px;font-size:15px}
+#reel>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#reel label{font-weight:650}
+#reel input,#reel select{font:inherit;min-height:42px;color:var(--ink);background:#fffdf8;border:1px solid #9b998c;border-radius:4px;padding:5px 9px}
+#reel input{width:76px;font-variant-numeric:tabular-nums}
+#reel button{background:var(--ink);border-color:var(--ink)}
+#reel button:hover{color:#fff;background:var(--accent);border-color:var(--accent)}
+#reel select{max-width:100%;cursor:pointer}
+#reel input:focus-visible,#reel select:focus-visible{outline:3px solid #ba8448;outline-offset:3px}
+#reel small{font-size:14px}
+#reel-note{color:#635e50;font-size:14px}
+#problem{max-width:min(90vw,28em);padding:18px;line-height:1.85}
+#toggle{background:#414d48;border-color:#9aa39d}
+#toggle:hover{background:#fff;color:#192f2c}
+button:disabled{opacity:.45;cursor:default}
+@media(max-width:560px){#reel{gap:10px}#reel>div{gap:6px}#reel input{width:70px}#reel button{padding-inline:13px}#count{order:3;flex-basis:100%}#caption{flex:1}.bar{row-gap:4px}nav{gap:4px}nav button{padding-inline:8px}}
+@media(max-width:360px){nav button{padding-inline:5px}.bar strong{font-size:13px}#reel small{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+<div class="kicker">約 1930 年高雄街景　3D 推想復原</div>
+<h1>從市街到岸邊</h1>
+<p>點圖可查看原尺寸或放大局部。使用左右方向鍵換圖，按 Esc 返回。</p>
+<p>人物、貨輪與街廓特寫另設機位，關閉景深與動態模糊。末組為構圖與材質參考用的獨立重繪。</p>
+<form id="reel" hidden data-shots="[[192, &quot;高雄港與市街&quot;], [384, &quot;堀江町與鹽埕町&quot;], [552, &quot;騎樓與商店&quot;], [744, &quot;山下町通&quot;], [864, &quot;原打狗公館&quot;], [984, &quot;湊町市役所&quot;], [1128, &quot;碼頭鐵道・合力搬運&quot;], [1272, &quot;榮町工場&quot;], [1440, &quot;泊地・小船與蒸汽貨輪&quot;]]">
+<div><label for="frame">4K 原格</label>
+<input id="frame" type="number" min="1" max="1440" step="1" inputmode="numeric" value="744" required aria-describedby="reel-note">
+<small>／1,440</small><button type="submit">開啟</button></div>
+<select id="jump" aria-label="跳至重點畫面">
+<option value="">跳至重點畫面</option>
+<option value="97">97　沿岸貨列</option>
+<option value="377">377　挑夫握擔</option>
+<option value="715">715　西裝男子側望</option>
+<option value="728">728　眨眼</option>
+<option value="744">744　回望與垂手</option>
+<option value="1007">1007　握穩把手</option>
+<option value="1052">1052　抬箱與捲袖</option>
+<option value="1128">1128　鬆手與放箱</option>
+<option value="1273">1273　近岸小船</option>
+<option value="1377">1377　貨輪泊位</option>
+<option value="1440">1440　船艏與舷板</option>
+</select>
+</form>
+<p id="reel-note" hidden>完整重建後可讀取本機原格。打開特寫，按「同格原景」對照影片鏡位。主體在畫面內時會以原尺寸定位，左右鍵可逐格查看。</p>
+</header>
+<main>
+
+<section><h2><span>01</span>成片取樣</h2><div class="grid">
+<a href="九景預覽.jpg"><img src="九景預覽.jpg" alt="九景預覽" aria-hidden="true" loading="lazy"><span>九景預覽</span><small></small></a>
+<a href="步行動作.jpg"><img src="步行動作.jpg" alt="步行動作" aria-hidden="true" loading="lazy"><span>步行動作</span><small></small></a>
+<a href="交會動作.jpg"><img src="交會動作.jpg" alt="交會動作" aria-hidden="true" loading="lazy"><span>交會動作</span><small></small></a>
+<a href="搬運動作.jpg"><img src="搬運動作.jpg" alt="搬運動作" aria-hidden="true" loading="lazy"><span>搬運動作</span><small></small></a>
+<a href="過渡.jpg"><img src="過渡.jpg" alt="過渡" aria-hidden="true" loading="lazy"><span>過渡</span><small></small></a>
+</div></section>
+<section><h2><span>02</span>原鏡位與握把</h2><div class="grid">
+<a href="場景試渲.jpg"><img src="場景試渲.jpg" alt="場景試渲" aria-hidden="true" loading="lazy"><span>場景試渲</span><small></small></a>
+<a href="握把.jpg"><img src="握把.jpg" alt="握把" aria-hidden="true" loading="lazy"><span>握把</span><small></small></a>
+<a href="握把特寫.jpg"><img src="握把特寫.jpg" alt="握把特寫" aria-hidden="true" loading="lazy"><span>握把特寫</span><small></small></a>
+</div></section>
+<section><h2><span>03</span>西裝男子與市街行人</h2><div class="grid">
+<a href="西裝男子側望.jpg" class="portrait" data-frame="715" data-focus="0.8229459,0.6050441"><img src="西裝男子側望.jpg" alt="西裝男子側望" aria-hidden="true" loading="lazy"><span>西裝男子側望</span><small>第 715 格</small></a>
+<a href="西裝男子垂眼.jpg" class="portrait" data-frame="727" data-focus="0.8281506,0.6088291"><img src="西裝男子垂眼.jpg" alt="西裝男子垂眼" aria-hidden="true" loading="lazy"><span>西裝男子垂眼</span><small>第 727 格</small></a>
+<a href="西裝男子眨眼.jpg" class="portrait" data-frame="728" data-focus="0.8291344,0.6083227"><img src="西裝男子眨眼.jpg" alt="西裝男子眨眼" aria-hidden="true" loading="lazy"><span>西裝男子眨眼</span><small>第 728 格</small></a>
+<a href="西裝男子睜眼.jpg" class="portrait" data-frame="729" data-focus="0.8301545,0.6073500"><img src="西裝男子睜眼.jpg" alt="西裝男子睜眼" aria-hidden="true" loading="lazy"><span>西裝男子睜眼</span><small>第 729 格</small></a>
+<a href="西裝男子回望.jpg" class="portrait" data-frame="737" data-focus="0.8345649,0.6120490"><img src="西裝男子回望.jpg" alt="西裝男子回望" aria-hidden="true" loading="lazy"><span>西裝男子回望</span><small>第 737 格</small></a>
+<a href="西裝男子.jpg" class="portrait" data-frame="744" data-focus="0.8334397,0.6108175"><img src="西裝男子.jpg" alt="西裝男子" aria-hidden="true" loading="lazy"><span>西裝男子</span><small>第 744 格</small></a>
+<a href="市場挑夫.jpg" class="portrait" data-frame="232" data-focus="0.2404873,0.6200664"><img src="市場挑夫.jpg" alt="市場挑夫" aria-hidden="true" loading="lazy"><span>市場挑夫</span><small>第 232 格</small></a>
+<a href="糖攤前.jpg" class="portrait" data-frame="263" data-focus="0.9682021,0.5881498"><img src="糖攤前.jpg" alt="糖攤前" aria-hidden="true" loading="lazy"><span>糖攤前</span><small>第 263 格</small></a>
+<a href="商人.jpg" class="portrait" data-frame="340" data-focus="0.0688253,0.5956339"><img src="商人.jpg" alt="商人" aria-hidden="true" loading="lazy"><span>商人</span><small>第 340 格</small></a>
+<a href="市場女子.jpg" class="portrait" data-frame="340" data-focus="0.9613660,0.6288490"><img src="市場女子.jpg" alt="市場女子" aria-hidden="true" loading="lazy"><span>市場女子</span><small>第 340 格</small></a>
+<a href="街口商人.jpg" class="portrait" data-frame="340" data-focus="0.5068000,0.5914979"><img src="街口商人.jpg" alt="街口商人" aria-hidden="true" loading="lazy"><span>街口商人</span><small>第 340 格</small></a>
+<a href="街口交談.jpg" class="portrait" data-frame="340" data-focus="0.4854770,0.5885041"><img src="街口交談.jpg" alt="街口交談" aria-hidden="true" loading="lazy"><span>街口交談</span><small>第 340 格</small></a>
+<a href="提箱行人.jpg" class="portrait" data-frame="713" data-focus="0.6926527,0.6053094"><img src="提箱行人.jpg" alt="提箱行人" aria-hidden="true" loading="lazy"><span>提箱行人</span><small>第 713 格</small></a>
+<a href="扛貨行人.jpg" class="portrait" data-frame="496" data-focus="0.9294840,0.5163973"><img src="扛貨行人.jpg" alt="扛貨行人" aria-hidden="true" loading="lazy"><span>扛貨行人</span><small>第 496 格</small></a>
+<a href="持冊行人.jpg" class="portrait" data-frame="640" data-focus="0.4109719,0.6226012"><img src="持冊行人.jpg" alt="持冊行人" aria-hidden="true" loading="lazy"><span>持冊行人</span><small>第 640 格</small></a>
+<a href="白帽學生.jpg" class="portrait" data-frame="744" data-focus="0.7798674,0.5939596"><img src="白帽學生.jpg" alt="白帽學生" aria-hidden="true" loading="lazy"><span>白帽學生</span><small>第 744 格</small></a>
+<a href="灰衣商人.jpg" class="portrait" data-frame="737" data-focus="0.7971578,0.5872819"><img src="灰衣商人.jpg" alt="灰衣商人" aria-hidden="true" loading="lazy"><span>灰衣商人</span><small>第 737 格</small></a>
+<a href="州廳前.jpg" class="portrait" data-frame="827" data-focus="0.3716275,0.7050086"><img src="州廳前.jpg" alt="州廳前" aria-hidden="true" loading="lazy"><span>州廳前</span><small>第 827 格</small></a>
+</div></section>
+<section><h2><span>04</span>搬運與手勢</h2><div class="grid">
+<a href="頭巾工.jpg" data-frame="1052" data-focus="0.6777523,0.3585477"><img src="頭巾工.jpg" alt="頭巾工" aria-hidden="true" loading="lazy"><span>頭巾工</span><small>第 1052 格</small></a>
+<a href="草帽工.jpg" data-frame="1052" data-focus="0.3584926,0.3444964"><img src="草帽工.jpg" alt="草帽工" aria-hidden="true" loading="lazy"><span>草帽工</span><small>第 1052 格</small></a>
+<a href="握把與袖褶.jpg" data-frame="1052" data-focus="0.6581895,0.5195217"><img src="握把與袖褶.jpg" alt="握把與袖褶" aria-hidden="true" loading="lazy"><span>握把與袖褶</span><small>第 1052 格</small></a>
+<a href="草履與褲腳.jpg" data-frame="1052" data-focus="0.6892480,0.8407611"><img src="草履與褲腳.jpg" alt="草履與褲腳" aria-hidden="true" loading="lazy"><span>草履與褲腳</span><small>第 1052 格</small></a>
+<a href="草帽工耳頸.jpg" class="portrait" data-frame="1052" data-focus="0.3548231,0.3466695"><img src="草帽工耳頸.jpg" alt="草帽工耳頸" aria-hidden="true" loading="lazy"><span>草帽工耳頸</span><small>第 1052 格</small></a>
+<a href="堀江町挑夫握擔.jpg" class="portrait" data-frame="377" data-focus="0.5058658,0.6149765"><img src="堀江町挑夫握擔.jpg" alt="堀江町挑夫握擔" aria-hidden="true" loading="lazy"><span>堀江町挑夫握擔</span><small>第 377 格</small></a>
+<a href="碼頭挑夫.jpg" class="portrait" data-frame="1112" data-focus="0.3985121,0.2757382"><img src="碼頭挑夫.jpg" alt="碼頭挑夫" aria-hidden="true" loading="lazy"><span>碼頭挑夫</span><small>第 1112 格</small></a>
+</div></section>
+<section><h2><span>05</span>貨輪、貨列與街廓</h2><div class="grid">
+<a href="西泊位貨輪.jpg" data-frame="97"><img src="西泊位貨輪.jpg" alt="西泊位貨輪" aria-hidden="true" loading="lazy"><span>西泊位貨輪</span><small>第 97 格</small></a>
+<a href="中泊位貨輪.jpg" data-frame="97" data-focus="0.6663451,0.6570641"><img src="中泊位貨輪.jpg" alt="中泊位貨輪" aria-hidden="true" loading="lazy"><span>中泊位貨輪</span><small>第 97 格</small></a>
+<a href="東泊位貨輪.jpg" data-frame="97"><img src="東泊位貨輪.jpg" alt="東泊位貨輪" aria-hidden="true" loading="lazy"><span>東泊位貨輪</span><small>第 97 格</small></a>
+<a href="岸線貨列.jpg" data-frame="97" data-focus="0.4179102,0.7161161"><img src="岸線貨列.jpg" alt="岸線貨列" aria-hidden="true" loading="lazy"><span>岸線貨列</span><small>第 97 格</small></a>
+<a href="篷車裝載.jpg" data-frame="97" data-focus="0.3904128,0.7324854"><img src="篷車裝載.jpg" alt="篷車裝載" aria-hidden="true" loading="lazy"><span>篷車裝載</span><small>第 97 格</small></a>
+<a href="屋頂鳥瞰.jpg" data-frame="97" data-focus="0.3152724,0.1951526"><img src="屋頂鳥瞰.jpg" alt="屋頂鳥瞰" aria-hidden="true" loading="lazy"><span>屋頂鳥瞰</span><small>第 97 格</small></a>
+<a href="街廓俯視.jpg" data-frame="97" data-focus="0.3831128,0.2151190"><img src="街廓俯視.jpg" alt="街廓俯視" aria-hidden="true" loading="lazy"><span>街廓俯視</span><small>第 97 格</small></a>
+</div></section>
+<section><h2><span>06</span>獨立生成重繪</h2><div class="grid">
+<a href="../assets/transfer/portrait.png"><img src="../assets/transfer/portrait.png" alt="頭巾工近景" aria-hidden="true" loading="lazy"><span>頭巾工近景</span><small></small></a>
+<a href="../assets/transfer/grip.png"><img src="../assets/transfer/grip.png" alt="握把與袖褶" aria-hidden="true" loading="lazy"><span>握把與袖褶</span><small></small></a>
+<a href="../assets/transfer/step.png"><img src="../assets/transfer/step.png" alt="草履落步" aria-hidden="true" loading="lazy"><span>草履落步</span><small></small></a>
+<a href="../assets/transfer/pair.png"><img src="../assets/transfer/pair.png" alt="抬箱過軌" aria-hidden="true" loading="lazy"><span>抬箱過軌</span><small></small></a>
+<a href="../assets/illustrations/屋瓦與街廓.png"><img src="../assets/illustrations/屋瓦與街廓.png" alt="屋瓦與街廓" aria-hidden="true" loading="lazy"><span>屋瓦與街廓</span><small></small></a>
+<a href="../assets/illustrations/1052-碼頭抬箱.png"><img src="../assets/illustrations/1052-碼頭抬箱.png" alt="1052-碼頭抬箱" aria-hidden="true" loading="lazy"><span>1052-碼頭抬箱</span><small></small></a>
+<a href="../assets/illustrations/1377-商船泊地.png"><img src="../assets/illustrations/1377-商船泊地.png" alt="1377-商船泊地" aria-hidden="true" loading="lazy"><span>1377-商船泊地</span><small></small></a>
+<a href="../assets/illustrations/合力搬運.png"><img src="../assets/illustrations/合力搬運.png" alt="合力搬運" aria-hidden="true" loading="lazy"><span>合力搬運</span><small></small></a>
+<a href="../assets/illustrations/商船靠岸.png"><img src="../assets/illustrations/商船靠岸.png" alt="商船靠岸" aria-hidden="true" loading="lazy"><span>商船靠岸</span><small></small></a>
+</div></section>
+</main>
+<dialog aria-labelledby="caption" id="viewer">
+<div class="bar"><strong id="caption"></strong><span id="count" aria-live="polite"></span>
+<button id="toggle" type="button" hidden>同格原景</button>
+<button id="close" type="button" aria-label="關閉大圖">關閉</button></div>
+<div class="viewport" tabindex="0" aria-label="拖曳或捲動檢查細節"><div class="stage"><p id="problem" role="status" hidden></p></div></div>
+<nav aria-label="檢查畫面">
+<button type="button" id="prev" aria-label="上一張">上一張</button>
+<button type="button" data-zoom="0">全圖</button>
+<button type="button" data-zoom="1">100%</button>
+<button type="button" data-zoom="2">200%</button>
+<button type="button" id="next" aria-label="下一張">下一張</button>
+</nav>
+</dialog>
+<script>
+(() => {
+  const select = query => document.querySelector(query)
+  const dlg = select('#viewer')
+  if (typeof dlg.showModal !== 'function') return
+  const items = Array.from(document.querySelectorAll('main a'))
+  const box = select('.viewport'), stage = select('.stage')
+  const levels = [...document.querySelectorAll('[data-zoom]')]
+  const reel = select('#reel'), field = select('#frame'), toggle = select('#toggle')
+  const shots = JSON.parse(reel.dataset.shots), problem = select('#problem')
+  const prev = select('#prev'), next = select('#next')
+  const last = Number(field.max)
+  let img = new Image(), native = 0, fromDetail = false, sequence = 0
+  const ready = () => !img.hidden && img.naturalWidth && dlg.open
+  reel.hidden = select('#reel-note').hidden = !shots.length
+  let index = 0, zoom = 0, drag = null, anchor = null
+  const centre = () => [box.clientWidth/2, box.clientHeight/2]
+  function local(at) {
+    const r = img.getBoundingClientRect(), v = box.getBoundingClientRect()
+    return [(v.left+at[0]-r.left)/Math.max(1,r.width), (v.top+at[1]-r.top)/Math.max(1,r.height)]
+  }
+  function layout(level, at = centre(), spot = local(at)) {
+    if (!ready()) return
+    zoom = level
+    const scale = level || Math.min(1, box.clientWidth/img.naturalWidth, box.clientHeight/img.naturalHeight)
+    img.style.width = Math.floor(img.naturalWidth*scale) + 'px'
+    img.style.height = Math.floor(img.naturalHeight*scale) + 'px'
+    stage.classList.toggle('enlarged', Boolean(level))
+    levels.forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.zoom) === zoom ? 'true' : 'false'))
+    const mid = centre()
+    box.scrollLeft = img.clientWidth*spot[0] - (at[0] || mid[0])
+    box.scrollTop = img.clientHeight*spot[1] - (at[1] || mid[1])
+    const tag = native ? native+' / 1,440 格' : (index+1)+' / '+items.length
+    select('#count').textContent = tag+'　'+img.naturalWidth+' × '+img.naturalHeight
+  }
+  function load(src, title, reset, focus = null) {
+    const id = ++sequence
+    const spot = focus || (reset || !ready() ? [.5,.5] : local(centre()))
+    if (reset) zoom = focus ? 1 : 0
+    if (!dlg.open) dlg.showModal()
+    select('#caption').textContent = title
+    select('#count').textContent = '讀取中…'
+    problem.hidden = true
+    box.setAttribute('aria-busy','true')
+    toggle.hidden = native ? !fromDetail : !items[index].dataset.frame
+    toggle.textContent = native ? '回到特寫' : '同格原景'
+    prev.textContent = native ? '上一格' : '上一張'
+    next.textContent = native ? '下一格' : '下一張'
+    prev.setAttribute('aria-label',prev.textContent)
+    next.setAttribute('aria-label',next.textContent)
+    prev.disabled = native === 1
+    next.disabled = native === last
+    const image = new Image()
+    image.alt = title
+    image.draggable = false
+    image.onload = () => {
+      if (sequence !== id || !dlg.open) return
+      img.remove()
+      img = image
+      stage.appendChild(img)
+      box.setAttribute('aria-busy','false')
+      levels.forEach(b => b.disabled = false)
+      layout(zoom, centre(), spot)
+    }
+    image.onerror = () => {
+      if (sequence !== id || !dlg.open) return
+      img.hidden = true
+      levels.forEach(b => b.disabled = true)
+      box.setAttribute('aria-busy','false')
+      select('#count').textContent = ''
+      problem.textContent = native
+        ? '找不到第 '+native+' 格。請將圖集放在完整專案的 outputs 資料夾，並確認本機已有 frames 裡的 4K 原格。只下載原始碼時，請先依製作說明完成重建。'
+        : '無法開啟這張圖片。請確認圖集與素材在同一個專案內。'
+      problem.hidden = false
+    }
+    image.src = src
+  }
+  function show(i, reset = false) {
+    native = 0
+    fromDetail = false
+    index = (i + items.length) % items.length
+    const link = items[index]
+    const title = [link.querySelector('span').textContent,link.querySelector('small').textContent].join('　').trim()
+    load(link.href, title, reset)
+  }
+  function original(n, reset = false) {
+    if (!shots.length || !Number.isInteger(n) || n < 1 || n > last) return
+    native = n
+    field.value = n
+    const name = shots.find(([end]) => n <= end)[1]
+    const path = '../frames/'+String(n).padStart(4,'0')+'.png'
+    const centrePoint = reset && fromDetail && items[index].dataset.focus
+    load(path, '4K 原格　'+name, reset, centrePoint ? centrePoint.split(',').map(Number) : null)
+  }
+  function step(direction) {
+    if (native) original(native+direction)
+    else show(index+direction)
+  }
+  reel.addEventListener('submit', e => {
+    e.preventDefault()
+    anchor = field
+    fromDetail = false
+    original(field.valueAsNumber,true)
+  })
+  select('#jump').onchange = e => {
+    if (!e.target.value) return
+    anchor = e.target
+    fromDetail = false
+    original(Number(e.target.value),true)
+    e.target.value = ''
+  }
+  toggle.onclick = () => {
+    if (native) show(index,true)
+    else {
+      fromDetail = true
+      original(Number(items[index].dataset.frame),true)
+    }
+  }
+  items.forEach((link,i) => link.addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return
+    e.preventDefault()
+    anchor = link
+    show(i,true)
+  }))
+  levels.forEach(b => b.onclick = () => layout(Number(b.dataset.zoom)))
+  select('#close').onclick = () => dlg.close()
+  prev.onclick = () => step(-1)
+  next.onclick = () => step(1)
+  dlg.addEventListener('close', () => { sequence++; img.remove(); drag = null; if (anchor) anchor.focus({preventScroll:true}) })
+  dlg.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return
+    if (e.key === 'ArrowLeft') step(-1)
+    else if (e.key === 'ArrowRight') step(1)
+    else if (['0','1','2'].includes(e.key)) layout(Number(e.key))
+    else return
+    e.preventDefault()
+  })
+  stage.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.pointerType === 'touch' || !ready()) return
+    stage.setPointerCapture(e.pointerId)
+    drag = [e.clientX,e.clientY,box.scrollLeft,box.scrollTop]
+    if (zoom) stage.classList.add('drag')
+  })
+  stage.addEventListener('click', e => {
+    if (e.pointerType !== 'touch' || !ready()) return
+    const r = box.getBoundingClientRect()
+    layout((zoom+1)%3,[e.clientX-r.left,e.clientY-r.top])
+  })
+  stage.addEventListener('pointermove', e => {
+    if (!drag || !zoom) return
+    box.scrollLeft = drag[2]+drag[0]-e.clientX
+    box.scrollTop = drag[3]+drag[1]-e.clientY
+  })
+  stage.addEventListener('pointerup', e => {
+    if (!drag) return
+    const delta = Math.hypot(e.clientX-drag[0],e.clientY-drag[1])
+    drag = null
+    stage.classList.remove('drag')
+    const r = box.getBoundingClientRect()
+    if (delta < 4) layout((zoom+1)%3,[e.clientX-r.left,e.clientY-r.top])
+  })
+  stage.addEventListener('pointercancel', () => { drag = null; stage.classList.remove('drag') })
+  window.addEventListener('resize', () => { if (dlg.open && !zoom) layout(0) })
+})()
+</script>
+</body>
+</html>

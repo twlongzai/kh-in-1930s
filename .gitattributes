@@ -1,2 +1,2 @@
-# 九鏡對照內嵌 18 張 JPEG，避免在文字差異中展開整行影像資料。
-outputs/九鏡修訂對照.html -diff
+# 離線圖集的索引與程式保留文字差異
+outputs/看圖.html text eol=lf

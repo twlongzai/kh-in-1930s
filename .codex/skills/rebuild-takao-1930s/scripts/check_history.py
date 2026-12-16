@@ -9,7 +9,7 @@ from urllib.parse import unquote, urlsplit
 from refresh_links import RELEASES, local_downloads
 
 DOC = Path("refs/史實參考文獻.md")
-PROOFS = ("九景預覽.jpg", "步行動作.jpg", "搬運動作.jpg")
+PROOFS = ("九景預覽.jpg", "步行動作.jpg", "交會動作.jpg", "搬運動作.jpg")
 LINK = re.compile(r"\]\(([^)]*)\)")
 SECTION = re.compile(r"^### +(\d{2})\s+(.+?)\n(.*?)(?=^#{1,3} |\Z)", re.M | re.S)
 NOTE = re.compile(r"^- \*\*(史料|類比|推論與場景設計|推論|場景設計|補查|本次核對)\*\*[ \t　]*(.+)$", re.M)
@@ -140,7 +140,7 @@ def check(args, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--outline", action="store_true", help="只列出建檔用的九鏡標題")
-    parser.add_argument("--final", action="store_true", help="要求文獻連回三張成片預覽")
+    parser.add_argument("--final", action="store_true", help="要求文獻連回四張成片預覽")
     parser.add_argument("--before", type=Path, help="另存的舊文獻，預設逐一檢查九鏡是否更新")
     parser.add_argument("--shots", type=int, choices=range(1, 10), nargs="+", help="只比對指定鏡號的變更")
     args = parser.parse_args()

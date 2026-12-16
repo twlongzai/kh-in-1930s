@@ -1,4 +1,4 @@
 interface:
   display_name: "重建 1930 年代高雄街景"
-  short_description: "考證高雄港、屋頂與街廓，精修人物，複查近景並以 Metal 製作及驗收 4K 影片"
-  default_prompt: "請用 $rebuild-takao-1930s 核對指定的來源版本，在副本重建高雄街景，試渲屋頂、街道和碼頭代表格，檢查步態與抬箱動作，同步更新史實參考文獻與推論。"
+  short_description: "從專案現行素材一次製作高雄街景、人物特寫與九鏡 4K 漫遊，查核寫實度和史料"
+  default_prompt: "請用 $rebuild-takao-1930s 從專案根目錄一次重建最新場景與完整 4K 漫遊，核對文獻、動作和放大細節。"

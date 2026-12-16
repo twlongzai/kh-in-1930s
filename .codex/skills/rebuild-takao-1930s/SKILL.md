@@ -1,88 +1,90 @@
 ---
 name: rebuild-takao-1930s
-description: 在 kh-in-1930s 逐鏡考證約 1930 年的高雄街景與港灣，更新史實參考文獻，重建建築與人物動畫、修訂碼頭商船、行人交會與搬運步態，把重繪材質套用到動畫人物、依古地圖與鳥瞰圖重繪屋頂及街廓、獨立審查寫實度，使用 Blender Cycles + Metal 試渲、製作或驗收 4K 漫遊影片。適用於查進度、補格、重編碼、整合修訂版、追溯原 v1 的 Mac 漫遊流程，以及透過 Pull Request 提交本專案的變更並驗證 doc-links。
+description: 從 kh-in-1930s 的現行素材一次重建約 1930 年高雄街景，製作 Blender 場景、4K 漫遊、人物及街廓特寫。也適用於逐鏡考證、修改模型與動作、獨立審圖退修、跨代理 Blender 排程、兼顧網頁操作與 4K 60fps 播放、查進度、補格、交付驗收、整合及專案 PR。
 ---
 
 # 重建 1930 年代高雄街景
 
-**預設以主專案的考證修訂版為準。** 讀取[專案首頁](../../../README.md)和[製作說明](../../../src/README.md)，確認來源、成果和停止位置。比對圖中的「初版」指整合前的動畫，原 v1 的靜態人物與原生 Metal 漫遊程式早已撤下。歷次場景和影片可能同名，依清單與雜湊辨認版本。
+以含本 Skill 的專案根目錄為唯一來源。先看[首頁](../../../README.md)與[製作說明](../../../src/README.md)。九張[獨立重繪](../../../assets/illustrations/README.md)各存一次，四張直接用於人物材質。不要尋找舊版目錄、套用差異檔或把舊影格拼入新批次。保留「約 1930 年高雄街景・3D 推想復原」和推估範圍。
 
-**每次改善或重建場景，必須同步建立或更新同一批次的 `refs/史實參考文獻.md`。** 動手前先讀[文獻流程](references/history.md)，保存舊稿並圈定受影響鏡頭。每輪修訂後對照本機檔案或網路來源，寫明史料能支持什麼、哪些是推論與設計，再執行 [check_history.py](scripts/check_history.py)。即使只改一個細節、做到試渲就停止、沒有新史料或依原設計重建，也要完成核對。只查詢、試渲未改動的封裝場景、原樣重渲、補格、重編碼或驗證時，除非受託更新文獻，否則維持原文。
+## Blender 排程與中斷恢復
 
-| 任務 | 起點與停止位置 |
+- **所有代理共用一個佇列，總上限三個名額。** 子代理可平行考證、寫程式、檢視既有圖片。需要 Blender 時，將批次、用途、腳本與格號交給主代理透過 [queued_blender.py](../../../src/queued_blender.py) 派工。同一台 Mac、同一使用者的各份副本共用上限。只有同一控制程序的正式渲染可以並行，建置、封裝、預覽、特寫、重開與自動檢查各自獨占佇列。
+- **先查舊工作。** 佇列只管理經此入口啟動的工作。首次派工、重啟或切換批次前，用活動監視器或 `ps -axo pid,ppid,command` 核對批次路徑與父子程序。等先前的控制程序、排隊中的啟動器和 Blender 子程序都退出後再派工。
+- **網頁操作與 4K 60fps 播放優先。** 從單工開始。所有螢幕休眠、Mac 仍在運作且資源連續穩定 60 秒，才增加一個名額。任一螢幕亮著或狀態不明時，額外程序寫完當格就退出。此時若連續三次測得 CPU ≥ 90% 或 GPU ≥ 95%，剩下的一個程序也會暫停。依[前景流暢度驗收](references/production.md#foreground)實測，專案成片維持 4K 24fps。
+- **區分派工與退出門檻。** 約每 5 秒取樣一次。只在記憶體壓力正常、Swap 用量未增加、估計記憶體與 CPU 使用率各低於 75%、GPU 使用率低於 80% 時派工或重試。估計記憶體用量達 90% 或壓力危急時，要求全部正式渲染程序寫完當格後退出。暫停或退出後，派工條件連續滿足 60 秒才恢復。詳細規則見[共用排程](../../../src/README.md#blender-共用排程)。
+- **說明等待原因。** 先查當批次的 `logs/blender-queue.jsonl`。若控制程序仍在等待或暫停，依[首頁的本機資源限制](../../../README.md#本機資源限制)說明原因，不另開工作。若出現 `blocked`，先排查監測失敗、來源異動或連續三次退出都沒有完成影格的原因。只有正式渲染能逐格暫停，預覽、封裝及其他 Blender 檢查只在啟動前受限。
+- **中斷後先驗證再補格。** 查當批次 `logs/blender-queue.jsonl` 的工作類型、PID、起訖時間、退出碼、記憶體壓力、交換空間與格號。確認已停止寫入，再依[續渲與交付](references/production.md)執行 `status.py --check-resume`。只補通過來源與完整性檢查後列出的缺格。編碼前執行 `status.py --ready`。唯讀查進度不啟動佇列。
+
+## 一次產出
+
+要求從素材重建現行內容時，在根目錄執行以下一條命令。需要 Apple Silicon、Metal、Blender 5.3.1、Xcode 命令列工具、宋體、uv、ffmpeg 及 ffprobe。腳本會建立獨立目錄和 Python 3.13 環境，將本 Skill 與製作素材一起複製進去。之後的試渲、驗收及圖集製作都由副本內的程式執行，完成後可從該目錄用同一行命令再次重建。
+
+```zsh
+python3 -B .codex/skills/rebuild-takao-1930s/scripts/rebuild.py --workers 3
+```
+
+[rebuild.py](scripts/rebuild.py) 從乾淨副本核對圖檔和文獻、探測 Metal、編譯網格、封裝場景、重開測試、試渲與檢查。接著產生 1,440 格、60 秒 4K HEVC、九章、四張成片取樣、連續動作及放大圖、[全片索引](../../../src/screening.py)和離線圖集。查看列印的目錄，逐步紀錄在 `logs/steps.jsonl`，影像在 `outputs/` 和 `checks/`。若只做場景與試渲用 `--preview`。可用 `--output` 指定在專案外且尚不存在的目錄。
+
+一鍵重建以 `--workers` 設定正式渲染的並行上限，可選 1、2 或 3，省略時使用 3。這個值會覆蓋環境中的 `TAKAO_PRODUCTION_LIMIT`。要求全程單工時，明確傳入 `--workers 1`。
+
+每次先渲 46 張市街與港區的 4K 原鏡位、6 個搬運時點與 12 張 1,408 × 480 的握把近照，再另設機位拍 59 張人物近照及 11 張港口、搬運與街廓檢查圖。完整重建後從 `outputs/看圖.html` 輸入格號，或從 32 張特寫選「同格原景」。圖集直接讀取 `frames/`，按左右鍵逐格看，按 `1`、`2` 切到原尺寸和兩倍放大。`--preview` 只顯示已有的圖。技術機位的無模糊畫面與成片取樣分欄顯示。模型和動畫來自 `src/`，無須取回任何外部腳本或不同批次的成果。
+
+59 張人物近照每像素取樣 512 次。[人物特寫複核](scripts/portrait_repeat.py)另開 Blender，以相反順序重拍。發現明顯差異時單獨重開該鏡，核對後只保留一張完整的原始渲染圖。`logs/portrait-repeat.json` 列出差異位置、像素數及採用圖檔的雜湊。仍須肉眼查看眼神、指節、衣褶和背景。
+
+[正式影格複核](../../../src/film_repeat.py)另開程序倒序重渲 1,440 格。每格比較 RGB 差異，遇到局部消失或整段漏畫時，另開程序依序重拍有疑問的格子。採用圖還要與 52 張獨立試渲的 4K 原鏡位比對。只保留一組 4K 原格。完整製作需預留兩輪全片渲染時間。查 `logs/film-repeat.json` 和 `logs/film-repeat.log`，到圖集核對重拍格及前後動作。驗證既有複核紀錄可用 `.venv/bin/python -B src/film_repeat.py --verify`，不會啟動 Blender。
+
+遇到失敗，從最後一步的日誌找出原因。重建場景要另起空目錄。若只有正式渲染中斷，依[續渲與交付](references/production.md)在該批次核對來源與缺格，保留可用影格。只驗證輸入或修改建置流程時執行 `python3 -B .codex/skills/rebuild-takao-1930s/scripts/check_sources.py`，它會另建一次乾淨副本，不啟動 Blender。
+
+## 依任務選取範圍
+
+| 使用者需求 | 做法 |
 |---|---|
-| 說明沿革、考證或列出原 v1 缺件 | 查[史料與鏡頭表](references/scene.md)或[原 v1 清點表](references/native-metal.md)。只做查考時不建副本、不啟動渲染。 |
-| 單獨建立、補查或修訂史實參考文獻 | 在指定目錄依[文獻流程](references/history.md)整理九鏡或更新指定範圍，核對相關筆記和首頁後停止。不啟動 Blender。 |
-| 只查進度、是否缺格或既有交付 | 在指定批次執行下方唯讀查詢，按需加跑[交付檢查](references/production.md)。不要呼叫 production、finish 或完整 movie 測試。 |
-| 試看現有場景、握把、人物特寫、屋頂、街廓或指定影格 | 用 `packed`，依[試渲流程](references/production.md)產生所需對照圖就停止。 |
-| 改場景、人物、鏡頭或從素材重建 | 用 `rebuild`，在副本依[文獻流程](references/history.md)留存修改前的版本，再依[共用建模](references/scene.md) → [動畫與精修](references/animation.md) → [驗收與試渲](references/production.md)。完整重製要留十輪真實修改紀錄。 |
-| 局部改版、重繪商船、人物或街廓 | 分清指定的是獨立靜圖、可編輯場景或成片。查[古圖與屋頂](references/scene.md#roofs)或[近景與退修](references/animation.md#quay-review)，用[試渲流程](references/production.md#details)重開同一批次複驗。修改交會、搬運或把重繪帶入動畫時，查[動作與材質](references/animation.md#motion-v4)。只改局部按實際輪次記錄。 |
-| 從已封裝場景重渲整片 | 用 `packed`，通過場景、Metal 與代表格檢查後，依[正式製作](references/production.md)輸出 1,440 格。 |
-| 中斷續渲、重編碼或完整解碼驗證 | 先確認既有批次。續渲指定工作副本時可原地補格。保留正本、重編碼或執行會寫入紀錄的驗證時，先用 `batch` 複製，再從[既有影格檢查](references/production.md)開始。 |
-| 將完成的修訂版整合為主專案 | 依[整合與回復](references/integration.md)核對來源、備份、成套替換，再從主目錄和獨立副本驗收。 |
-| 提交專案變更、建立或合併 PR | 依 [Pull Request 流程](references/pull-request.md)操作。只要求提 PR 時，不啟用 Auto-merge，回報連結與檢查結果後停止。受託合併至 `main` 時，在檢查期間為該 PR 啟用 Auto-merge。核對最新提交的兩筆 `doc-links`、合併結果與遠端來源分支自動刪除紀錄，再同步本機。 |
+| 查進度、缺格、既有成果 | 在目標批次用專案 Python 執行 [status.py](scripts/status.py)，`--movie` 另核對影片，`--ready` 完整驗證影格。只查詢不渲染、不改文件。 |
+| 考證或只更新文獻 | 依[文獻流程](references/history.md)與[九鏡表](references/scene.md)逐鏡處理。只查史料不啟動製作。 |
+| 看現有場景、指定格或人物特寫 | 建立 `packed` 副本，依[試渲與近景](references/production.md#details)出圖，核對同一封裝的雜湊。 |
+| 修改場景或動作 | 先留文獻快照，在 `rebuild` 副本依[共用建模](references/scene.md)、[人物與動畫](references/animation.md)製作。局部修改只查受影響的鏡頭，完整重新設計時依實際輪次記錄。 |
+| 寫實度檢查與退修 | 依[獨立審圖](references/animation.md#quay-review)把當輪原格、近景和動作交給未參與建模的審圖者。以格號、座標和可見缺陷要求建模者修正，再重建、同鏡位複查並檢查前後格。按委託的品質與時限停止。不得用靜圖、模糊或技術檢查代替實際驗收。 |
+| 補格、重編碼或驗證 | 要保留正本時用 `batch` 副本，從[既有影格檢查](references/production.md)開始。 |
+| 更新主專案 | 只有受託才依[成套整合](references/integration.md)更新。每項只保留最新來源與相符的交付物。 |
+| 提交、建立或合併 PR | 依 [Pull Request 流程](references/pull-request.md)操作。只要求提 PR 時不啟用 Auto-merge。受託合併時核對最新提交的兩筆 doc-links、合併及遠端來源分支自動刪除紀錄。 |
 
-若任務包含 Git 提交，先在主專案準備工作分支。只修改文件、Skill 或處理 PR 時，不必建立渲染副本、啟動 Blender 或替換本機成品。
+每次調整模型、材質、攝影機或動畫，先依[文獻流程](references/history.md)留存舊稿，每輪同步更新同批次的 `refs/史實參考文獻.md`。已定稿場景的原樣重建沿用當前文獻並複核。交付時分開說明量測、實際目視範圍、未驗證項目及殘留問題。
 
-## 先定位專案與批次
+## 手動作業環境
 
-在有 Skill 的主專案根目錄開啟 zsh。要查驗或延續既有版本時，把 SOURCE 改為該批次的絕對路徑，例如 `SOURCE="${PROJECT}-v4"`。原始目錄有這份 Skill，工作副本沒有。每次開新 shell 都要重設變數與函式，續做時直接切回已記錄的批次，勿重建空目錄。
+在主專案根目錄用 zsh 設定。自訂 Blender 路徑時，將 `TAKAO_BLENDER_BIN` 設為實際執行檔的絕對路徑，`BLENDER` 保持指向佇列。只讀操作停在第一段。要另建副本時才執行第二段。新 shell 要重新設定變數，續做時切到既有批次。
 
 ```zsh
 set -eo pipefail
 PROJECT="$(pwd -P)"
-test -f "$PROJECT/.codex/skills/rebuild-takao-1930s/SKILL.md"
 SKILL="$PROJECT/.codex/skills/rebuild-takao-1930s"
 SOURCE="$PROJECT"
-export BLENDER="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
+export TAKAO_BLENDER_BIN="${TAKAO_BLENDER_BIN:-/Applications/Blender.app/Contents/MacOS/Blender}"
+export BLENDER="$PROJECT/src/queued_blender.py"
+export TAKAO_PRODUCTION_LIMIT=3
 export PYTHONDONTWRITEBYTECODE=1
 takao_scene() {
   "$BLENDER" -b --factory-startup --disable-autoexec outputs/Takao-1930.blend --python-exit-code 1 -P "$@"
 }
-test -f "$SOURCE/src/production.py"
-cd "$SOURCE"
 ```
 
-只查進度時執行第一行。要同時核對既有影片的 SHA-256 時改用第二行。[status.py](scripts/status.py) 只讀檔案，不啟動 Blender。若該批次沒有 .venv，可從該目錄用 `"$PROJECT/.venv/bin/python"` 執行。零缺格仍需通過 `--ready` 才可編碼。
-
 ```zsh
-.venv/bin/python -B "$SKILL/scripts/status.py"
-.venv/bin/python -B "$SKILL/scripts/status.py" --movie
-```
-
-## 僅在需要新副本時執行
-
-[stage.py](scripts/stage.py) 的三種副本都帶入 `refs/` 和 `README.md`。`rebuild` 帶入原始碼和素材，`packed` 多帶入已封裝場景、招牌圖、字樣清單和鏡頭資料。**兩者的 frames 都是空的**。`batch` 保留既有影格、清單、日誌、成片、預覽和檢查證據，適用於驗證或補格。先確認來源已停止寫入，預留完整複本的空間。macOS 優先採用檔案系統複製，目的地必須在來源之外且尚不存在。
-
-```zsh
-mode=packed  # 按任務改成 rebuild 或 batch
+mode=packed  # 按任務改為 rebuild 或 batch
 df -h "$PROJECT/.."
 BATCH="$(mktemp -d "$PROJECT/../takao-run.XXXXXXXX")/scene"
-python3 "$SKILL/scripts/stage.py" "$mode" "$BATCH" --source "$SOURCE"
+python3 -B "$SKILL/scripts/stage.py" "$mode" "$BATCH" --source "$SOURCE"
 cd "$BATCH"
+SKILL="$BATCH/.codex/skills/rebuild-takao-1930s"
+export BLENDER="$BATCH/src/queued_blender.py"
 uv venv --python 3.13 .venv
 uv pip install --python .venv/bin/python -r src/requirements.txt
 uv pip check --python .venv/bin/python --offline
 ```
 
-沿用指定批次做下一版時，SOURCE 指向該批次，選 `rebuild` 和新目錄。只有 Git 版素材時，按專案首頁的[步態與人物材質 v4](../../../README.md#motion-v4)、[碼頭 v2](../../../README.md#quay-v2)或[人物與街廓 v3](../../../README.md#people-v3)選一個差異檔，套在從主專案新建的 `rebuild` 副本。v4 另依[版本指南](../../../v4/README.md)複製四張來源圖。已有來源副本時跳過套用。勿在 `packed` 副本重建，舊清單會與新封裝不符。
-
-修改主版 README、製作說明、差異檔或建立副本的程式後，在主專案執行 `python3 -B "$SKILL/scripts/check_versions.py"`。這個[驗證程式](scripts/check_versions.py)在獨立副本依序重播三版差異檔，檢查 v4 來源圖及各版文獻，不啟動 Blender。若文件上下文已變，從新主版副本與原先套用成功的目標文件重建相應差異段，重驗三版，保留其餘建模程式。
-
-記下腳本印出的絕對路徑。套件已快取時可在 uv venv 與 uv pip install 加 `--offline`。專案 Python 用 NumPy 與 Pillow，含 `bpy` 的腳本交給 Blender。執行前以 `pwd` 確認所在批次。
-
-`packed` 與 `rebuild` 的文件會標明來源版本，本專案的 Release 影片與場景下載連結改指副本的 `outputs/`，未帶入的產物先顯示為文字。成片後在副本執行 `python3 -B "$SKILL/scripts/refresh_links.py"`，只恢復已存在的目標。依[文獻流程](references/history.md)核對圖說、未產生項目與註記，再做交付檢查。準備把文件提交至 Git 時，依 [Pull Request 流程](references/pull-request.md)核對公開連結。
-
-## 渲染前確認 Metal
-
-在要建模或渲染的工作副本內測試。只整理文獻、查檔案、解碼或重編碼可略過。執行下列命令會寫入測試圖與日誌。
+[stage.py](scripts/stage.py) 的三種模式都會複製本專案隨附的 Skill。切換目錄後，使用副本內的檢查腳本與排程程式。`rebuild` 和 `packed` 都從空影格開始，`batch` 保留交付與原始紀錄。不要在 `packed` 內改建模型。手動建模或渲染前另跑以下檢查，確認 Swift 讀回綠色三角形，Cycles 顯示 METAL True、CPU False 且亮度測試通過。若失敗先排查裝置與執行環境。
 
 ```zsh
-"$BLENDER" --version
 xcrun swift tests/MetalProbe.swift 2>&1 | tee logs/metal-probe.log
 "$BLENDER" -b --factory-startup --disable-autoexec --python-exit-code 1 -P tests/cycles.py 2>&1 | tee logs/blender-metal.log
 ```
-
-Swift 要讀回 64 × 64 三角形的綠色中心與黑色背景。Blender 5.3.1 的 Cycles 測試應顯示 `METAL True`、`CPU False`，且 480 × 270、8 spp 的 PNG 亮度檢查通過。若無裝置或測試失敗，核對當次環境、執行檔與裝置列表，暫停正式渲染。過去在 Full Access 的測試結果不能代替本次驗證。
-
-交付時列出批次目錄、成果、執行過的驗證與未測項目。改善或重建場景時，一併交付同批次文獻，列出更新的鏡號、史實依據、推論及待查事項。保留「約 1930 年高雄街景・3D 推想復原」及推估範圍。只在使用者要求更新正本時才替換正式檔案。

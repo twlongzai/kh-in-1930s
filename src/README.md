@@ -1,160 +1,118 @@
-# 考證修訂版的場景製作與驗證
+# 場景重建與影片驗收
 
-[返回專案首頁](../README.md)　 ·　[下載 Blender 場景檔](https://github.com/twlongzai/kh-in-1930s/releases/download/v1.0.0/Takao-1930.blend)　 ·　[下載 4K 漫遊影片](https://github.com/twlongzai/kh-in-1930s/releases/download/v1.0.0/Takao-1930-4K.mp4)　 ·　[逐鏡史實與推論](../refs/史實參考文獻.md)
+[回到九鏡路線](../README.md)　·　[四張重繪的來源與用途](../refs/材質表.md)　·　[考證與逐鏡推論](../refs/史實參考文獻.md)
 
-主專案只有一套正式場景。相機、日光、店面、地面、人物、搬運及小船動畫都在同一個 Blender 檔案中。開啟後可直接拖曳時間軸。第 274 格看行人，第 627 格看右起「金物店」與直書「細工製造」，第 1052 格看兩名搬運工。
+## Blender 共用排程
 
-## 檢查文件連結
+主代理統一派工。子代理可平行考證、寫程式、看現有影格。需要 Blender 時，將批次、工作類型、腳本與格號交給主代理排隊。依首頁的[本機資源限制](../README.md#本機資源限制)，同一台 Mac 上同一使用者的所有副本共用一個佇列，總上限三個名額。只有同一控制程序的正式渲染可並行。封裝、預覽、人物與港區特寫、重開場景和自動檢查各自獨占佇列。切換批次前先從活動監視器或 `ps` 核對舊控制程序與 Blender 子程序均已退出。不要另起一套排程或終止無關程序。
 
-在 Git 專案根目錄執行 `python3 -B tests/doc_links.py`。[連結檢查程式](../tests/doc_links.py)會按 Git 追蹤的檔名和目錄驗證相對連結及圖片。即使本機有檔案，只要 Git 未追蹤，檢查就會指出問題。新增公開文件或圖片時，先將檔案加入 Git 暫存區再檢查。外站、Release 附件和頁內定位另行核對。
+在主專案根目錄設定下列變數，再切換到工作副本。每個執行 Blender 的 shell 都要保留這組設定。自訂 Blender 路徑請設定 `TAKAO_BLENDER_BIN`。只查進度、整理文獻或看現成圖片時不必啟動佇列。
 
-修改首頁或本製作說明後，在主專案根目錄跑 `python3 -B .codex/skills/rebuild-takao-1930s/scripts/check_versions.py`。這會分別在臨時目錄套用 v2、v3、v4，並驗證 v4 素材及各版文獻，結束後自動清理。這一步不驗證 Blender 動作或成片。
+```zsh
+export TAKAO_BLENDER_BIN="${TAKAO_BLENDER_BIN:-/Applications/Blender.app/Contents/MacOS/Blender}"
+export BLENDER="$PWD/src/queued_blender.py"
+export TAKAO_PRODUCTION_LIMIT=3
+```
 
-## 從主目錄檢查現有成果
+[佇列](queued_blender.py)只管理經此入口啟動的工作。[負載監測](blender_load.py)約每 5 秒取樣一次，只讀系統總量和顯示器狀態，不讀網頁或影音內容。以下門檻是保守的初始設定。
 
-本機使用 Apple Silicon、Blender 5.3.1、Python 3.13、支援 VideoToolbox 的 FFmpeg 和 ffprobe。重建招牌需要 macOS 的宋體字型。以下各節沿用同一個 zsh 環境。先在有 Skill 的主專案根目錄開啟終端機，依目標版本設定 SOURCE。
+| 情況 | 派工與執行中的正式渲染 |
+|---|---|
+| 可派工 | 記憶體壓力正常、Swap 未增加、估計記憶體與 CPU 用量各低於 75%、GPU 低於 80%。空佇列先觀察 10 秒，從一個程序開始。未滿足條件時暫停新工作與重試。 |
+| 追加程序 | Mac 保持運作、所有螢幕休眠、執行中的程序組合不變且連續 60 秒可派工，才加一個。任一螢幕亮起或狀態不明時，額外程序寫完當格退出。 |
+| CPU ≥ 90% 或 GPU ≥ 95% 連續三次 | 額外程序退出。亮屏時最後一個程序也在格與格之間暫停，保留場景。全部螢幕休眠時允許單工繼續。 |
+| 記憶體壓力警告或 Swap 上升 | 額外程序退出。連續三次警告或連續三次 Swap 增加時，最後一個程序也退出。暫停中的場景若連續三次記憶體使用率達 75%，也釋放記憶體。 |
+| 估計記憶體 ≥ 90% 或壓力危急 | 首次偵測就要求全部正式渲染程序寫完當格退出。用量估值取匿名頁、核心鎖定頁及壓縮器實佔頁的總和乘上頁面大小，再除以實體記憶體容量，排除檔案快取。 |
+| 恢復 | 暫停或退讓後，連續 60 秒可派工才恢復。保留已完成的格，在同一控制程序內只續做剩餘區間。監測失敗時停止新派工，檢查錯誤後再續做。 |
+
+[正式渲染](render.py)會等正在寫入的影格完成，實際退讓時間包含取樣間隔及剩餘渲染時間。單次建置、試渲及檢查只受啟動前的限制，無法中途逐格退讓。佇列無法接管先前已啟動的 Blender。監測值無法證明網頁或 4K 60fps 影片流暢，請另做前景播放測試。
+
+進度停住時，查看批次的 `logs/blender-queue.jsonl`。依 `launcher` 區分工作，核對各自的最新紀錄。
+
+- `probe` 記錄派工前的負載與等候情況。`pause` 表示要求暫停，`run` 表示解除暫停。`retire` 表示要求寫完當格後退出，等 `end` 才能確認退出。控制程序仍在時，讓佇列自行安排剩餘影格。
+- `blocked` 表示該工作已停止。查看 `error`，排查監測失敗、來源變動或連續三次退出都未完成影格等原因。確認沒有程序寫入後，依下方續渲流程驗證來源與現有影格。`closed_frames` 只列出這次取樣新發現的完整影格，不能憑最大格號跳過驗證。
+
+## 一次重建
+
+在主專案根目錄執行。需 Apple Silicon、Blender 5.3.1、Metal、Xcode 命令列工具、宋體、uv，以及支援 VideoToolbox 的 ffmpeg 和 ffprobe。腳本用 uv 建立 Python 3.13 環境並安裝 [鎖定的依賴](requirements.txt)。預設輸出至專案外的全新資料夾，不覆寫既有成果。程式會將重建 Skill 和素材一併複製，改從新目錄執行後續步驟。新目錄可獨立重建。
+
+```zsh
+python3 -B .codex/skills/rebuild-takao-1930s/scripts/rebuild.py --workers 3
+```
+
+一鍵重建會用 `--workers` 指定的並行上限覆蓋 `TAKAO_PRODUCTION_LIMIT`，可設為 1、2 或 3，省略時使用 3。若要全程單工，請用 `--workers 1`。手動執行 `src/production.py` 時，則取第一個參數與 `TAKAO_PRODUCTION_LIMIT` 中較低的值。
+
+可選 `--output /絕對路徑/新目錄` 指定目的地，或加 `--preview` 只製作場景、代表格、握把特寫與街廓，略過整片。舊影片與任何差異檔都不參與製作。人物使用[四張原圖](../refs/材質表.md)，另有[獨立生成圖](../assets/illustrations/README.md)供比對。修改模型、鏡位或材質時先留存文獻原稿，再按受影響的鏡號更新來源與推論。
+
+每個搬運時點另拍木箱兩端，各保留 1,408 × 480 像素。握把六個時點從伸手排到鬆開，兩排的握把特寫直接從第 1,024、1,052 格的無損圖裁出。
+
+人物檢查機位的每個像素取樣 512 次，成片和握把近照各取樣 36 次。取樣數列在[渲染設定](render_settings.json)。一鍵重建會[交叉核對人物特寫](../.codex/skills/rebuild-takao-1930s/scripts/portrait_repeat.py)。第二輪另開 Blender，倒序重拍相同的 59 個機位與時點。遇到明顯差異時再單獨重開該鏡，保留能重現的完整圖檔，核對紀錄在 `logs/portrait-repeat.json`。
+
+全片也會[逐格複核](film_repeat.py)。程式重新開啟同一個封裝，從第 1,440 格往前渲染。若兩次結果有明顯差異，程式會重開 Blender，將同組有疑問的影格依格號由小到大重拍。完整重建還會核對另行試渲的 46 張街港原景和 6 張抬箱原景。若店屋、行人或陰影在整段畫面漏掉，倒序渲染和原景都能提供比對依據。疑點未釐清前會保留當組診斷圖並停止，通過後移除該組暫存圖。這一步會增加約一輪全片渲染時間。比對紀錄和每格採用的原檔雜湊在 `logs/film-repeat.json`。只想驗證既有紀錄，用 `.venv/bin/python -B src/film_repeat.py --verify`，不會啟動 Blender。
+
+## 哪些地方適合放大看
+
+用 `outputs/看圖.html` 選取圖片，再選 `100%` 或 `200%`。完整重建後，32 張特寫都能切到「同格原景」。[定位程式](film_focus.py)將檢查機位的目標投影到影片相機，讓畫面對準人物或物件。目標在鏡頭外時，先顯示全圖。直接輸入格號也能打開 `frames/` 內對應的 4K 原圖。按左右鍵逐格看，按 `0`、`1`、`2` 切換全圖、原尺寸、兩倍放大，按 `Esc` 關閉。`--preview` 不產生正式影格，圖集會隱藏原格功能。
+
+從西裝男子側望、眨眼、回望到走近鏡頭，依序對照第 715、727–729、737、744 格。挑夫握擔看第 377 格，搬運工抓緊與鬆手看第 1052、1128 格。成片保留快門造成的動態模糊，檢查機位另拍細部，兩者的景深和位置可能不同。
+
+唇緣顏色和反光隨[西裝男子的表情](clerk_expression.py)變化。走路時手指的彎曲和手背起伏見 [handmesh.py](handmesh.py)。調整指節細紋可從 [knuckles.py](knuckles.py) 與 [grasp.py](grasp.py) 查起，袖口接縫見 [tailoring.py](tailoring.py) 與 [armscye.py](armscye.py)。中泊位的[駕駛室](wheelhouse.py)有十八組橫拉窗。用 [harbor.py](../tests/harbor.py) 查玻璃位置和可透光的開口。比較三艘沿岸貨輪時，留意 [船橋](shiphouses.py)、[小艇](lifeboats.py) 與 [艙蓋](hatchwork.py)。[欄杆測試](../tests/rail_posts.py)檢查七艘船的 24 處轉角和 21 處直線接點。兩層橫杆都必須接到柱子，每個接點只用一根立柱。貨車的輪軸和板簧見 [rolling_stock.py](rolling_stock.py)，拉門、五金和板條見 [wagon_body.py](wagon_body.py)，軌道旁的碎石見 [ballast.py](ballast.py)。
+
+## 核對已完成的場景
+
+以下手動查驗命令從主專案根目錄開始。若要查另一個批次，請在設定 SKILL 後切換到該批次。
 
 ```zsh
 set -eo pipefail
-PROJECT="$(pwd -P)"
-test -f "$PROJECT/.codex/skills/rebuild-takao-1930s/SKILL.md"
-SKILL="$PROJECT/.codex/skills/rebuild-takao-1930s"
-SOURCE="$PROJECT"  # v4 用 "${PROJECT}-v4"，v2、v3 分別改用對應的尾碼
-cd "$SOURCE"
-export BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
-export PYTHONDONTWRITEBYTECODE=1
+SKILL="$PWD/.codex/skills/rebuild-takao-1930s"
+export TAKAO_BLENDER_BIN="${TAKAO_BLENDER_BIN:-/Applications/Blender.app/Contents/MacOS/Blender}"
+export BLENDER="$PWD/src/queued_blender.py"
+export TAKAO_PRODUCTION_LIMIT=3
 takao_scene() {
   "$BLENDER" -b --factory-startup --disable-autoexec outputs/Takao-1930.blend --python-exit-code 1 -P "$@"
 }
-test -f "$SOURCE/src/production.py"
-pwd
-if [[ -x .venv/bin/python ]]; then
-  uv pip check --python .venv/bin/python --offline
-  if [[ -f outputs/Takao-1930.blend ]]; then
-    .venv/bin/python -B "$SKILL/scripts/status.py"
-  fi
-fi
-```
-
-只有程式和素材時直接依下一節建立 `rebuild` 副本。若場景已有成片、正式清單、預覽及影片驗證日誌，才執行下方的交付查核。尚未合片時，使用 `check_history.py` 不加 `--final`。正式編碼前另執行 `.venv/bin/python -B "$SKILL/scripts/status.py" --ready` 驗證全部 PNG 和 Metal 紀錄。
-
-```zsh
 .venv/bin/python -B "$SKILL/scripts/status.py" --movie
-python3 -B "$SKILL/scripts/check_history.py" --final
 .venv/bin/python -B tests/delivery.py
+python3 -B "$SKILL/scripts/check_history.py" --final
 ```
 
-## 選擇副本
+[建模](takao.py)以公尺為單位，X 朝東、Y 朝北、Z 朝上。實際組數、三角形數和招牌數寫在 `logs/make.log` 及 `work/groups.json`。編譯人物時產生本批次的 `work/cast.json`，包含各部位邊界、帽子、手足位置與動作所需的參考點。重建時不匯入透過舊場景取得的編號。
 
-| 模式 | 副本用途 | 隨附資料 |
-|---|---|---|
-| `packed` | 試渲或原樣重渲 | 已封裝場景、招牌字圖與字樣清單、相機和鏡頭表。正式影格目錄為空。 |
-| `rebuild` | 改模型、人物、動作或從素材重建 | 原始碼、素材、測試、製作工具和文獻。需先建立場景。 |
-| `batch` | 續渲、重新編碼或完整驗收 | 既有場景、成片、影格、渲染清單、日誌、預覽及驗收資料。 |
+[街廓](roofscape.py)與[街屋](shops.py)控制地塊、窗戶和後進，[植栽](trees.py)與[分枝](forks.py)生成枝幹與椰葉。[港灣](port.py)、[船殼和鉚接線](hull_lines.py)、[船樓](shiphouses.py)、[甲板](coasters.py)、[貨車](rolling_stock.py)和[港邊裝卸](port_goods.py)配置碼頭。鏡頭中同時出現的船舶和貨列共用場景、光線和相機時間。
 
-`packed` 另有 `logs/packed-source.json` 可供比對。試渲結果的 `review.json` 記錄場景雜湊、取樣設定與各格鏡位。[步態與材質 v4](../README.md#motion-v4)在新副本還要複製四張來源圖。人物與街廓 v3 見[試渲與重建](../README.md#people-v3)。碼頭 v2 的重建步驟見[專案首頁](../README.md#quay-v2)，請另跑 `tests/quay_view.py` 和 `tests/freight_contact.py`。
+[行人](performers.py)、[衣裝](street_cloth.py)、[肩線與領口](tailoring.py)和[指掌](handmesh.py)控制交會及步態。[搬運](freight.py)、[握把](grasp.py)和[袖口](dock_human.py)處理雙人動作。[人像](portraits.py)、[眼神](clerk_expression.py)、[眉眼](face_relief.py)和[髮束](groom.py)讓表情、毛髮隨頭部動作。重開[封裝](build.py)時核對 54 張內嵌影像和 81 組獨立綁定的臉部。第 82 人是[碼頭挑夫](porter_profile.py)，他的臉與身體共用網格。改模型、動作或材質後重新封裝、試看和渲染。
 
-新副本放在主專案外。依需要改第一行。接續已存在的副本時，直接進入其目錄，不需重做這一步。
+## 重開封裝、試看、退修
 
 ```zsh
-mode=packed
-BATCH="$(mktemp -d "$PROJECT/../takao-run.XXXXXXXX")/scene"
-python3 -B "$SKILL/scripts/stage.py" "$mode" "$BATCH" --source "$SOURCE"
-cd "$BATCH"
-uv venv --python 3.13 .venv
-uv pip install --python .venv/bin/python -r src/requirements.txt
-uv pip check --python .venv/bin/python --offline
+for check in packed edition packed_people photo_binding eye_motion groom cloth wrist_motion gait gait_final carrier_gait quay_clearance quay_view freight_contact portrait_motion hand_surface foot_surface yoke_contact harbor canopy rolling_stock bag_contact cuffs sleeves quay_people rolled ledgers free_hands armholes sack_contact; do
+  takao_scene "tests/$check.py" 2>&1 | tee "logs/$check.log"
+done
+takao_scene tests/freight_contact.py -- --subframes 2>&1 | tee logs/exposure.log
+takao_scene "$SKILL/scripts/review.py" -- full05 97 193 244 274 307 435 627 721 737 744 804 922 985 1007 1024 1035 1047 1052 1061 1075 1088 1095 1099 1105 1112 1117 1125 1127 1128 1205 1377
+takao_scene src/detail_views.py -- details05 east west feet carry roofs blocks ship0 ship1 ship2 rail van
+takao_scene src/portrait_views.py -- faces05 715 728 737 744 --add 143:737,744 146:737,744 173:827
+.venv/bin/python -B "$SKILL/scripts/check_review.py" full05 details05 faces05
 ```
 
-一般 Python 負責網格生成、影格檢查和編碼，含有 `bpy` 的腳本交給 Blender。資料夾不含主專案的虛擬環境或 Skill。以下產生檔案的步驟都在新副本執行。
+`full05`、`details05` 和 `faces05` 是本批次試渲名稱範例。重試時換未用過的名稱。程式比對封裝雜湊，檢查依照相機與材質輸出的圖檔。技術特寫會關閉景深與動態模糊。請未參與該段建模的審圖者看原鏡及放大處，檢查手指、眼神、頭髮、重複街屋、跨步和落地陰影。幾何檢查不能斷定是否有照片感。
 
-## 測試 Metal 與從素材重建
+## 全片製作
 
-需要建模或渲染時先測試 Metal。Swift 應讀回綠色三角形，Blender 應顯示 `METAL True`、`CPU False` 並通過測試圖檢查。
-
-```zsh
-xcrun swift tests/MetalProbe.swift 2>&1 | tee logs/metal-probe.log
-"$BLENDER" -b --factory-startup --disable-autoexec --python-exit-code 1 -P tests/cycles.py 2>&1 | tee logs/blender-metal.log
-```
-
-**以下兩行只在 `rebuild` 副本執行。** 先把 `refs/史實參考文獻.md` 存一份獨立快照。每次修改或重建都要更新同批文獻，逐鏡核對史料、推論、場景設計及未確定之處。
+先在本批次設定 `BEFORE` 為修改前獨立保存的文獻快照。以下在全新、空白 `frames/` 批次執行，先完成上述文獻核對與試片確認。中斷後先讓舊程序停止，以 `status.py --check-resume` 核對有來源紀錄的影格，缺格時才以相同封裝、程式、取樣數重跑 production。全程 3840 × 2160、24 fps、36 spp、0.20 格快門，使用 Metal 與 OpenImageDenoise。
 
 ```zsh
-src/make.sh
-src/build.sh
-```
-
-[場景生成](takao.py)與[幾何工具](geo.py)建立街廓、港灣、人物和招牌。尺度為公尺，X 正向朝東，Y 正向朝北，Z 軸向上。[相機路線](camera.py)在第七段讀取[搬運動作](freight.py)的跟拍軌跡。第一行在 [work](../work/) 產生網格、分組、字圖和相機資料，並更新 `logs/` 的鏡頭表。現行值為 572 組、3,459,864 個三角形及 61 筆招牌資料。
-
-第二行從空白場景開始，透過 [blend.py](blend.py) 建立模型與光線，再由 [build.py](build.py) 加入立面、車轍、人物表演和碼頭貨運，主版、v2、v3 封裝 50 張影像，v4 封裝 54 張，寫入 `outputs/Takao-1930.blend`。表面素材在 [assets](../assets/)，臉型與膚色在 [assets/head](../assets/head/)，來源見[材質表](../refs/材質表.md)。只想另存模型可指定 `src/build.sh --out work/rebuilt/Takao-1930.blend`，下節驗收仍以副本的正式場景為準。
-
-## 重開模型與試渲
-
-在 `packed` 或已建好的 `rebuild` 副本執行。最後兩行將原生 4K 代表格存入新的 `checks/sample/`。若名稱已使用，請另取名稱。只驗證場景時可省略最後兩行。
-
-```zsh
-takao_scene tests/packed.py 2>&1 | tee logs/reopen.log
-takao_scene tests/edition.py 2>&1 | tee logs/edition.log
-takao_scene tests/packed_people.py 2>&1 | tee logs/packed-people.log
-takao_scene tests/quay_clearance.py 2>&1 | tee logs/quay-clearance.log
-if [[ -f src/quay_v2.py ]]; then
-  takao_scene tests/quay_view.py
-  takao_scene tests/freight_contact.py
-fi
-if [[ -f src/groom.py ]]; then
-  takao_scene tests/groom.py
-  takao_scene tests/cloth.py
-  takao_scene tests/wrist_motion.py
-  takao_scene tests/freight_contact.py -- --subframes
-  if [[ -f work/scene.bin && -f work/groups.json ]]; then
-    .venv/bin/python -B tests/roof_blocks.py
-  else
-    echo '缺少編譯檔，另在完整重建副本驗證街廓幾何。'
-  fi
-fi
-if [[ -f src/transfer.py ]]; then
-  for check in photo_binding eye_motion carrier_gait; do
-    takao_scene "tests/$check.py" 2>&1 | tee "logs/$check.log"
-  done
-fi
-takao_scene tests/gait.py 2>&1 | tee logs/gait.log
-takao_scene tests/gait_final.py 2>&1 | tee logs/gait-final.log
-takao_scene "$SKILL/scripts/review.py" -- sample 274 627 1052
-.venv/bin/python -B "$SKILL/scripts/check_review.py" sample
-```
-
-- [封裝檢查](../tests/packed.py)核對貼圖、臉部綁定、相機與貨箱位置。[修訂內容](../tests/edition.py)檢查上屋、小船、招牌、官署材質和碼頭集合。
-- [步態](../tests/gait.py)與[最終網格](../tests/gait_final.py)檢查腳掌接地和行人碰撞。[巡查與草帽](../tests/packed_people.py)及[軌道淨空](../tests/quay_clearance.py)涵蓋巡查的帽簷、眼鏡和兩名抬工在 144 個整格的相交測試。
-- 低解析度試看可用 `takao_scene src/render.py -- preview 50 16 274 627 1052`，依序指定解析度百分比、每像素取樣數和格號。輸出在 `previews/`，同格會覆寫。要檢查握把可執行 `takao_scene "$SKILL/scripts/review.py" -- dock 1007 1024 1112 --grips`。
-
-## 正式渲染與驗收
-
-新製作先通過試渲及文獻檢查。中斷的 `batch` 副本先執行 `.venv/bin/python -B "$SKILL/scripts/status.py" --check-resume`，查明影格來源和完整性。**只有新渲染或確有缺格時**才執行下一行。場景、取樣、渲染程式或設定有變時請另開空批次。
-
-```zsh
-.venv/bin/python -u src/production.py 3 16 2>&1 | tee -a logs/production.log
-```
-
-[production.py](production.py) 使用三個 Blender 程序、每像素 16 次取樣。已有完整影格時直接從以下步驟開始。[finish.py](finish.py) 寫入 HEVC 影片與九章，[proofs.py](proofs.py) 擷取九景、步態和搬運預覽。完整[影片測試](../tests/movie.py)會更新影格 CSV 和 ffprobe 資訊。
-
-```zsh
+python3 -B "$SKILL/scripts/check_history.py" --before "$BEFORE"
+.venv/bin/python -u src/production.py 3 36 2>&1 | tee -a logs/production.log
+.venv/bin/python -u src/film_repeat.py 2>&1 | tee -a logs/film-repeat.log
 .venv/bin/python -B "$SKILL/scripts/status.py" --ready
+.venv/bin/python src/continuity.py
 .venv/bin/python src/finish.py 2>&1 | tee logs/encode.log
 .venv/bin/python src/proofs.py 2>&1 | tee logs/proofs.log
-.venv/bin/python tests/movie.py 2>&1 | tee logs/movie.log
-python3 -B "$SKILL/scripts/refresh_links.py"
+.venv/bin/python -u tests/movie.py 2>&1 | tee logs/movie.log
+.venv/bin/python src/screening.py screen
 ```
 
-恢復連結後逐鏡對照本批次畫面，核對圖說、文獻與兩份 README，移除未製作項目的暫存標記。副本若另有九鏡離線對照頁，可執行 [tests/viewer.zsh](../tests/viewer.zsh) 用 Chrome 測試桌面與窄螢幕。最後執行[交付檢查](../tests/delivery.py)。
+[全片索引](screening.py)從已驗證的成片解碼，產生交會預覽和 `checks/screen/`。每頁依左至右、上至下排列，`index.json` 記載來源雜湊、格號、行列和裁圖範圍。看完整索引後另看原速與原尺寸，留意 697–744 和 985–1128 格。
 
-```zsh
-python3 -B "$SKILL/scripts/check_history.py" --final
-.venv/bin/python -B "$SKILL/scripts/status.py" --movie
-.venv/bin/python -B tests/delivery.py
-```
-
-## 版本與查驗紀錄
-
-[十輪修改紀錄](../outputs/十輪修改紀錄.md)和[九鏡修訂對照](../outputs/九鏡修訂對照.html)可用來比較整合前後的畫面。下載 HTML 後以瀏覽器開啟。完整製作目錄另有九鏡差異紀錄 `logs/rebuild-check.log`。`checks/history/` 保留當時文獻原稿，快照中的相對連結以 `refs/` 為起點。整合後的九鏡試渲與獨立重建結果分別存於 `logs/integration/pixels.log` 和 `logs/integration/rebuild.log`。
-
-場景沿用產製時的 `初版考證修訂` 標記。本機渲染清單 `logs/production.json` 中的 `scene` 與 `sha256` 對應這個封裝檔。全部正式 PNG 由它直接渲染，沒有轉封裝用的 `render_source` 欄位。原始 PNG 與製作日誌中的絕對路徑記載當時位置，程式從目前專案讀取檔案。請勿為改名重存已驗收的 Blender 場景，否則會改變雜湊。
+每次先渲 46 張市街與港區的 4K 原鏡位、6 個搬運時點和兩側握把裁圖，再另設機位拍 59 張人物近照及 11 張港口、搬運與街廓檢查圖。[連續影格檢查](continuity.py)在同一鏡頭內比對五格，已排除切鏡兩側的格子。打開 `checks/continuity/report.json` 與相鄰格裁圖，辨別亮點是閃爍、遮擋還是反光。完整腳本另從同次封裝生成[圖集](gallery.py)，可開啟[看圖頁面](../outputs/看圖.html)對照成片、原格、技術近照和九張獨立重繪。

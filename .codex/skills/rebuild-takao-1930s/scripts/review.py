@@ -50,7 +50,10 @@ def grips(scene, folder, frames):
     views = []
     camera.data.dof.use_dof = False
     scene.render.use_motion_blur = False
-    scene.render.resolution_x, scene.render.resolution_y = 704, 240
+    # Same horizontal field as the contact view. Inspect the ends of
+    # the fingers on native pixels at twice the linear sampling density.
+    width, height = 1408, 480
+    scene.render.resolution_x, scene.render.resolution_y = width, height
     folder.mkdir()
     order = []
     for f in frames:
@@ -71,8 +74,8 @@ def grips(scene, folder, frames):
             views.append({"file": filename, "mode": "grip" if held else "release",
                           "lens_mm": camera.data.lens, "clip_start": camera.data.clip_start,
                           "matrix_world": [list(row) for row in camera.matrix_world]})
-    make_sheet(folder, order, 2, 704, "grips")
-    return {"views": views, "motion_blur": False, "dof": False, "resolution": [704, 240]}
+    make_sheet(folder, order, 2, width, "grips")
+    return {"views": views, "motion_blur": False, "dof": False, "resolution": [width, height]}
 
 
 def main():

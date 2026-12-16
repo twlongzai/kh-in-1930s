@@ -5,11 +5,11 @@ from PIL import Image
 from collections import Counter
 root=Path(__file__).resolve().parents[1];logs=root/'logs'
 sys.path.insert(0,str(root/'src'))
-from production import complete
+from production import complete,SAMPLES
 original=json.loads((logs/'production.json').read_text())
 blend=root/'outputs'/original['scene']
 assert hashlib.sha256(blend.read_bytes()).hexdigest()==original['sha256']
-assert original['samples']==16
+assert original['samples']==SAMPLES
 hardware=set()
 for log in logs.glob('cycles-*.log'):
     records=log.read_text().splitlines()
@@ -28,9 +28,9 @@ for n in range(1,1441):
         assert 'srgb' in data and abs(data['gamma']-.45455)<.0002
         assert int(data['Frame'])==n,(n,data['Frame'])
         assert Path(data['File']).name in {original['scene'],original.get('render_source',original)['scene']}
-        assert int(data['cycles.ViewLayer.samples'])==16
+        assert int(data['cycles.ViewLayer.samples'])==SAMPLES
         p.append([n,im.width,im.height,data['cycles.ViewLayer.samples'],data['Date'],data['RenderTime'],data['cycles.ViewLayer.render_time'],data['cycles.ViewLayer.synchronization_time']])
-print('Cycles PNG metadata verified',len(p),'at 16 spp 3840x2160')
+print('Cycles PNG metadata verified',len(p),f'at {SAMPLES} spp 3840x2160')
 if '--partial' in sys.argv:sys.exit(0)
 assert len(p)==1440
 with open(logs/'frame-data.csv','w') as fp:

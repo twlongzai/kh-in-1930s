@@ -36,7 +36,7 @@ def check_devices(logs, present):
     if not workers:
         raise SystemExit("缺少 logs/cycles-*.log，無法確認渲染裝置")
     for log in workers:
-        runs = re.split(r"(?m)^(?=\d{4}-\d\d-\d\dT.* -- frames )", log.read_text())
+        runs = re.split(r"(?m)^(?=\d{4}-\d\d-\d\dT.* -- (?:[^ ]+/)?frames )", log.read_text())
         for run in runs:
             devices = [s for s in run.splitlines() if s.startswith("DEVICE ")]
             ids = re.findall(r"Saved: .*?/frames/(\d{4})\.png", run)
@@ -78,7 +78,7 @@ def main():
     if not (root / "src/production.py").is_file():
         parser.error("請在含 src/production.py 的批次根目錄執行")
     sys.path.insert(0, str(root / "src"))
-    from production import frames, logs, missing, scene
+    from production import frames, logs, missing, scene, SAMPLES
 
     if not scene.is_file():
         parser.error(f"尚未建立正式場景 {scene}")
@@ -104,7 +104,7 @@ def main():
             parser.error("缺少 logs/production.json，無法確認影格來源")
         print("尚未建立渲染批次")
         return
-    need = dict(scene=scene.name, sha256=digest, samples=16,
+    need = dict(scene=scene.name, sha256=digest, samples=SAMPLES,
                 resolution=[3840, 2160], fps=24, frame_count=1440)
     meta = json.loads(index.read_text())
     bad = [k for k, value in need.items() if meta.get(k) != value]
