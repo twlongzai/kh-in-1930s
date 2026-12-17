@@ -47,9 +47,16 @@ python3 -B .codex/skills/rebuild-takao-1930s/scripts/rebuild.py --workers 1
 | 寫實度檢查與退修 | 依[獨立審圖](references/animation.md#quay-review)把當輪原格、近景和動作交給未參與建模的審圖者。以格號、座標和可見缺陷要求建模者修正，再重建、同鏡位複查並檢查前後格。按委託的品質與時限停止。不得用靜圖、模糊或技術檢查代替實際驗收。 |
 | 補格、重編碼或驗證 | 要保留正本時用 `batch` 副本，從[既有影格檢查](references/production.md)開始。 |
 | 更新主專案 | 只有受託才依[成套整合](references/integration.md)更新。每項只保留最新來源與相符的交付物。 |
-| 提交、建立或合併 PR | 依 [Pull Request 流程](references/pull-request.md)操作。只要求提 PR 時不啟用 Auto-merge。受託合併時核對最新提交的兩筆 doc-links、合併及遠端來源分支自動刪除紀錄。 |
+| 提交、建立或合併 PR | 依 [Pull Request 流程](references/pull-request.md)操作。只要求提 PR 時不啟用 Auto-merge。受託合併時，核對最新提交的兩筆 `doc-links`。確認自動合併成功且 GitHub 已刪除遠端來源分支後，切回並同步本機 `main`。確認本機來源分支仍指向已併入 `main` 的 PR 來源提交，再用 `git branch -d -- "$branch"` 刪除並回報結果。若有額外提交或檢查失敗，保留分支並說明原因。 |
 
 每次調整模型、材質、攝影機或動畫，先依[文獻流程](references/history.md)留存舊稿，每輪同步更新同批次的 `refs/史實參考文獻.md`。已定稿場景的原樣重建沿用當前文獻並複核。交付時分開說明量測、實際目視範圍、未驗證項目及殘留問題。
+
+## 正式成果封存
+
+1. 受託正式封存時，核對同批成片和場景，保留 `outputs/` 原檔。記下對應的完整 Git commit SHA。若只能確認封存當下的主版，在兩份 README 註明此限制。
+2. 新建本機 `releases/YYYY-MM-DD/`，同日再次封存時加上短版 SHA，不覆寫舊版。複製 `Takao-1930-4K.mp4` 與 `Takao-1930.blend`，在該目錄執行 `shasum -a 256 Takao-1930-4K.mp4 Takao-1930.blend > SHA256SUMS` 和 `shasum -a 256 -c SHA256SUMS`。在封存的 `README.md` 記錄日期、版本連結、完整 SHA、檔案大小、SHA-256 與驗證方式。
+3. 在 Google Drive 的 [kh-in-1930s/releases](https://drive.google.com/drive/folders/1GKwvvCKsBze9TTNEtt1NxCyKG_9So73-) 建立同名子目錄，只上傳上述四個檔案。確認知道連結的任何人都有檢視及下載權限，逐檔核對大小和 SHA-256，並以未登入狀態驗證目錄及下載。
+4. 驗證成功後，更新[根目錄 README](../../../README.md)頂端的最新封存資料夾、成片、場景與校驗檔連結，並同步更新封存日期、完整 Git commit SHA 和兩份原檔的 SHA-256。若驗證失敗，保留上一版連結並回報原因。正式成果以 Google Drive 為準，本機 `releases/` 不提交至 Git。
 
 ## 手動作業環境
 

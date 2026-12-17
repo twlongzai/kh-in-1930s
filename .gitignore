@@ -13,11 +13,16 @@
 /checks/
 /tests/cycles.png
 
+# Google Drive 正式封存的本機副本
+/releases/
+
 # 大型場景與成片另存，保留現行預覽、離線圖集和製作筆記
 /outputs/*
 !/outputs/*.jpg
 !/outputs/看圖.html
 !/outputs/*.md
+/outputs/*.mp4
+/outputs/*.blend
 
 # work 內的腳本和 MPFB 素材索引是重建輸入
 /work/**
