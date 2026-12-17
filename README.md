@@ -2,7 +2,9 @@
 
 **約 1930 年高雄街景・3D 推想復原**　｜　60 秒無聲漫遊，九個鏡頭，4K、24 fps。
 
-本機用播放器開啟 `outputs/Takao-1930-4K.mp4`，用 Blender 開啟 `outputs/Takao-1930.blend`。只有 Git 素材時，按[製作說明](src/README.md)從根目錄執行一次完整重建。場景、影片與 1,440 張原格留在本機。
+**最新正式成果**　[2026-12-17 封存資料夾](https://drive.google.com/drive/folders/1sczeDG1LrMXdN2zMoaJWmaCzczzU1CPt)　｜　[4K 成片](https://drive.google.com/file/d/1HTJjZnVK_ypjCl02cAesQgPAW3mZ8auV/view?usp=drivesdk)　｜　[Blender 場景](https://drive.google.com/file/d/1BlbCux3Wnis1tD96B-9pRnTzGJQ2-K0d/view?usp=drivesdk)　｜　[SHA256SUMS](https://drive.google.com/file/d/1hZ__zk9b7aGNg3TwTGS1DTCVttDeNslj/view?usp=drivesdk)
+
+知道連結的任何人都可以從 Google Drive 瀏覽及下載。將影片和場景放入 `outputs/`，即可用播放器開啟 `Takao-1930-4K.mp4`，用 Blender 開啟 `Takao-1930.blend`。1,440 張原格留在本機，如需完整重建，請參閱[製作說明](src/README.md)。
 
 開啟[離線圖集](outputs/看圖.html)，可直接輸入 1 至 1,440 的格號，或從人物、貨輪、貨列特寫按「同格原景」，對照同一時刻的 4K 畫面。按左右鍵逐格看，按 `0` 看全圖、`1` 看原尺寸、`2` 放大到 200%。本機需要保留 `frames/` 才能讀取原格。
 
@@ -75,11 +77,24 @@ python3 -B .codex/skills/rebuild-takao-1930s/scripts/rebuild.py --workers 1
 
 這些限制優先保留瀏覽網頁和播放 4K 60fps 影片所需的資源。佇列不會偵測影片掉格，實際流暢度仍需在本機驗證。專案成片維持 4K 24fps。只有透過佇列啟動的正式渲染能逐格暫停，請勿另開 Blender 同時渲染。詳見[Blender 共用排程](src/README.md#blender-共用排程)。
 
+### 正式成果封存
+
+[歷次封存](https://drive.google.com/drive/folders/1GKwvvCKsBze9TTNEtt1NxCyKG_9So73-)依日期存放在 Google Drive 的 `kh-in-1930s/releases/`。2026-12-17 封存時的主版為 [`23d36457b331218ef839e1c676d0bdcb5e6507a8`](https://github.com/twlongzai/kh-in-1930s/tree/23d36457b331218ef839e1c676d0bdcb5e6507a8)。本次封存既有成果，未從這個提交重新渲染。
+
+| 檔案 | SHA-256 |
+| --- | --- |
+| `Takao-1930-4K.mp4` | `88606e43774166b93e8604de472cd0e4bb91bb5525eca2d1f27718c12dfb63cb` |
+| `Takao-1930.blend` | `fde989018d5001b21d0528b16f33fe65d3e25c8c954a84e4fccc6f6f1719a50f` |
+
+下載兩份原檔和 `SHA256SUMS` 後，在三個檔案所在的目錄執行 `shasum -a 256 -c SHA256SUMS`。兩項都顯示 `OK` 即表示檔案與封存版本一致。
+
+每次正式封存時，保留 `outputs/` 的工作檔，另將同批成片、場景、`SHA256SUMS` 和記載完整 Git commit SHA 的 `README.md` 放入本機 `releases/YYYY-MM-DD/`。同日多次封存時在日期後加上短版 SHA。將這四個檔案上傳到雲端同名資料夾，保留歷次版本。核對雜湊及未登入時的瀏覽與下載權限後，更新本頁頂端的連結、本節日期、版本及雜湊。
+
 ### 檢查文件連結
 
 GitHub Actions 會在每次 `push` 時執行 [`tests/doc_links.py`](tests/doc_links.py)。Pull Request 建立、重新開啟或有新提交時也會觸發檢查。可到[文件連結檢查紀錄](https://github.com/twlongzai/kh-in-1930s/actions/workflows/doc-links.yml)或 Pull Request 的 `Checks` 分頁查看結果。
 
-程式會檢查 Git 追蹤的 Markdown 和 HTML 文件，確認專案內的連結與圖片路徑指向已納入版本控制的檔案或目錄。若檢查失敗，請依日誌列出的檔名和行號修正路徑，或將漏掉的檔案加入 Git。外部網站、Release 附件與頁內錨點需另行核對。
+程式會檢查 Git 追蹤的 Markdown 和 HTML 文件，確認專案內的連結與圖片路徑指向已納入版本控制的檔案或目錄。若檢查失敗，請依日誌列出的檔名和行號修正路徑，或將漏掉的檔案加入 Git。外部網站、Google Drive 封存連結與頁內錨點需另行核對。
 
 ### `main` 分支保護與 Pull Request 流程
 
@@ -109,6 +124,7 @@ GitHub Actions 會在每次 `push` 時執行 [`tests/doc_links.py`](tests/doc_li
 
    ```sh
    git commit -m "更新首頁說明"
+   branch=$(git branch --show-current)
    SHA=$(git rev-parse HEAD)
    git push -u origin HEAD
    PR=$(gh pr create --base main --fill)
@@ -128,24 +144,28 @@ GitHub Actions 會在每次 `push` 時執行 [`tests/doc_links.py`](tests/doc_li
 
    若檢查失敗，在原分支修正、重測、提交並推送，再確認新提交的檢查結果與 Auto-merge 狀態。若自動合併已停用，先核對變更並更新 `SHA` 再啟用。
 
-5. **確認 GitHub 已自動刪除來源分支。** 本專案已啟用 **Automatically delete head branches**。PR 顯示 `Merged` 後，GitHub 會自動刪除本儲存庫的遠端來源分支，除非保護規則禁止刪除。只關閉 PR 不會觸發自動刪除。用下列指令查詢遠端，將範例分支換成這次的來源分支。
+5. **確認 GitHub 已自動刪除來源分支。** 本專案已啟用 **Automatically delete head branches**。PR 顯示 `Merged` 後，GitHub 會自動刪除本儲存庫的遠端來源分支，除非保護規則禁止刪除。只關閉 PR 不會觸發自動刪除。用第 3 步記下的來源分支名稱查詢遠端。
 
    ```sh
-   git ls-remote --heads origin refs/heads/main refs/heads/docs/update-readme
+   git ls-remote --heads origin refs/heads/main "refs/heads/$branch"
    ```
 
    查詢成功且只列出 `refs/heads/main` 即可確認。若仍看到來源分支，稍候再查。若分支持續存在，請檢查儲存庫設定與分支保護規則，保留分支以便查明原因。
 
-6. **同步並清理本機。** GitHub 不會刪除本機分支。`git fetch --prune` 會清除失效的遠端追蹤資料。同步 `main` 後，再用 `-d` 刪除已合併的本機工作分支。
+6. **自動合併成功後，同步 `main` 並刪除本機來源分支。** GitHub 只會刪除遠端分支，`git fetch --prune` 也只會清除失效的遠端追蹤參照。確認本機來源分支仍指向 PR 合併時的 `SHA`，且 `main` 已包含該提交，再用 `git branch -d` 刪除。
 
    ```sh
-   git fetch --prune origin
-   git switch main
-   git merge --ff-only origin/main
-   git branch -d docs/update-readme
+   git fetch --prune origin &&
+   git switch main &&
+   git merge --ff-only origin/main &&
+   test "$(git rev-parse "refs/heads/$branch")" = "$SHA" &&
+   git merge-base --is-ancestor "$SHA" main &&
+   git branch -d -- "$branch"
    ```
 
-> 請使用 `$rebuild-takao-1930s`，在工作分支完成本機檢查並建立 PR，為這個 PR 啟用 Auto-merge。確認最新提交的兩筆 `doc-links` 通過、GitHub 已自動合併至 `main` 並刪除遠端來源分支，再同步本機並清理已合併的本機工作分支。
+   若本機分支有額外提交或任一步驟失敗，請保留分支並查明原因，勿用 `-D` 強制刪除。
+
+> 請使用 `$rebuild-takao-1930s`，在工作分支完成本機檢查並建立 PR，為這個 PR 啟用 Auto-merge。確認最新提交的兩筆 `doc-links` 通過、GitHub 已自動合併至 `main` 並刪除遠端來源分支，再同步本機 `main`，刪除已合併的本機來源分支並回報結果。
 
 ### 改善場景時同步更新史實與推論
 
